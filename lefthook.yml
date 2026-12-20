@@ -1,0 +1,12 @@
+# Git hooks (plan §11.1). Installed by `pnpm install` through the `prepare` script.
+# https://lefthook.dev/configuration/
+pre-commit:
+  piped: true # stop at the first failing job
+  jobs:
+    # 1. Secret scan first: a leak must abort the commit before anything is rewritten.
+    - name: gitleaks
+      run: node scripts/run-gitleaks.mjs
+
+    # 2. Format and lint only the staged files (config in package.json > lint-staged).
+    - name: lint-staged
+      run: pnpm exec lint-staged
