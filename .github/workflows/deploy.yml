@@ -63,6 +63,11 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          # First run only: `versions upload` needs an existing Worker, so create it once.
+          if ! pnpm exec wrangler deployments list --env preview > /dev/null 2>&1; then
+            echo "::notice::Worker veros-cleaning-web-preview not found; creating it with a first deploy"
+            pnpm exec wrangler deploy --env preview --message "bootstrap from PR #${PR_NUMBER}"
+          fi
           pnpm exec wrangler versions upload --env preview \
             --preview-alias "pr-${PR_NUMBER}" \
             --tag "${HEAD_SHA::7}" \
