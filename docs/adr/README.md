@@ -16,5 +16,6 @@ Format: Status · Context · Decision · Consequences · Alternatives considered
 | [0008](0008-pnpm-supply-chain.md)         | pnpm 12 with release quarantine and explicit build approvals     | Accepted |
 | [0009](0009-node-26-lts.md)               | Node 26 LTS runtime (TypeScript pinned to 6.0.x)                 | Accepted |
 | [0010](0010-quote-form-astro-action.md)   | Phase 2 quote form as an Astro Action in the same Worker         | Accepted |
+| [0011](0011-deploy-wrangler-access.md)    | Deploy with Wrangler 4; demo on workers.dev behind Access        | Accepted |
 
-Next free number: **0011** (planned in F0-03: deploy tooling and demo protection).
+Next free number: **0012**.
