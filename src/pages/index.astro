@@ -1,0 +1,22 @@
+---
+import "../styles/global.css";
+import { pageTitle } from "../lib/example";
+
+const title = pageTitle();
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+  </head>
+  <body class="font-sans antialiased">
+    <main class="mx-auto max-w-2xl px-6 py-24">
+      <h1 class="text-4xl font-bold tracking-tight">{title}</h1>
+      <p class="mt-4 text-lg">Website under construction.</p>
+    </main>
+  </body>
+</html>

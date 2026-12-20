@@ -1,0 +1,53 @@
+{
+  "name": "veros-cleaning-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Marketing website for Vero's Cleaning (Langley, BC)",
+  "type": "module",
+  "packageManager": "pnpm@12.30.0",
+  "engines": {
+    "node": ">=26",
+    "pnpm": ">=12"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "lint": "eslint . && prettier --check . && node scripts/check-no-hex.mjs",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "lhci": "node scripts/lhci.mjs",
+    "check:placeholders": "node scripts/check-placeholders.mjs",
+    "check:quick": "astro check && eslint . --quiet && vitest run",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.5.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "globals": "17.15.0",
+    "lefthook": "2.3.3",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  },
+  "lint-staged": {
+    "*.{ts,mts,js,mjs,astro}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,css,yaml,yml}": "prettier --write"
+  }
+}

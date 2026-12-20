@@ -1,0 +1,17 @@
+# Supply-chain hardening (ADR-008, plan §11.4).
+# Single-package repo: this file only carries pnpm settings.
+
+# Quarantine: do not resolve versions published less than 3 days ago (minutes).
+minimumReleaseAge: 4320
+
+# Fail the install if a dependency wants to run a build script that is not listed below.
+strictDepBuilds: true
+
+# Dependencies allowed to run install/build scripts. Keep this list minimal:
+# add an entry only after reviewing what `pnpm install` asks for.
+# - lefthook: denied. Its postinstall only runs `lefthook install`, which the
+#   `prepare` script in package.json already does (visible and reviewable).
+# - esbuild: removed (2026-12-20); Astro 7.5 no longer depends on it.
+allowBuilds:
+  lefthook: false
+  sharp: true
