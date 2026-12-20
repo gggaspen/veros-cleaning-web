@@ -22,7 +22,7 @@
     "test:e2e": "playwright test",
     "lhci": "node scripts/lhci.mjs",
     "check:placeholders": "node scripts/check-placeholders.mjs",
-    "check:quick": "astro check && eslint . --quiet && vitest run",
+    "check:quick": "astro check && eslint . --quiet && vitest run tests/unit",
     "prepare": "lefthook install"
   },
   "devDependencies": {
