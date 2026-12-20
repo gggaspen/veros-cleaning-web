@@ -1,0 +1,96 @@
+# Vero's Cleaning — website
+
+Marketing site for Vero's Cleaning, a house-cleaning business in Langley, BC, Canada.
+Goal: turn visitors into calls, texts and (Phase 2) quote requests. Premium "clean" look, tasteful motion.
+Static-first: Astro 7 (SSG) on Cloudflare Workers static assets. No server code until Phase 2.
+
+- Talk to the developer in Spanish (rioplatense). Code, comments, commits: English.
+- Site copy: Canadian English (colour, neighbour, centre; -ize verbs).
+
+## Commands
+
+- `pnpm dev` · `pnpm build` · `pnpm preview`
+- `pnpm check` — astro check (TS strict)
+- `pnpm lint` — eslint + prettier --check + no-hex script · `pnpm format` — prettier --write
+- `pnpm test` — vitest (unit + hook contract tests)
+- `pnpm test:e2e` — playwright on the production build (axe, CSP-violation, no-cookies, reduced-motion suites as they land)
+- `pnpm lhci` — Lighthouse CI on dist/ with budgets
+- `pnpm check:placeholders [--strict]` — list PLACEHOLDER data; --strict fails (production gate)
+- `pnpm check:quick` — what the Stop hook runs (astro check + eslint + unit tests)
+
+Stubs that pass until their task lands: `check:placeholders` (F1-05), the no-hex script (F1-01), `lhci` (F1-06).
+
+## Map
+
+- `src/config/business.ts` — single source of truth for name, phone, email, hours, areas, socials. Unknown values use `P()`. (F1-03)
+- `src/content/` + `src/content.config.ts` — services, areas, faqs, testimonials (Zod schemas) (F1-05)
+- `src/components/{ui,sections,layout,forms}` — primitives / page sections / chrome / forms (Phase 2)
+- `src/lib/` — pure TS: contact links, schema.org builders, SEO, motion helpers
+- `src/styles/tokens.css` — design tokens (Tailwind 4 `@theme`). The only place raw colours may appear. (F1-01)
+- `public/_headers` — security headers. CSP hashes come from Astro `security.csp` (meta tag). (F0-04)
+- `docs/adr/` — read before changing stack, infra, or adding a third party.
+- `docs/plan/roadmap.md` — tasks with IDs (e.g. F1-07) and acceptance criteria.
+- `docs/plan/session-prompts.md` — per-task prompts, status index and changelog (living document).
+- `docs/plan/plan.md` — full plan (design, security, SEO, testing, runbook).
+- `specs/` — SDD specs (`specs/README.md`).
+- `.claude/` — hooks, skills (`/do-task`, `/close-task`, `/new-spec`, `/audit`, `/monthly-report`) and read-only reviewer agents.
+
+## Non-negotiables
+
+1. Never invent business facts (reviews, ratings, prices, certifications, years, team, stats).
+   Use `business.ts` / collections. Testimonials and badges render in production only if `verified: true`.
+2. Security: no new third-party origin (script, font, iframe, API) without an ADR + CSP update + test.
+   No `set:html` with non-constant data. No `is:inline` scripts unless hashed by Astro CSP.
+3. Performance budget (docs/quality/budgets.md, from F1-06; until then plan §10.4) is a hard requirement. Check it before adding JS, fonts or images.
+4. Accessibility: WCAG 2.2 AA. Keyboard path, visible focus, semantic HTML first, ARIA last.
+5. Motion: only transform/opacity/clip-path. Wrap scroll effects in `@supports (animation-timeline: view())`.
+   Every animation has a `prefers-reduced-motion` path. LCP elements (hero image, H1) never start at opacity 0.
+6. Privacy: no cookies, no fingerprinting, no embeds (Maps, Instagram, YouTube) without ADR.
+7. AI images: never depict "our team" or fake before/after. Log every image in `images.manifest.json`.
+
+## Conventions
+
+- TypeScript strict, no `any`. Zod for anything external or user-provided.
+- Components: `PascalCase.astro`, typed `interface Props`. One component per file.
+- Styling: Tailwind utilities backed by tokens; scoped `<style>` for complex components.
+- Scripts: vanilla TS in Astro `<script>` (bundled). No UI framework islands without ADR.
+- Images: `astro:assets` `<Picture>` only, explicit `sizes`, meaningful `alt` (decorative → `alt=""`).
+- Branches: `task/F1-07-hero-swirl`. Commits: Conventional Commits. One task per PR.
+- Node tooling scripts are `.mjs` (no `@types/node` yet).
+
+## Workflow
+
+1. Find the task in `docs/plan/roadmap.md`. Read its acceptance criteria (AC) first. `/do-task <ID>` runs this flow.
+2. If the task says **SDD: yes**: work in `specs/NNN-slug/` (`/new-spec`).
+   spec.md → ask me to approve (status: approved) → plan.md → tasks.md → implement task by task.
+   Do not write production code before the spec is approved.
+3. If **SDD: no**: implement directly, small diff, then verify.
+4. Before claiming done: run the Definition of Done and paste the evidence.
+5. **Close every task by running `/close-task <ID>`** (the standard closing of `docs/plan/session-prompts.md` §2.1):
+   it verifies the DoD and updates docs/plan/session-prompts.md (status, affected future prompts, changelog).
+   If the session runs out of room before the task is done, do the partial closing (§2.2) instead.
+6. If a requirement conflicts with performance/a11y/security, stop and tell me — don't silently trade off.
+
+## Definition of Done
+
+- [ ] Every AC met, with evidence (command output, screenshot, or trace summary)
+- [ ] `pnpm check && pnpm lint && pnpm test && pnpm test:e2e` green; `pnpm lhci` within budget
+- [ ] axe: 0 violations; keyboard path verified for new interactive UI
+- [ ] Reduced-motion verified for new animations
+- [ ] No new third-party origins (or ADR + CSP + test)
+- [ ] Docs/ADR updated if behaviour or config changed
+
+## Hooks (`.claude/settings.json`)
+
+- PreToolUse `guard-paths` blocks edits to `.env*`, `.dev.vars` and `pnpm-lock.yaml`.
+- PostToolUse `format-and-lint` runs Prettier + `eslint --fix` on the edited file; remaining errors come back to you.
+- Stop `quick-check` runs `pnpm check:quick` (skipped if the tree is clean or unchanged since the last green run).
+  If it reports errors, fix them before ending the turn.
+
+## Don't
+
+- Smooth-scroll / scroll-jacking libs, custom cursors, auto-advancing carousels, autoplay media with sound.
+- Cloudflare features that inject scripts (Rocket Loader, Email Obfuscation, auto Web Analytics).
+- Hand-edit `pnpm-lock.yaml`; read or write `.env*` / `.dev.vars`; add dependencies without asking.
+- Put the business email as plain text in HTML.
+- Skip git hooks (`--no-verify`, `LEFTHOOK=0`).
