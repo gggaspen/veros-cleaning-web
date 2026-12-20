@@ -3,7 +3,7 @@
 > **Documento vivo.** Claude lo actualiza al cerrar cada tarea (§2).
 > **Fuente de verdad:** este archivo, `docs/plan/session-prompts.md`, desde F0-02 (2026-12-20). La versión original (`_veritoito/prompts-sesiones.md`, en OneDrive) quedó archivada.
 >
-> **Última actualización:** 2026-12-19 · **Próxima tarea:** F0-02 (F0-01 cerrada con un pendiente; dominio y email pasaron a F0-01b, en espera)
+> **Última actualización:** 2026-12-20 · **Próxima tarea:** F0-03 (F0-02 cerrada: repo, harness y docs en `C:\dev\veros-cleaning-web`; el branch de F0-02 falta pushear y mergear si no se hizo al cerrar)
 > **Rumbo actual:** el MVP es una **demo para el cliente** (sin dominio ni datos reales). Hito "Demo" = F1-12 desplegada a staging/demo en `*.workers.dev`.
 > **Modelo y esfuerzo:** ver [`model-guide.md`](model-guide.md). Tareas y AC: [`roadmap.md`](roadmap.md). Plan completo: [`plan.md`](plan.md).
 
@@ -20,7 +20,7 @@
 
 ## 1. Cómo usar este archivo
 
-1. **Una tarea, una sesión.** Abrí una sesión nueva de Claude Code (o `/clear`) en la carpeta del repo. Si la tarea se resuelve en una sola sesión, no la mezcles con otra.
+1. **Una tarea, una sesión.** Abrí una sesión nueva de Claude Code (o `/clear`) **con la carpeta del repo como directorio de trabajo** (`C:\dev\veros-cleaning-web`). Si la abrís en otra carpeta y solo sumás el repo con `/add-dir`, no se cargan `CLAUDE.md`, los hooks, las skills ni los subagentes del repo. Si la tarea se resuelve en una sola sesión, no la mezcles con otra.
 2. **Configurá modelo, effort y modo** según el encabezado del prompt, antes de pegarlo. Lo más simple es arrancar con el comando del perfil (guía §1), por ejemplo `claude --model opus --effort high`, y agregar `--permission-mode plan` si el prompt pide plan mode. No uses `/model <alias>` con argumento: guarda el modelo para todas las sesiones siguientes.
 3. **Pegá el prompt tal cual.** Lo que va entre `<ÁNGULOS>` lo completás vos.
 4. **Si la tarea no entra en una sesión**, Claude hace un _cierre parcial_ (§2.2) y la próxima sesión arranca con el prompt de **Continuación** (§4.1).
@@ -71,7 +71,7 @@ Cierre parcial de <ID>:
 | ------ | ------------------------------------------- | ----------------- | ------------------------------- | ------ | --------------------------------------------------- |
 | F0-01  | Cuentas y repo (A y G)                      | 🟡 Liviano        | —                               | ✅     | 2026-12-19 · pendiente: verificar branch protection |
 | F0-01b | Dominio, DNS, email entrante (B–F)          | 🟡 Liviano        | Demo aprobada por Vero          | ⏸      |                                                     |
-| F0-02  | Scaffold y harness de Claude Code           | 🟠 Estándar       | —                               | ⬜     |                                                     |
+| F0-02  | Scaffold y harness de Claude Code           | 🟠 Estándar       | —                               | ✅     | 2026-12-20 · branch `task/F0-02-scaffold-harness`   |
 | F0-03  | CI/CD y entornos (demo en workers.dev)      | 🟠 Estándar       | F0-01, F0-02                    | ⬜     |                                                     |
 | F0-04a | Seguridad: spec                             | 🔴 Crítico        | F0-03                           | ⬜     |                                                     |
 | F0-04b | Seguridad: implementación                   | 🟠 Estándar       | F0-04a aprobada                 | ⬜     |                                                     |
@@ -170,45 +170,34 @@ Antes de empezar, preguntame: dominio final, titular del .ca y casilla de prueba
 Al terminar: AC de F0-01b con evidencia y /close-task F0-01b.
 ```
 
-### F0-02 · Scaffold y harness de Claude Code
+### F0-02 · Scaffold y harness de Claude Code — ✅ cerrada 2026-12-20
 
-**Perfil:** 🟠 Estándar → Opus 5.5 · high · **Modo:** plan mode al inicio, aprobás y después implementa · **SDD:** no · **Dónde:** Claude Code abierto en la carpeta vacía del repo, con `/add-dir <ruta de _veritoito>` · **Depende de:** — (si F0-01 ya creó el repo en GitHub, clonalo)
+Repo en `C:\dev\veros-cleaning-web`, clonado del remoto vacío de F0-01. `main` tiene el commit inicial y el trabajo está en el branch `task/F0-02-scaffold-harness`.
 
-```text
-Tarea F0-02 — Scaffold del repo y harness de Claude Code. Sin SDD.
+**Qué quedó hecho:**
 
-Contexto: en <RUTA_VERITOITO> están plan-web-veros-cleaning.md (el plan completo), prompts-sesiones.md, guia-modelos-esfuerzo.md y logo.jpg. Leé el plan entero antes de empezar; prestá atención especial a §2 (ADRs), §6.1, §10 y §11 (harness).
+- Astro 7.5.2 SSG, TS strict (`astro/tsconfigs/strictest`), Tailwind 4.3.5 vía `@tailwindcss/vite`.
+- ESLint 10 + typescript-eslint + eslint-plugin-astro, Prettier 3 + plugin de Astro, Vitest 5 y Playwright 1.66.0 (Chromium desktop y WebKit iPhone).
+- El harness completo de §11: `CLAUDE.md`, `settings.json`, 3 hooks con tests de contrato, 5 skills, 3 subagentes read-only y `.mcp.json`.
+- lefthook con gitleaks y lint-staged.
+- Docs en `docs/plan/` y `docs/adr/0001–0010`, más `specs/`.
 
-Objetivo: dejar el repo veros-cleaning-web en esta carpeta (fuera de OneDrive) con el harness funcionando. Primero proponeme el plan en plan mode; después implementalo.
+**Decisiones y desvíos** (detalle en ADR-0008 y ADR-0009):
 
-1. Proyecto base: git init (o clone del repo de F0-01), Astro 7.5 con template mínimo, TypeScript strict, Tailwind 4.3, pnpm 12 con pnpm-workspace.yaml según §11.4, .nvmrc 26, packageManager y engines fijados.
-2. Calidad: ESLint 10 con eslint-plugin-astro, Prettier 3 (con su plugin de Astro), Vitest 5 y Playwright 1.66 (Chromium y WebKit), cada uno con un test de ejemplo. Los scripts de package.json son los comandos de CLAUDE.md (§11.2); check:placeholders queda como stub que pasa hasta F1-05.
-3. Harness:
-   - CLAUDE.md según §11.2, agregando en Workflow que al cerrar cada tarea se corre /close-task.
-   - .claude/settings.json según §11.3.
-   - Los 3 hooks en .claude/hooks/ (Node puro, sin dependencias), con el comportamiento descrito en §11.3.
-   - Skills en .claude/skills/: do-task, close-task (implementa el Cierre estándar de docs/plan/session-prompts.md §2), new-spec, audit y monthly-report.
-   - Subagentes read-only: security-reviewer, a11y-reviewer y perf-reviewer. El model y effort de cada subagente y skill salen de la §6 de guia-modelos-esfuerzo.md.
-   - .mcp.json según §11.6.
-4. lefthook.yml con pre-commit de gitleaks y lint-staged. Si gitleaks no está instalado, documentá cómo instalarlo y hacé que el hook falle con un mensaje claro.
-5. Documentación:
-   - el plan → docs/plan/plan.md, y la §12 extraída a docs/plan/roadmap.md;
-   - prompts-sesiones.md → docs/plan/session-prompts.md y guia-modelos-esfuerzo.md → docs/plan/model-guide.md, ajustando las rutas internas;
-   - docs/adr/0001 a 0010 a partir de §2 (contexto, decisión, consecuencias, alternativas);
-   - specs/README.md y specs/_template/ según §11.5;
-   - logo.jpg → src/assets/logo/logo-instagram.jpg.
-   Al principio de los 3 .md de _veritoito agregá: "ARCHIVADO <fecha>: la versión vigente está en <repo>/docs/plan/".
-6. .gitignore (node_modules, dist, .astro, .env*, .dev.vars) y un README.md corto.
+- La cuarentena de 3 días bloqueó **pnpm 12.30.1** y **@playwright/test 1.66.1**, así que quedaron fijados `pnpm@12.30.0` y `1.66.0`.
+- **TypeScript 6.0.3**, no 7.x: `@astrojs/check` y `typescript-eslint` todavía no soportan TS 7.
+- `allowBuilds`: `sharp: true` y `lefthook: false` (el `prepare` ya corre `lefthook install`); `esbuild` se sacó porque Astro 7.5 no lo usa.
+- **Sin `@types/node`:** los scripts de tooling son `.mjs` y `types/node-globals.d.ts` es un shim temporal de `process` para `playwright.config.ts`. Agregar `@types/node` se decide con el usuario (ver F1-05).
+- Stubs que pasan: `check:placeholders` (F1-05), `scripts/check-no-hex.mjs` (F1-01) y `lhci` (F1-06).
+- El pre-commit de lefthook es `piped`: gitleaks corre primero y, si encuentra algo, lint-staged no corre. gitleaks 8.30.1 se instaló con winget y Node 26.15.1 con nvm-windows.
 
-No agregues dependencias fuera de las listadas sin preguntarme. Si pnpm pide aprobar build scripts, frená y mostrame cuáles son.
+**Prueba en vivo de los hooks** con `claude -p` en el repo (logs en `C:\dev\f0-02-evidence\`):
 
-Verificación: los AC de F0-02 más una prueba en vivo de los hooks:
-(a) editar un .ts mal formateado lo deja formateado;
-(b) intentar editar .env queda bloqueado;
-(c) con un error de tipos introducido a propósito, el Stop hook lo reporta al terminar el turno (después revertilo).
+- (a) el `.ts` escrito mal formateado quedó formateado;
+- (b) `.env` quedó bloqueado por la regla `deny` de settings, y `guard-paths` bloqueó en vivo la edición de `pnpm-lock.yaml` con exit 2;
+- (c) el Stop hook reportó `ts(2322)` y respetó `stop_hook_active`.
 
-Al terminar: commits con Conventional Commits y Cierre estándar, ya sobre docs/plan/session-prompts.md.
-```
+**Aprendizaje:** los hooks, skills y `CLAUDE.md` del repo solo se cargan si Claude Code se abre **en** la carpeta del repo (ver §1, punto 1).
 
 ### F0-03 · CI/CD y entornos
 
@@ -222,6 +211,14 @@ Leé CLAUDE.md, docs/plan/plan.md §3 (entornos) y §11.7, docs/adr/0002 y F0-03
    Fase demo: todavía no hay dominio. Staging/demo vive en la URL *.workers.dev del Worker. Verificá HOY si Cloudflare Access puede proteger workers.dev; si no, la demo queda en una URL no listada con noindex y lo documentás en el ADR-011. El paso a staging.<DOMINIO> se hace en F0-01b.
 1. Verificá HOY en la documentación oficial de Cloudflare cómo se despliega un sitio estático como Worker con static assets: ¿Wrangler o la nueva CLI `cf`? ¿Qué archivo de configuración? ¿Cómo funcionan las preview URLs por versión? Elegí la opción vigente y documentala en un ADR-011 corto.
 2. Escribí ci.yml, deploy.yml, scheduled.yml, dependabot.yml (con groups y cooldown) y pull_request_template.md. Acciones fijadas por SHA con un comentario de la versión, permissions mínimos y concurrency.
+   Datos de F0-02 que el CI tiene que respetar:
+   - Node desde .nvmrc (26), pnpm desde packageManager (pnpm@12.30.0) y `pnpm install --frozen-lockfile`.
+   - Con CI=true el postinstall de lefthook no corre, y el `prepare` (lefthook install) es inocuo en el runner.
+   - Playwright: `pnpm exec playwright install --with-deps chromium webkit`.
+   - gitleaks en el job de seguridad (en local ya corre en pre-commit).
+   - El cooldown de Dependabot tiene que ser ≥ 3 días, porque `minimumReleaseAge: 4320` hace fallar el install de versiones más nuevas.
+   - Si ya maduraron (más de 3 días), subí packageManager a pnpm@12.30.1 y @playwright/test a 1.66.1 en un commit aparte.
+   - Si el branch task/F0-02-scaffold-harness todavía no está en main, mergealo primero (vía PR).
 3. Entornos:
    - preview por PR, con la URL comentada en el PR y noindex;
    - staging/demo (se despliega desde main): en *.workers.dev mientras no haya dominio, detrás de Cloudflare Access si se puede (ver paso 0); con dominio, staging.<DOMINIO>;
@@ -280,9 +277,9 @@ Al terminar: marcá la spec como done y ejecutá /close-task F0-04b.
 Tarea F1-01 — Design tokens, estilos base y tipografías. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §4.2–4.4 y §6.1, y F1-01 en el roadmap.
 
-1. src/styles/tokens.css, global.css y motion.css según §6.1. Los valores de la escala fluida son iniciales: ajustalos si la styleguide lo pide y documentá el cambio.
+1. src/styles/tokens.css y motion.css según §6.1, y completá global.css (ya existe desde F0-02 con `@import "tailwindcss"` y lo importa src/pages/index.astro). Los valores de la escala fluida son iniciales: ajustalos si la styleguide lo pide y documentá el cambio.
 2. Fonts API de Astro (verificá la sintaxis vigente en Astro 7): Manrope variable e Instrument Serif italic, subset latin, como máximo 2 archivos precargados y fallbacks con métricas ajustadas.
-3. scripts/check-no-hex.ts, integrado en pnpm lint.
+3. Implementá el check anti-hex en scripts/check-no-hex.mjs (hoy es un stub que pasa y ya está en `pnpm lint`). Es .mjs porque no hay @types/node. Si preferís .ts, preguntame antes de agregar @types/node.
 4. src/lib/design/contrast-pairs.ts con su test unitario (≥ 4.5:1 para texto, ≥ 3:1 para UI y texto grande).
 5. /dev/styleguide, excluida de producción: paleta, escala tipográfica, botones con estados hover, focus, active y disabled, y foco visible.
 
@@ -369,7 +366,8 @@ Leé CLAUDE.md, docs/plan/plan.md §0, §5.1, §5.3 y el Anexo A, y F1-05.
    - faqs;
    - testimonials: quote, author, area, source, verified.
 2. Contenido de muestra: los 6 servicios de §5.1, las 7 áreas del Anexo A y 6 FAQs, todo con P() o placeholder: true. Copy en inglés canadiense, realista pero claramente de muestra.
-3. scripts/check-placeholders.ts: recorre el registro de P() y las colecciones, lista archivo, campo y valor, y con --strict sale con código 1. Con tests.
+3. Guard de placeholders: reemplazá el stub scripts/check-placeholders.mjs (de F0-02; `pnpm check:placeholders` ya lo llama y acepta --strict). Recorre el registro de P() y las colecciones, lista archivo, campo y valor, y con --strict sale con código 1. Con tests.
+   No hay @types/node en el repo. Si el guard tiene que importar módulos TS de src/ (P(), colecciones), preguntame si agregamos @types/node (y borrás types/node-globals.d.ts) o si lo resolvés de otra forma, por ejemplo corriéndolo con Vite o Vitest.
 4. Variable DEPLOY_ENV (development | preview | staging | production), seteada por el CI. En production, los testimonios y credenciales con verified distinto de true no se renderizan (con test).
 5. DevPlaceholderBadge: visible solo fuera de production, con el conteo y la lista de placeholders.
 
@@ -389,6 +387,8 @@ Leé CLAUDE.md, docs/plan/plan.md §4.1–4.3, §4.6 y §5.2, y F1-06.
 3. Imágenes: placeholders neutros (gradiente o SVG) con las proporciones finales hasta F1-12. La imagen del hero ya va con fetchpriority=high y preload.
 4. Reviews y TrustBadges quedan ocultos si no hay datos verificados.
 5. Mobile-first: revisá en 360, 390, 768, 1024 y 1440 px.
+
+Antes de medir: `pnpm lhci` es un stub desde F0-02 (scripts/lhci.mjs). Pedime permiso para agregar @lhci/cli 0.18 (respetando la cuarentena de 3 días), creá lighthouserc.json según plan §10.3 y reemplazá el stub. Creá también docs/quality/budgets.md con el presupuesto de §10.4.
 
 Verificación:
 - Lighthouse mobile: Perf ≥ 95, A11y 100, SEO 100.
@@ -844,6 +844,11 @@ Upgrade de <PAQUETE> de <VERSIÓN_ACTUAL> a <VERSIÓN_NUEVA>. Leé CLAUDE.md.
 Al terminar: Cierre estándar, con la entrada correspondiente en el Registro de cambios.
 ```
 
+Upgrades conocidos en espera (desde F0-02):
+
+- **TypeScript 6.0 → 7.x:** cuando `@astrojs/check` y `typescript-eslint` lo soporten (ADR-0009).
+- **Versiones que no se adoptan hasta que tengan más de 3 días** (`minimumReleaseAge`), por más que sean nuevas.
+
 ### OP-C · Cambio de contenido pedido por Vero
 
 **Perfil:** 🟡 Liviano → Sonnet 5.5 · medium (si es un dato puntual, como teléfono u horario: 🟢 Haiku 5.5 · low)
@@ -882,8 +887,9 @@ Revisión trimestral del plan y los prompts. Leé docs/plan/plan.md, docs/plan/s
 
 ## 10. Registro de cambios
 
-| Fecha      | Tarea | Cambio                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ---------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-19 | —     | Versión inicial generada a partir del plan v1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| 2026-12-19 | F0-01 | **Giro a demo.** El MVP es una demo para el cliente, sin dominio ni datos reales. F0-01 se cierra solo con A (passkeys) y G (repo); dominio, DNS y email pasan a F0-01b (⏸ hasta que Vero apruebe). F0-03 y F0-04b usan `*.workers.dev` y difieren lo de zona. F1-16 depende de F0-01b. Hallazgos: `veroscleaning.com` no está disponible (redemption); `.ca` libre a USD 9.19/año; valores CAA verificados en docs de Cloudflare. Pendiente: verificar branch protection (sin `gh`). Mismo cambio en el plan (§0, §3, §12). |
-| 2026-12-19 | —     | Ajuste: `P()` y `business.ts` se crean en F1-03 (el plan los ubicaba en F1-04) porque Header y Footer los necesitan. F0-04 se divide en F0-04a (spec, 🔴) y F0-04b (implementación, 🟠).                                                                                                                                                                                                                                                                                                                                     |
+| Fecha      | Tarea | Cambio                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ---------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-19 | —     | Versión inicial generada a partir del plan v1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 2026-12-19 | F0-01 | **Giro a demo.** El MVP es una demo para el cliente, sin dominio ni datos reales. F0-01 se cierra solo con A (passkeys) y G (repo); dominio, DNS y email pasan a F0-01b (⏸ hasta que Vero apruebe). F0-03 y F0-04b usan `*.workers.dev` y difieren lo de zona. F1-16 depende de F0-01b. Hallazgos: `veroscleaning.com` no está disponible (redemption); `.ca` libre a USD 9.19/año; valores CAA verificados en docs de Cloudflare. Pendiente: verificar branch protection (sin `gh`). Mismo cambio en el plan (§0, §3, §12).                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 2026-12-19 | —     | Ajuste: `P()` y `business.ts` se crean en F1-03 (el plan los ubicaba en F1-04) porque Header y Footer los necesitan. F0-04 se divide en F0-04a (spec, 🔴) y F0-04b (implementación, 🟠).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 2026-12-20 | F0-02 | **Repo y harness listos**: `C:\dev\veros-cleaning-web` es ahora la fuente de verdad del plan, y `_veritoito` quedó archivado. Cambios en prompts: §1.1 (abrir Claude Code en la carpeta del repo, porque con `/add-dir` no cargan los hooks ni las skills); F0-02 reemplazado por el resumen de cierre; F0-03 con los datos de CI de F0-02 (pnpm@12.30.0, `--frozen-lockfile`, Playwright `--with-deps`, cooldown de Dependabot ≥ 3 días, subir pnpm y Playwright si ya maduraron, mergear el branch de F0-02); F1-01 (el anti-hex se implementa en `scripts/check-no-hex.mjs`, `global.css` ya existe); F1-05 (reemplazar el stub `check-placeholders.mjs` y decidir `@types/node`); F1-06 (agregar `@lhci/cli` con permiso y crear `budgets.md`); OP-U (TS 7 en espera). Por qué: cuarentena de 3 días sobre pnpm 12.30.1 y Playwright 1.66.1, TS fijado en 6.0.x por compatibilidad, sin `@types/node`. Plan §11.1 y §11.4 alineados con el repo; ADR-0008 y ADR-0009 con notas de implementación. |

@@ -26,19 +26,19 @@
 - [ ] DMARC `p=none` con `rua`, y SPF publicado
 - [ ] Hardening de zona de §7.3 que depende del dominio (Always HTTPS, TLS mínimo, WAF, `www` → apex) y staging pasa de `workers.dev` a `staging.<dominio>`
 
-#### F0-02 · Scaffold y harness de Claude Code (1 sesión)
+#### F0-02 · Scaffold y harness de Claude Code (1 sesión) — ✅ 2026-12-20
 
 **SDD: no** (setup estándar; las decisiones ya están en los ADRs).
 
-- [ ] Astro 7.5, TS estricto, Tailwind 4.3, pnpm 12 con `pnpm-workspace.yaml` (§11.4), `.nvmrc` 26 y `packageManager` fijado
-- [ ] ESLint 10, `eslint-plugin-astro`, Prettier 3, Vitest 5 y Playwright 1.66 configurados, cada uno con un test de ejemplo
-- [ ] `pnpm build`, `check`, `lint`, `test` y `test:e2e` en verde
-- [ ] `CLAUDE.md` (§11.2), `.claude/settings.json` y los 3 hooks funcionando:
+- [x] Astro 7.5, TS estricto, Tailwind 4.3, pnpm 12 con `pnpm-workspace.yaml` (§11.4), `.nvmrc` 26 y `packageManager` fijado
+- [x] ESLint 10, `eslint-plugin-astro`, Prettier 3, Vitest 5 y Playwright 1.66 configurados, cada uno con un test de ejemplo
+- [x] `pnpm build`, `check`, `lint`, `test` y `test:e2e` en verde
+- [x] `CLAUDE.md` (§11.2), `.claude/settings.json` y los 3 hooks funcionando:
   - editar un `.ts` mal formateado lo formatea;
   - intentar editar `.env` queda bloqueado;
   - romper un tipo hace que el Stop hook lo reporte.
-- [ ] Lefthook: pre-commit con gitleaks y lint-staged
-- [ ] `docs/adr/` con los ADR-001 a 010 de §2, `docs/plan/roadmap.md` con este roadmap y `specs/_template/`
+- [x] Lefthook: pre-commit con gitleaks y lint-staged
+- [x] `docs/adr/` con los ADR-001 a 010 de §2, `docs/plan/roadmap.md` con este roadmap y `specs/_template/`
 
 #### F0-03 · CI/CD y entornos (1 sesión)
 

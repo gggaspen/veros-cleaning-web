@@ -737,7 +737,7 @@ veros-cleaning-web/
 │  └─ styles/{tokens.css,global.css,motion.css}
 ├─ public/{_headers,favicon.svg,.well-known/security.txt}
 ├─ tests/{unit,e2e}/
-├─ scripts/{check-placeholders.ts,check-no-hex.ts}
+├─ scripts/{check-placeholders,check-no-hex,run-gitleaks}.mjs   # .mjs: sin @types/node (F0-02)
 ├─ reports/                      # reportes mensuales (markdown) = historial más allá de los 6 meses de Umami
 ├─ .github/{workflows/{ci,deploy,scheduled}.yml,dependabot.yml,pull_request_template.md}
 ├─ astro.config.ts
@@ -918,9 +918,10 @@ Static-first: Astro 7 (SSG) on Cloudflare Workers static assets. No server code 
 ```yaml
 minimumReleaseAge: 4320 # minutos = 3 días (el default de pnpm 11+ es 1440)
 strictDepBuilds: true
-allowBuilds:
-  esbuild: true
-  sharp: true # ajustar a lo que pida `pnpm install`, nada más
+allowBuilds: # ajustar a lo que pida `pnpm install`, nada más (estado de F0-02, ver ADR-0008)
+  lefthook: false # su postinstall solo corre `lefthook install`; lo hace el script prepare
+  sharp: true
+  # esbuild: Astro 7.5 ya no lo usa
 ```
 
 ### 11.5 SDD: dónde y cómo
