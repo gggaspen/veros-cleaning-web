@@ -1,0 +1,889 @@
+# Prompts por sesión: Vero's Cleaning web
+
+> **Documento vivo.** Claude lo actualiza al cerrar cada tarea (§2).
+> **Fuente de verdad:** este archivo, `docs/plan/session-prompts.md`, desde F0-02 (2026-12-20). La versión original (`_veritoito/prompts-sesiones.md`, en OneDrive) quedó archivada.
+>
+> **Última actualización:** 2026-12-19 · **Próxima tarea:** F0-02 (F0-01 cerrada con un pendiente; dominio y email pasaron a F0-01b, en espera)
+> **Rumbo actual:** el MVP es una **demo para el cliente** (sin dominio ni datos reales). Hito "Demo" = F1-12 desplegada a staging/demo en `*.workers.dev`.
+> **Modelo y esfuerzo:** ver [`model-guide.md`](model-guide.md). Tareas y AC: [`roadmap.md`](roadmap.md). Plan completo: [`plan.md`](plan.md).
+
+**Perfiles** (la definición completa está en la guía):
+
+| Perfil      | Modelo · effort     |
+| ----------- | ------------------- |
+| 🔴 Crítico  | Fable 5.2 · high    |
+| 🟠 Estándar | Opus 5.5 · high     |
+| 🟡 Liviano  | Sonnet 5.5 · medium |
+| 🟢 Mecánico | Haiku 5.5 · low     |
+
+---
+
+## 1. Cómo usar este archivo
+
+1. **Una tarea, una sesión.** Abrí una sesión nueva de Claude Code (o `/clear`) en la carpeta del repo. Si la tarea se resuelve en una sola sesión, no la mezcles con otra.
+2. **Configurá modelo, effort y modo** según el encabezado del prompt, antes de pegarlo. Lo más simple es arrancar con el comando del perfil (guía §1), por ejemplo `claude --model opus --effort high`, y agregar `--permission-mode plan` si el prompt pide plan mode. No uses `/model <alias>` con argumento: guarda el modelo para todas las sesiones siguientes.
+3. **Pegá el prompt tal cual.** Lo que va entre `<ÁNGULOS>` lo completás vos.
+4. **Si la tarea no entra en una sesión**, Claude hace un _cierre parcial_ (§2.2) y la próxima sesión arranca con el prompt de **Continuación** (§4.1).
+5. **Al terminar, Claude ejecuta el Cierre estándar** (§2.1). A partir de F0-02 eso es la skill `/close-task <ID>`. El cierre actualiza este archivo: estado, prompts afectados y registro de cambios.
+6. **Seguí el orden del índice** (§3). Las dependencias figuran en cada prompt.
+7. **El repo va fuera de OneDrive**: vive en `C:\dev\veros-cleaning-web`. OneDrive sincronizando `node_modules` genera bloqueos de archivos y builds lentos.
+
+---
+
+## 2. Cierre estándar
+
+### 2.1 Cierre completo
+
+Lo ejecuta Claude al final de cada tarea. Si te olvidás, pegá esto:
+
+```text
+Cierre estándar de la tarea <ID>:
+1. Definition of Done: verificá cada punto de CLAUDE.md y cada criterio de aceptación de <ID> en docs/plan/roadmap.md. Mostrame la evidencia (salida resumida de comandos, screenshots o trace). Si algún AC no se cumple, decímelo y NO marques la tarea como hecha.
+2. Actualizá docs/plan/session-prompts.md:
+   a. Índice (§3): estado ✅, fecha (AAAA-MM-DD) y PR o commit.
+   b. Revisá los prompts de las tareas PENDIENTES. Si algo de esta tarea los vuelve incorrectos o incompletos (decisión técnica, comando o ruta distinta, dependencia nueva, AC ajustado, trabajo que quedó pendiente, riesgo nuevo), editalos para que sigan siendo correctos y autocontenidos. No toques los que no cambian.
+   c. Si apareció trabajo nuevo, agregá la tarea con un ID nuevo (ej. F1-07b): su prompt, su fila en el índice y su perfil en la tabla de docs/plan/model-guide.md.
+   d. Agregá una entrada al Registro de cambios (§10): fecha · ID · qué cambió y por qué. Si no cambió nada, anotá "sin cambios en prompts".
+3. Si cambió una decisión del plan, actualizá docs/plan/roadmap.md, docs/plan/plan.md y/o el ADR que corresponda (o creá uno nuevo).
+4. Hacé el commit `docs(plan): close <ID>` en el mismo PR.
+5. Cerrá con un resumen de 6 líneas como máximo: qué se hizo, qué quedó pendiente, qué cambió en los prompts y cuál es la próxima tarea recomendada, con su perfil.
+```
+
+### 2.2 Cierre parcial
+
+Se usa cuando la sesión se alargó (contexto muy cargado) y la tarea no terminó:
+
+```text
+Cierre parcial de <ID>:
+1. Commiteá y pusheá el branch.
+2. En la descripción del PR, agregá o actualizá una sección "Progreso" con: AC hechos, AC pendientes, próximos pasos concretos y decisiones tomadas.
+3. Marcá la tarea como 🟡 en el índice de docs/plan/session-prompts.md.
+4. Si algo cambió para tareas futuras, aplicá el paso 2.b del cierre estándar.
+```
+
+---
+
+## 3. Índice y estado
+
+**Estados:** ⬜ pendiente · 🟡 en curso · ✅ hecha · ⏸ en espera (falta un dato externo) · ⏭ descartada
+
+| ID     | Tarea                                       | Perfil            | Depende de                      | Estado | Cerrada (fecha · PR)                                |
+| ------ | ------------------------------------------- | ----------------- | ------------------------------- | ------ | --------------------------------------------------- |
+| F0-01  | Cuentas y repo (A y G)                      | 🟡 Liviano        | —                               | ✅     | 2026-12-19 · pendiente: verificar branch protection |
+| F0-01b | Dominio, DNS, email entrante (B–F)          | 🟡 Liviano        | Demo aprobada por Vero          | ⏸      |                                                     |
+| F0-02  | Scaffold y harness de Claude Code           | 🟠 Estándar       | —                               | ⬜     |                                                     |
+| F0-03  | CI/CD y entornos (demo en workers.dev)      | 🟠 Estándar       | F0-01, F0-02                    | ⬜     |                                                     |
+| F0-04a | Seguridad: spec                             | 🔴 Crítico        | F0-03                           | ⬜     |                                                     |
+| F0-04b | Seguridad: implementación                   | 🟠 Estándar       | F0-04a aprobada                 | ⬜     |                                                     |
+| F1-01  | Tokens, estilos base y tipografías          | 🟠 Estándar       | F0-02                           | ⬜     |                                                     |
+| F1-02  | Logo SVG, favicons, OG                      | 🟠 Estándar       | F1-01                           | ⬜     |                                                     |
+| F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ⬜     |                                                     |
+| F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ⬜     |                                                     |
+| F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ⬜     |                                                     |
+| F1-06  | Home sin motion                             | 🟠 Estándar       | F1-04, F1-05                    | ⬜     |                                                     |
+| F1-07  | Sistema de motion y Swirl Reveal            | 🔴 Crítico        | F1-06                           | ⬜     |                                                     |
+| F1-08  | Páginas de servicios y view transitions     | 🟠 Estándar       | F1-06                           | ⬜     |                                                     |
+| F1-09  | About, Service Areas, Contact, 404          | 🟡 Liviano        | F1-06                           | ⬜     |                                                     |
+| F1-10  | Privacidad y legales                        | 🟠 Estándar       | F1-05                           | ⬜     |                                                     |
+| F1-11  | Microinteracciones y scroll                 | 🟠 Estándar       | F1-07, F1-08                    | ⬜     |                                                     |
+| F1-12  | Imágenes con IA                             | 🟡 Liviano        | F1-06                           | ⬜     |                                                     |
+| F1-13  | SEO técnico local                           | 🟡 Liviano        | F1-08, F1-09                    | ⬜     |                                                     |
+| F1-14  | Analytics sin cookies y eventos             | 🟡 Liviano        | F1-04, F0-04b                   | ⬜     |                                                     |
+| F1-15  | QA integral previa al lanzamiento           | 🔴 Crítico        | F1-01 a F1-14                   | ⬜     |                                                     |
+| F1-16  | Datos reales y lanzamiento                  | 🟠 Estándar       | F1-15, F0-01b y datos de Vero   | ⬜     |                                                     |
+| F2-01  | Pipeline de cotización: spec                | 🔴 Crítico        | F1-16                           | ⬜     |                                                     |
+| F2-02  | Formulario: UI                              | 🟠 Estándar       | F2-01 aprobada                  | ⬜     |                                                     |
+| F2-03  | Formulario: backend                         | 🔴 Crítico        | F2-02                           | ⬜     |                                                     |
+| F2-04  | SPF, DKIM y DMARC                           | 🟡 Liviano        | F2-03                           | ⬜     |                                                     |
+| F2-05  | Reseñas reales                              | 🟡 Liviano        | Reseñas de Vero                 | ⬜     |                                                     |
+| F2-06  | Galería antes/después                       | 🟠 Estándar       | Fotos reales con consentimiento | ⬜     |                                                     |
+| F2-07  | Páginas por ciudad                          | 🟡 Liviano        | F1-13                           | ⬜     |                                                     |
+| F2-08  | Routing de leads (spec e implementación)    | 🟠 Estándar       | F2-03 y software de Vero        | ⬜     |                                                     |
+| F3-xx  | Extensiones bajo demanda                    | 🔴 spec / 🟠 impl | Según el caso                   | ⬜     |                                                     |
+
+---
+
+## 4. Prompts transversales
+
+### 4.1 Continuación de una tarea que quedó a medias
+
+**Perfil:** el mismo de la tarea original
+
+```text
+Continuamos la tarea <ID> (<nombre>). Leé CLAUDE.md, la tarea en docs/plan/roadmap.md y su prompt en docs/plan/session-prompts.md.
+Después revisá el estado real: git status, git log --oneline main..HEAD y la sección "Progreso" del PR abierto (gh pr view).
+Resumime en 5 líneas dónde estamos y qué falta, y seguí desde el próximo AC pendiente.
+Al terminar, ejecutá el Cierre estándar (/close-task <ID>).
+```
+
+### 4.2 Plantilla para una tarea nueva (no listada)
+
+**Perfil:** asignalo con la guía
+
+```text
+Tarea <ID> — <nombre>. SDD: <sí/no>.
+Leé CLAUDE.md y <secciones del plan, spec o ADR relevantes>.
+Objetivo: <resultado verificable>.
+Alcance: <qué sí>. Fuera de alcance: <qué no>.
+Restricciones: <presupuesto de performance, seguridad, a11y, privacidad, etc.>
+Criterios de aceptación:
+- [ ] <...>
+Verificación: <comandos, screenshots o trace>.
+Si es SDD: escribí primero la spec con /new-spec y frená hasta que la apruebe.
+Al terminar, ejecutá el Cierre estándar (/close-task <ID>).
+```
+
+---
+
+## 5. Fase 0: Fundaciones
+
+### F0-01 · Cuentas y repo — ✅ cerrada 2026-12-19
+
+Se hizo la parte A (passkeys en GitHub y Cloudflare) y la G (repo privado `https://github.com/gggaspen/veros-cleaning-web`). El dominio, DNS y email pasaron a F0-01b porque el MVP es una demo.
+
+**Pendiente heredado:** branch protection en `main` (PR obligatorio, sin force-push). No se pudo verificar: `gh` no está instalado y en repos privados del plan Free puede no estar disponible. Se resuelve al principio de F0-03 (instalar `gh` con `winget install GitHub.cli` y correr `gh api repos/gggaspen/veros-cleaning-web/branches/main/protection`; si no se puede, decidir con el usuario entre hacer el repo público o aceptar la limitación).
+
+### F0-01b · Dominio, DNS y email entrante
+
+**Perfil:** 🟡 Liviano → Sonnet 5.5 · medium · **Modo:** normal · **SDD:** no · **Dónde:** Claude Code en el repo · **Depende de:** que Vero apruebe la demo (⏸ en espera) · **Antes de:** F1-16
+
+```text
+Tarea F0-01b — Dominio, DNS y email entrante. Sin SDD. Es manual: vos sos mi copiloto y yo hago los clics.
+Leé docs/plan/plan.md §0, §7.3, §7.4 y §8.4, y F0-01b en el roadmap.
+
+Estado conocido (2026-12-19, re-verificá antes de usarlo):
+- veroscleaning.ca daba NXDOMAIN (probablemente libre) y costaba USD 9.19/año en Cloudflare Registrar.
+- veroscleaning.com NO está disponible (redemption period, de un tercero). El .com es opcional y con otro nombre.
+- El titular del .ca debe cumplir los Canadian Presence Requirements de CIRA (https://www.cira.ca/en/canadian-presence-requirements/). Si el usuario no califica, es Vero.
+Antes de empezar, preguntame: dominio final, titular del .ca y casilla de prueba.
+
+1. Checklist paso a paso, uno por vez, con confirmación mía antes de cualquier compra:
+   B. buscar y registrar el dominio en Cloudflare Registrar (auto-renew y lock);
+   C. DNSSEC (dashboard → DNS → Settings; el DS se publica solo);
+   D. CAA (flag 0, nombre @): issue "letsencrypt.org" · issue "pki.goog; cansignhttpexchanges=yes" · issue "ssl.com" · issue "sectigo.com" · iodef "mailto:hello@<DOMINIO>". Verificalos de nuevo en https://developers.cloudflare.com/ssl/reference/certificate-authorities/ antes de pasármelos;
+   E. Email Routing: hello@<DOMINIO> y dmarc@<DOMINIO> → <CASILLA_DE_PRUEBA>, con mail de prueba;
+   F. SPF (dejá el que crea Email Routing; solo puede haber uno) y DMARC: TXT _dmarc = "v=DMARC1; p=none; rua=mailto:dmarc@<DOMINIO>; fo=1".
+2. Para cada registro DNS: nombre, tipo y valor exactos para copiar y pegar.
+3. Cuando diga "listo" en un paso, verificalo con Resolve-DnsName (CAA, DS/DNSKEY con -DnssecOk, MX, TXT) o con el resultado de DNSViz que te pegue.
+4. Aplicá también el hardening de zona de §7.3 que depende del dominio y pasá staging de *.workers.dev a staging.<DOMINIO> (coordinalo con docs/runbook/cloudflare-settings.md).
+
+Al terminar: AC de F0-01b con evidencia y /close-task F0-01b.
+```
+
+### F0-02 · Scaffold y harness de Claude Code
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **Modo:** plan mode al inicio, aprobás y después implementa · **SDD:** no · **Dónde:** Claude Code abierto en la carpeta vacía del repo, con `/add-dir <ruta de _veritoito>` · **Depende de:** — (si F0-01 ya creó el repo en GitHub, clonalo)
+
+```text
+Tarea F0-02 — Scaffold del repo y harness de Claude Code. Sin SDD.
+
+Contexto: en <RUTA_VERITOITO> están plan-web-veros-cleaning.md (el plan completo), prompts-sesiones.md, guia-modelos-esfuerzo.md y logo.jpg. Leé el plan entero antes de empezar; prestá atención especial a §2 (ADRs), §6.1, §10 y §11 (harness).
+
+Objetivo: dejar el repo veros-cleaning-web en esta carpeta (fuera de OneDrive) con el harness funcionando. Primero proponeme el plan en plan mode; después implementalo.
+
+1. Proyecto base: git init (o clone del repo de F0-01), Astro 7.5 con template mínimo, TypeScript strict, Tailwind 4.3, pnpm 12 con pnpm-workspace.yaml según §11.4, .nvmrc 26, packageManager y engines fijados.
+2. Calidad: ESLint 10 con eslint-plugin-astro, Prettier 3 (con su plugin de Astro), Vitest 5 y Playwright 1.66 (Chromium y WebKit), cada uno con un test de ejemplo. Los scripts de package.json son los comandos de CLAUDE.md (§11.2); check:placeholders queda como stub que pasa hasta F1-05.
+3. Harness:
+   - CLAUDE.md según §11.2, agregando en Workflow que al cerrar cada tarea se corre /close-task.
+   - .claude/settings.json según §11.3.
+   - Los 3 hooks en .claude/hooks/ (Node puro, sin dependencias), con el comportamiento descrito en §11.3.
+   - Skills en .claude/skills/: do-task, close-task (implementa el Cierre estándar de docs/plan/session-prompts.md §2), new-spec, audit y monthly-report.
+   - Subagentes read-only: security-reviewer, a11y-reviewer y perf-reviewer. El model y effort de cada subagente y skill salen de la §6 de guia-modelos-esfuerzo.md.
+   - .mcp.json según §11.6.
+4. lefthook.yml con pre-commit de gitleaks y lint-staged. Si gitleaks no está instalado, documentá cómo instalarlo y hacé que el hook falle con un mensaje claro.
+5. Documentación:
+   - el plan → docs/plan/plan.md, y la §12 extraída a docs/plan/roadmap.md;
+   - prompts-sesiones.md → docs/plan/session-prompts.md y guia-modelos-esfuerzo.md → docs/plan/model-guide.md, ajustando las rutas internas;
+   - docs/adr/0001 a 0010 a partir de §2 (contexto, decisión, consecuencias, alternativas);
+   - specs/README.md y specs/_template/ según §11.5;
+   - logo.jpg → src/assets/logo/logo-instagram.jpg.
+   Al principio de los 3 .md de _veritoito agregá: "ARCHIVADO <fecha>: la versión vigente está en <repo>/docs/plan/".
+6. .gitignore (node_modules, dist, .astro, .env*, .dev.vars) y un README.md corto.
+
+No agregues dependencias fuera de las listadas sin preguntarme. Si pnpm pide aprobar build scripts, frená y mostrame cuáles son.
+
+Verificación: los AC de F0-02 más una prueba en vivo de los hooks:
+(a) editar un .ts mal formateado lo deja formateado;
+(b) intentar editar .env queda bloqueado;
+(c) con un error de tipos introducido a propósito, el Stop hook lo reporta al terminar el turno (después revertilo).
+
+Al terminar: commits con Conventional Commits y Cierre estándar, ya sobre docs/plan/session-prompts.md.
+```
+
+### F0-03 · CI/CD y entornos
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **Modo:** plan mode al inicio · **SDD:** no · **Depende de:** F0-01, F0-02
+
+```text
+Tarea F0-03 — CI/CD y entornos. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §3 (entornos) y §11.7, docs/adr/0002 y F0-03 en docs/plan/roadmap.md.
+
+0. Primero resolvé el pendiente de F0-01: branch protection en main (instalá gh con winget si falta y verificá con gh api; si el plan Free no lo permite en repos privados, frená y consultame).
+   Fase demo: todavía no hay dominio. Staging/demo vive en la URL *.workers.dev del Worker. Verificá HOY si Cloudflare Access puede proteger workers.dev; si no, la demo queda en una URL no listada con noindex y lo documentás en el ADR-011. El paso a staging.<DOMINIO> se hace en F0-01b.
+1. Verificá HOY en la documentación oficial de Cloudflare cómo se despliega un sitio estático como Worker con static assets: ¿Wrangler o la nueva CLI `cf`? ¿Qué archivo de configuración? ¿Cómo funcionan las preview URLs por versión? Elegí la opción vigente y documentala en un ADR-011 corto.
+2. Escribí ci.yml, deploy.yml, scheduled.yml, dependabot.yml (con groups y cooldown) y pull_request_template.md. Acciones fijadas por SHA con un comentario de la versión, permissions mínimos y concurrency.
+3. Entornos:
+   - preview por PR, con la URL comentada en el PR y noindex;
+   - staging/demo (se despliega desde main): en *.workers.dev mientras no haya dominio, detrás de Cloudflare Access si se puede (ver paso 0); con dominio, staging.<DOMINIO>;
+   - production por tag v* o workflow_dispatch, con environment "production" y gate de check:placeholders --strict.
+4. Guiame para crear el API token mínimo (decime los permisos exactos) y cargarlo como secret del environment. Nunca me pidas que te pegue el token.
+5. Branch protection con los checks requeridos. Si gh no lo permite, decime qué tildar.
+6. Documentá el rollback en docs/runbook/incident.md y probalo: deploy de un cambio trivial y rollback en menos de 2 minutos.
+
+Verificación: AC de F0-03. Al terminar: /close-task F0-03.
+```
+
+### F0-04a · Línea base de seguridad (spec)
+
+**Perfil:** 🔴 Crítico → Fable 5.2 · high · **Modo:** normal (la spec es el plan) · **SDD:** sí · **Depende de:** F0-03
+
+```text
+Tarea F0-04, parte 1: spec de la línea base de seguridad. SDD: sí. No escribas código de producción.
+Leé CLAUDE.md, docs/plan/plan.md §7 completo y §8.3, docs/adr/0002 y 0006, specs/README.md y la plantilla.
+
+Con /new-spec creá specs/001-security-baseline/spec.md. Tiene que cubrir:
+- Threat model del MVP (T1–T8 y T12 del plan): mitigación y forma de verificar cada amenaza.
+- Estrategia de CSP: meta generada por `security.csp` de Astro más un header en _headers que no la contradiga. Verificá en la documentación actual de Astro 7 cómo se emite la CSP en sitios estáticos (meta, hashes, opciones) y evaluá si conviene generar el header completo en el build. Recomendá una opción y justificala.
+- Headers finales y su valor por entorno (preview, staging, production), con la rampa de HSTS.
+- Endurecimiento de la zona de Cloudflare (§7.3) como checklist verificable.
+- Tests: headers por entorno, 0 violaciones de CSP, iframe bloqueado, security.txt.
+- AC en formato Given/When/Then y preguntas abiertas.
+
+Cuando la spec esté lista, pedime aprobación y FRENÁ.
+Al terminar: /close-task F0-04a (estado "spec lista"). Si la spec cambia algo del plan, ajustá el prompt de F0-04b.
+```
+
+### F0-04b · Línea base de seguridad (implementación)
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **Modo:** normal · **SDD:** sí (spec aprobada) · **Depende de:** F0-04a aprobada
+
+```text
+Tarea F0-04, parte 2: implementar specs/001-security-baseline (status: approved).
+Leé CLAUDE.md y la spec completa. Generá plan.md y tasks.md, mostrámelos y, si estoy de acuerdo, ejecutá tasks.md en orden, una tarea por vez y con tests.
+Incluye: public/_headers, security.csp en astro.config, security.txt, tests de headers y CSP, y el checklist de hardening de Cloudflare (guiame en los pasos que se hacen en el dashboard y registralos en docs/runbook/cloudflare-settings.md).
+Fase demo: sin dominio, lo que depende de la zona (Always HTTPS, TLS mínimo, WAF, CAA/DNSSEC) se difiere a F0-01b: anotalo como pendiente en docs/runbook/cloudflare-settings.md. Headers, CSP y security.txt se hacen y prueban sobre la URL workers.dev.
+Al final corré el subagente security-reviewer sobre el diff y resolvé lo bloqueante.
+
+Verificación: AC de la spec y de F0-04 (MDN HTTP Observatory A+ en staging).
+Al terminar: marcá la spec como done y ejecutá /close-task F0-04b.
+```
+
+---
+
+## 6. Fase 1: MVP estático
+
+### F1-01 · Design tokens, estilos base y tipografías
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F0-02
+
+```text
+Tarea F1-01 — Design tokens, estilos base y tipografías. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §4.2–4.4 y §6.1, y F1-01 en el roadmap.
+
+1. src/styles/tokens.css, global.css y motion.css según §6.1. Los valores de la escala fluida son iniciales: ajustalos si la styleguide lo pide y documentá el cambio.
+2. Fonts API de Astro (verificá la sintaxis vigente en Astro 7): Manrope variable e Instrument Serif italic, subset latin, como máximo 2 archivos precargados y fallbacks con métricas ajustadas.
+3. scripts/check-no-hex.ts, integrado en pnpm lint.
+4. src/lib/design/contrast-pairs.ts con su test unitario (≥ 4.5:1 para texto, ≥ 3:1 para UI y texto grande).
+5. /dev/styleguide, excluida de producción: paleta, escala tipográfica, botones con estados hover, focus, active y disabled, y foco visible.
+
+Verificación: AC de F1-01 más screenshots de la styleguide en desktop y mobile para que los revise.
+Al terminar: /close-task F1-01.
+```
+
+### F1-02 · Logo SVG, favicons y OG base
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-01
+
+```text
+Tarea F1-02 — Logo en SVG, favicons y OG base. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §0 (fila del logo) y §4.1, y F1-02. Mirá src/assets/logo/logo-instagram.jpg.
+
+1. Recreá el remolino en SVG: 8 aspas con simetría rotacional, con los colores de los tokens (ink-900, brand-500, silver-300) en el mismo orden que el original. Dibujá una aspa como path y rotala con <use>, con un viewBox limpio. Dejalo también como <symbol> reutilizable (lo usan el header y el Swirl Reveal).
+2. Wordmark "VERO'S CLEANING": proponeme 2 o 3 fuentes OFL parecidas a la del original con una comparación visual, y convertí la elegida a paths. El tagline va separado y marcado como PLACEHOLDER.
+3. Variantes: logo completo (horizontal y apilado), solo el ícono, monocromo navy y monocromo blanco. Optimizá con SVGO; el logo completo tiene que pesar ≤ 6 KB.
+4. favicon.svg, apple-touch-icon de 180 px, site.webmanifest y la plantilla OG de 1200×630 (decidí si es estática o se genera en el build, y justificalo).
+5. Página /dev/logo con el SVG y el JPG lado a lado.
+
+Pedime aprobación visual antes de cerrar y anotá en el PR que Vero también tiene que aprobarlo.
+Al terminar: /close-task F1-02.
+```
+
+### F1-03 · Layout: BaseLayout, SeoHead, Header, MobileNav, Footer
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-02
+
+```text
+Tarea F1-03 — Layout del sitio. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §5.1–5.2 (header y footer), §6.2 y el Anexo A, y F1-03.
+
+1. src/config/placeholders.ts con el helper P(key, sample), que devuelve el valor de muestra y lo registra. Después src/config/business.ts según el Anexo A, usando P(). (Esta tarea adelanta lo que el plan ubicaba en F1-04, porque Header y Footer lo necesitan.)
+2. BaseLayout: lang en-CA, landmarks y skip link.
+3. SeoHead: recibe title, description, canonical, og y jsonLd por props.
+4. Header sticky: se compacta con scroll-timeline; frosted glass con fallback sólido y respeto de prefers-reduced-transparency; teléfono visible en desktop.
+5. MobileNav con <dialog>: foco inicial, Escape, devolución del foco y bloqueo del scroll sin saltos de layout.
+6. Footer con los datos de business.ts.
+
+Tests: e2e del recorrido completo con teclado; axe con el menú abierto y cerrado; sin CLS al compactarse el header.
+Al terminar: /close-task F1-03.
+```
+
+### F1-04 · Sistema de contacto
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-03
+
+```text
+Tarea F1-04 — Sistema de contacto. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §5.4 (flujo de conversión), §6.2 (ContactSheet y StickyActionBar) y §7.1 (T7), y F1-04 en el roadmap.
+
+1. src/lib/contact/: funciones puras que arman links tel:, sms: (con body), wa.me (con text) y mailto (con subject), con el encoding correcto.
+   - Para sms:, resolvé la sintaxis que funciona en iOS y en Android y documentala.
+   - El mensaje precargado depende de la página (servicio o área) y vive en src/i18n/en.ts.
+2. ContactSheet con <dialog>: bottom sheet en mobile (@starting-style) y modal en desktop; foco, Escape y devolución del foco. Muestra todos los canales y el tiempo de respuesta.
+3. StickyActionBar solo en mobile: Call, Text y Quote (Quote abre el sheet).
+   - Targets de 48 px o más y safe-area-inset-bottom.
+   - No puede tapar contenido ni el footer.
+4. Desktop: número visible con botón "Copy" y aviso aria-live.
+5. Email anti-scraping: nunca en el HTML; se arma al hacer clic a partir de partes ofuscadas en data-attributes. Agregá un test que busque el email en dist/.
+6. Atributos data-event en cada CTA (contact_call, contact_sms, contact_whatsapp, contact_email, contact_sheet_open, social_click), para F1-14.
+
+Tests:
+- unitarios de los builders;
+- e2e en Pixel y en iPhone: llamar o escribir a 1 toque desde 3 páginas distintas, y WhatsApp o email a 2 toques;
+- teclado y foco del sheet;
+- axe con el sheet abierto.
+
+Al terminar: /close-task F1-04.
+```
+
+### F1-05 · Modelo de contenido y guard de placeholders
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-03
+
+```text
+Tarea F1-05 — Modelo de contenido y guard de placeholders. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §0, §5.1, §5.3 y el Anexo A, y F1-05.
+
+1. src/content.config.ts (verificá la API vigente de content collections en Astro 7) con estas colecciones:
+   - services: title, slug, summary, included[], notIncluded[], idealFor[], faqs, image, order, seo;
+   - areas;
+   - faqs;
+   - testimonials: quote, author, area, source, verified.
+2. Contenido de muestra: los 6 servicios de §5.1, las 7 áreas del Anexo A y 6 FAQs, todo con P() o placeholder: true. Copy en inglés canadiense, realista pero claramente de muestra.
+3. scripts/check-placeholders.ts: recorre el registro de P() y las colecciones, lista archivo, campo y valor, y con --strict sale con código 1. Con tests.
+4. Variable DEPLOY_ENV (development | preview | staging | production), seteada por el CI. En production, los testimonios y credenciales con verified distinto de true no se renderizan (con test).
+5. DevPlaceholderBadge: visible solo fuera de production, con el conteo y la lista de placeholders.
+
+Al terminar: /close-task F1-05.
+```
+
+### F1-06 · Home: estructura y contenido, sin motion
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **Modo:** plan mode al inicio · **SDD:** no · **Depende de:** F1-04, F1-05
+
+```text
+Tarea F1-06 — Home sin motion. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §4.1–4.3, §4.6 y §5.2, y F1-06.
+
+1. Las 11 secciones de §5.2, como componentes en src/components/sections/, usando tokens, business.ts y las colecciones. Sin animaciones todavía (eso es F1-07 y F1-11).
+2. Copy en inglés canadiense: tono cálido y premium, frases cortas, beneficios concretos. No inventes datos: cifras, años y certificaciones salen solo de business.ts. Registrá cada texto en docs/content/copy-review.md para que lo revise Vero.
+3. Imágenes: placeholders neutros (gradiente o SVG) con las proporciones finales hasta F1-12. La imagen del hero ya va con fetchpriority=high y preload.
+4. Reviews y TrustBadges quedan ocultos si no hay datos verificados.
+5. Mobile-first: revisá en 360, 390, 768, 1024 y 1440 px.
+
+Verificación:
+- Lighthouse mobile: Perf ≥ 95, A11y 100, SEO 100.
+- Anotá el LCP como LÍNEA BASE en docs/quality/budgets.md (lo usa F1-07).
+- Screenshots de mobile y desktop para que los revise.
+
+Al terminar: /close-task F1-06.
+```
+
+### F1-07 · Sistema de motion y Swirl Reveal
+
+**Perfil:** 🔴 Crítico → Fable 5.2 · high · **Modo:** plan mode al inicio · **SDD:** no (el riesgo lo controlan el presupuesto y los AC) · **Depende de:** F1-06
+
+```text
+Tarea F1-07 — Sistema de motion y Swirl Reveal del hero. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §4.4 (reglas de motion), §4.5 (momento 1) y §10.4, la línea base de LCP en docs/quality/budgets.md y F1-07.
+
+Empezá en plan mode y proponeme el diseño técnico antes de tocar código:
+- estructura del SVG y keyframes;
+- cómo garantizás que la imagen LCP se pinta en el primer frame;
+- cómo se saltea la intro (por sesión, con reduced-motion y con Save-Data);
+- cómo lo vas a medir.
+
+Después implementá:
+1. motion.css: utilidades .reveal-up y .wipe-in y las variables de motion, todo dentro de @supports (animation-timeline: view()) y con ruta para reduced-motion.
+2. Swirl Reveal:
+   - las aspas son el <symbol> de F1-02, en una capa aria-hidden sobre la imagen ya pintada;
+   - solo transform y opacity, ≤ 1.1 s, con el easing de los tokens;
+   - se muestra una vez por sesión (script inline mínimo, hasheado por la CSP de Astro);
+   - no hay intro con prefers-reduced-motion ni con Save-Data.
+3. El H1 y la imagen hero nunca arrancan con opacity 0.
+
+Medición obligatoria con Chrome DevTools MCP (trace mobile, CPU 4×, red 4G):
+- LCP contra la línea base: Δ ≤ 100 ms;
+- el elemento LCP es la imagen hero, pintada en el primer frame;
+- ninguna long task > 50 ms atribuible al hero.
+Tests e2e de reduced-motion y de "la intro se ve una sola vez".
+
+Mostrame la animación (video de Playwright o secuencia de screenshots) para aprobarla. Iteremos timing y easing dentro de esos límites.
+Al terminar: /close-task F1-07.
+```
+
+### F1-08 · Páginas de servicios y view transitions
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-06
+
+```text
+Tarea F1-08 — Páginas de servicios con view transitions. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §5.3, §4.5 (momento 5) y §9.2, y F1-08.
+
+1. /services/ (índice) y /services/[slug]/ desde la colección, con la plantilla de §5.3 y breadcrumbs.
+2. View Transitions cross-document nativas (@view-transition { navigation: auto }), con un view-transition-name único por servicio (tarjeta ↔ hero). Sin ClientRouter. Con reduced-motion, la transición no se anima.
+3. JSON-LD Service y BreadcrumbList tipados con schema-dts, referenciando el @id del negocio.
+4. CTA con mensaje precargado que nombra el servicio (usa src/lib/contact).
+
+Verificación: e2e del mensaje precargado; JSON-LD válido; prueba manual en Chrome, Safari y Firefox; Lighthouse sobre una página de servicio.
+Al terminar: /close-task F1-08.
+```
+
+### F1-09 · About, Service Areas, Contact y 404
+
+**Perfil:** 🟡 Liviano → Sonnet 5.5 · medium · **SDD:** no · **Depende de:** F1-06
+
+```text
+Tarea F1-09 — About, Service Areas, Contact y 404. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §5.1, §5.2 (sección 8) y §9.2, y F1-09.
+
+1. /about: historia y valores con contenido de muestra (P()) y foto placeholder. Nada inventado presentado como real.
+2. /service-areas: mapa SVG estilizado de Langley y alrededores (sin tiles ni Google Maps), con una lista accesible equivalente que sale de la colección areas y enlaza a los servicios.
+3. /contact: todos los canales (reusá ContactSheet y src/lib/contact), horarios, tiempo de respuesta y redes.
+4. 404 con links útiles y tono de marca.
+
+Reusá los componentes existentes; no crees variantes nuevas si no hacen falta.
+Verificación: axe 0 y Lighthouse en verde en las 4 páginas.
+Al terminar: /close-task F1-09.
+```
+
+### F1-10 · Política de privacidad y legales
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-05
+
+```text
+Tarea F1-10 — Política de privacidad y legales. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §8 completo y docs/adr/0006, y F1-10.
+
+1. /privacy en inglés canadiense claro, sin jerga legal innecesaria, cubriendo todo §8.4:
+   - responsable (P());
+   - qué se recolecta en el MVP: analytics sin cookies, logs de seguridad de Cloudflare y comunicaciones que inicia el visitante (incluido WhatsApp/Meta);
+   - proveedores y países, retención y seguridad;
+   - derechos de acceso y corrección;
+   - dónde quejarse (OIPC BC y OPC);
+   - fecha de vigencia.
+2. Dejá preparada una sección "Quote requests", oculta hasta la Fase 2.
+3. Footer: link a Privacy y © con la razón social (P()).
+4. Al final, listame qué afirmaciones dependen de datos sin confirmar y cuáles convendría que revise un profesional.
+
+Al terminar: /close-task F1-10.
+```
+
+### F1-11 · Microinteracciones y efectos de scroll
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-07, F1-08
+
+```text
+Tarea F1-11 — Microinteracciones y efectos de scroll. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §4.4–4.5 (momentos 2, 3, 4, 6 y 7) y F1-11.
+
+Implementá:
+- squeegee wipe en las imágenes de sección (clip-path con view());
+- giro del remolino del header con scroll();
+- glint y press en los CTAs;
+- línea de "How it works" con stroke-dashoffset y view();
+- resorte del ContactSheet con linear().
+Todo CSS-first. Si algo necesita JS, usá Motion mini o inView (verificá la versión) y justificalo.
+
+Reglas: @supports y reduced-motion en todo; solo propiedades del compositor; nada de will-change permanente.
+
+Verificación:
+- subagente perf-reviewer sobre el diff;
+- trace con Chrome DevTools MCP: TBT ≤ 150 ms e interacciones < 100 ms;
+- QA visual en Chrome, Safari iOS y Firefox;
+- el e2e de reduced-motion sigue en verde.
+
+Al terminar: /close-task F1-11.
+```
+
+### F1-12 · Imágenes con IA
+
+**Perfil:** 🟡 Liviano → Sonnet 5.5 · medium · **SDD:** no · **Depende de:** F1-06 (puede hacerse en paralelo con F1-07 a F1-11)
+
+```text
+Tarea F1-12 — Imágenes con IA. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §4.6 y F1-12.
+
+1. docs/design/imagery.md: guía de estilo, prompt base, negative prompt y lista de tomas necesarias (hero, 6 servicios, showcase de 4 a 6 imágenes, OG) con proporciones y tamaños finales por breakpoint.
+2. Escribime los prompts listos para generar cada imagen. Yo te dejo los resultados en src/assets/images/_incoming/ (o te pido que uses el MCP de Cloudinary).
+3. Cuando estén las imágenes:
+   - curaduría conmigo y renombrado semántico;
+   - registro en images.manifest.json y alt text escrito a mano;
+   - reemplazo de los placeholders;
+   - verificación de pesos: hero ≤ 120 KB AVIF en desktop y ≤ 60 KB en mobile.
+4. Checklist: ninguna imagen muestra "equipo" ni un antes/después.
+
+Al terminar: /close-task F1-12.
+```
+
+### F1-13 · SEO técnico local
+
+**Perfil:** 🟡 Liviano → Sonnet 5.5 · medium · **SDD:** no · **Depende de:** F1-08, F1-09
+
+```text
+Tarea F1-13 — SEO técnico local. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §9.1–9.2 y F1-13.
+
+1. Title y description únicos por página (patrón de §9.1), con un test que recorra dist/ y verifique unicidad y largo.
+2. @astrojs/sitemap, robots.txt, canonical absoluto, og:locale e imágenes OG por tipo de página.
+3. JSON-LD:
+   - HomeAndConstructionBusiness: @id estable, address sin calle, areaServed y horarios desde business.ts;
+   - WebSite;
+   - revisá Service y BreadcrumbList de F1-08.
+4. noindex por header solo en preview y staging; verificá que production no lo tenga.
+
+Verificación: Rich Results Test o validador de schema.org sobre el HTML (si no tenés acceso, pegame el JSON-LD y lo valido yo); Lighthouse SEO 100.
+Al terminar: /close-task F1-13.
+```
+
+### F1-14 · Analytics sin cookies y eventos de conversión
+
+**Perfil:** 🟡 Liviano → Sonnet 5.5 · medium · **SDD:** no · **Depende de:** F1-04, F0-04b
+
+```text
+Tarea F1-14 — Analytics sin cookies y eventos. Sin SDD.
+Leé CLAUDE.md, docs/adr/0006, docs/plan/plan.md §9.4 y §7.2 (CSP), y F1-14.
+
+1. Verificá HOY en la documentación de Umami Cloud y de Cloudflare Web Analytics: el snippet, los dominios exactos para script-src y connect-src, y cómo se envían eventos.
+2. Integración en BaseLayout solo cuando DEPLOY_ENV=production, con carga diferida. Los eventos salen de los data-event de F1-04.
+3. CSP actualizada y ADR-006 con los dominios finales.
+4. /privacy actualizada con los dos proveedores.
+
+Tests: e2e que intercepta el request de eventos (con un build de producción en CI); context.cookies() vacío y sin localStorage de tracking.
+Cuentas: guiame para crear el sitio en Umami y en Cloudflare; los clics los hago yo.
+Al terminar: /close-task F1-14.
+```
+
+### F1-15 · QA integral previa al lanzamiento
+
+**Perfil:** 🔴 Crítico → Fable 5.2 · high · **SDD:** no · **Depende de:** F1-01 a F1-14
+
+```text
+Tarea F1-15 — QA integral previa al lanzamiento. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §7.4 y §10, y F1-15.
+
+1. Corré /audit completo y los tres subagentes (security-reviewer, a11y-reviewer, perf-reviewer) sobre TODO el sitio, no solo sobre el último diff.
+2. Recorré el checklist de §7.4 punto por punto, con evidencia.
+3. Pasada manual: armame un guion paso a paso para teclado, NVDA (Windows) y VoiceOver (iOS), y para la prueba en un Android de gama media real. Yo lo ejecuto y vos registrás los hallazgos.
+4. Revisión de copy: consistencia, inglés canadiense y ningún dato inventado presentado como real.
+5. Clasificá los hallazgos en bloqueantes y no bloqueantes y corregí los bloqueantes. Si alguno es grande, creá una tarea F1-15x con su prompt.
+
+Al terminar: /close-task F1-15.
+```
+
+### F1-16 · Datos reales y lanzamiento
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-15 y los datos de Vero
+
+```text
+Tarea F1-16 — Datos reales y lanzamiento. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §3 (entornos), §7.2 (HSTS), §9.3 y §13.1, y F1-16.
+Prerrequisitos: demo aprobada por Vero y F0-01b completada (dominio, DNS y email). Si falta alguno, frená y avisame.
+
+1. Corré pnpm check:placeholders y armame la lista de datos que tengo que pedirle a Vero, en español y lista para mandarle por WhatsApp.
+2. Cuando te pase los datos:
+   - reemplazalos en business.ts, las colecciones, privacy y about;
+   - quitá los placeholders;
+   - revisá que testimonios y credenciales tengan verified y source.
+3. Con --strict en verde: release v1.0.0 y deploy a producción; www → apex con 301; HSTS en el primer escalón de la rampa (agendá los siguientes en el runbook).
+4. Guiame con:
+   - Search Console y Bing (verificación por DNS) y el envío del sitemap;
+   - el link de Google Business Profile con UTM;
+   - UptimeRobot (home y certificado);
+   - Email Routing apuntando al email real de Vero.
+5. Smoke test de producción: headers, páginas, contacto y analytics recibiendo datos.
+6. Primer reporte baseline en reports/.
+
+Al terminar: /close-task F1-16.
+```
+
+---
+
+## 7. Fase 2: Conversión y confianza
+
+### F2-01 · Pipeline de cotización: spec
+
+**Perfil:** 🔴 Crítico → Fable 5.2 · high · **SDD:** sí · **Depende de:** F1-16
+
+```text
+Tarea F2-01 — Spec del pipeline de cotización. SDD: sí. No escribas código.
+Leé CLAUDE.md, docs/plan/plan.md §3 (diagrama de secuencia), §7.1 (T9–T11), §8.2 y §10.2, y docs/adr/0007 y 0010.
+
+Antes de escribir la spec, verificá HOY:
+(a) la API vigente de Astro Actions con el adapter @astrojs/cloudflare, y cómo convive con el resto del sitio estático;
+(b) Cloudflare Email Service contra Resend: límites, DKIM y si Email Service ya es GA. Recomendá uno;
+(c) las opciones de rate limiting en Workers con el plan actual.
+
+Con /new-spec creá specs/002-quote-pipeline/spec.md. Tiene que definir:
+- campos mínimos (minimización de datos);
+- UX: dónde vive el formulario (/quote, el ContactSheet o ambos) y que funcione sin JS;
+- validaciones y flujo de abuso;
+- threat model;
+- qué se loguea y qué no, y la retención;
+- cambios en la política de privacidad;
+- AC en Given/When/Then y la suite de tests de abuso.
+
+Cuando esté lista, FRENÁ y pedime aprobación.
+Al terminar: /close-task F2-01, ajustando los prompts de F2-02 y F2-03 según la spec.
+```
+
+### F2-02 · Formulario: UI
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** sí (sigue la spec aprobada) · **Depende de:** F2-01 aprobada
+
+```text
+Tarea F2-02 — UI del formulario de cotización, según specs/002-quote-pipeline (aprobada).
+Leé CLAUDE.md y la spec. Generá o actualizá plan.md y tasks.md (parte de UI) y ejecutalas.
+
+- Mejora progresiva: sin JS funciona con un POST normal.
+- Componentes en forms/: Field, Input, Select, Textarea, FormStatus y Turnstile.
+- Validación del lado del cliente accesible: errores con aria-describedby y resumen de errores que recibe el foco.
+- Estados: enviando, éxito, error y rate-limited.
+- Turnstile con carga diferida.
+
+Verificación: axe 0 en todos los estados; e2e con y sin JS; LHCI dentro del presupuesto en la página del formulario.
+Al terminar: /close-task F2-02.
+```
+
+### F2-03 · Formulario: backend
+
+**Perfil:** 🔴 Crítico → Fable 5.2 · high · **SDD:** sí · **Depende de:** F2-02
+
+```text
+Tarea F2-03 — Backend del formulario, según specs/002-quote-pipeline.
+Leé CLAUDE.md, la spec, plan.md y tasks.md (parte de backend).
+
+Implementá:
+- adapter @astrojs/cloudflare 15, con el resto del sitio prerenderizado;
+- Astro Action con Zod y límites de tamaño;
+- honeypot, time-trap y siteverify de Turnstile;
+- rate limiting en la app más la regla del WAF (guiame para crearla);
+- envío con el proveedor elegido en la spec: destinatario fijo (Vero), reply_to validado, contenido escapado y sin confirmación al cliente, salvo que la spec diga otra cosa;
+- headers de seguridad aplicados por middleware a las respuestas del Worker;
+- logs sin datos personales.
+
+Secretos: guiame para cargarlos en el Worker. Nunca van en el repo ni en el chat.
+
+Verificación:
+- la suite completa de tests de abuso (§10.2 y la spec);
+- un test que comprueba que los logs no tienen datos personales;
+- un email real recibido en la casilla de prueba;
+- el subagente security-reviewer sin bloqueantes.
+
+Al terminar: /close-task F2-03.
+```
+
+### F2-04 · Autenticación de email (SPF, DKIM, DMARC)
+
+**Perfil:** 🟡 Liviano → Sonnet 5.5 · medium · **SDD:** no · **Depende de:** F2-03
+
+```text
+Tarea F2-04 — Autenticación de email. Sin SDD.
+Leé docs/plan/plan.md §7.1 (T8), docs/adr/0007 y specs/002-quote-pipeline.
+
+1. Dame los registros DNS exactos del proveedor elegido (DKIM, SPF alineado y return-path) y verificalos con comandos cuando estén cargados.
+2. Prueba de entregabilidad (mail-tester u otra), con objetivo 10/10. Te pego el resultado.
+3. Rampa de DMARC: p=none (2 semanas con reportes limpios) → quarantine → reject. Agendala en docs/runbook/monthly.md.
+
+Al terminar: /close-task F2-04.
+```
+
+### F2-05 · Reseñas reales
+
+**Perfil:** 🟡 Liviano → Sonnet 5.5 · medium · **SDD:** no · **Depende de:** que Vero tenga reseñas
+
+```text
+Tarea F2-05 — Reseñas reales. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §9.3 y la colección testimonials.
+
+1. Te paso las reseñas de Google (texto, autor e inicial, fecha y link). Cargalas con verified: true y source; sin API de Places.
+2. Activá la sección Reviews de la home (3 reseñas) y, si suma, una página /reviews/.
+3. Generá el link directo para dejar reseña y un QR (SVG) para tarjetas, y registralos en docs/runbook/monthly.md como acción recurrente de Vero.
+4. No agregues schema AggregateRating sobre reseñas de terceros salvo que lo verifiques con las guías vigentes de Google.
+
+Al terminar: /close-task F2-05.
+```
+
+### F2-06 · Galería antes/después
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** fotos reales con consentimiento escrito
+
+```text
+Tarea F2-06 — Galería antes/después. Sin SDD.
+Leé CLAUDE.md, docs/plan/plan.md §4.6 y §6.2 (BeforeAfter).
+
+1. Componente BeforeAfter accesible: <input type="range"> operable con teclado y lector, label descriptivo y valor anunciado. Sin dependencias.
+2. Página /gallery/ y una sección en la home o en servicios, con fotos REALES, optimizadas y registradas en images.manifest.json con source: "real" y referencia al consentimiento (el consentimiento se guarda fuera del repo).
+3. Verificación: axe 0, e2e con teclado y Lighthouse dentro del presupuesto.
+
+Al terminar: /close-task F2-06.
+```
+
+### F2-07 · Páginas por ciudad
+
+**Perfil:** 🟡 Liviano → Sonnet 5.5 · medium · **SDD:** no · **Depende de:** F1-13
+
+```text
+Tarea F2-07 — Páginas por ciudad. Sin SDD.
+Leé CLAUDE.md y docs/plan/plan.md §9.1–9.3.
+
+1. Ruta /areas/[city]/ para 3 a 5 ciudades prioritarias que defina yo.
+2. Contenido PROPIO de cada ciudad, con al menos 60 % de texto único: barrios, tipo de vivienda y preguntas locales. Pedime datos reales de Vero; nada de plantillas que solo cambian el nombre.
+3. Enlazado interno (servicios ↔ ciudades ↔ área), JSON-LD con areaServed y sitemap.
+
+Verificación: revisión manual de unicidad (mostrame un diff entre dos páginas) y Lighthouse SEO 100.
+Al terminar: /close-task F2-07.
+```
+
+### F2-08 · Routing de leads
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high (si la integración maneja datos sensibles o pagos, la spec va con 🔴) · **SDD:** sí · **Depende de:** F2-03 y saber qué software usa Vero
+
+```text
+Tarea F2-08 — Routing de leads. SDD: sí.
+Leé CLAUDE.md, specs/002-quote-pipeline y docs/plan/plan.md §7.1.
+Contexto: Vero usa <SOFTWARE_O_NINGUNO>. Objetivo: que cada lead le llegue además por <SMS / su software>.
+
+1. Con /new-spec creá specs/003-lead-routing: opciones (por ejemplo SMS vía un proveedor, o la API o webhook de su software), con costos verificados hoy, datos personales involucrados, fallos y reintentos, y AC. FRENÁ para aprobación.
+2. Con la spec aprobada: plan.md, tasks.md e implementación con tests. Secretos en el Worker.
+
+Al terminar: /close-task F2-08.
+```
+
+---
+
+## 8. Fase 3: Extensiones bajo demanda
+
+Cada extensión se hace en dos sesiones: **spec** (🔴 Crítico) e **implementación** (🟠 Estándar, que puede ocupar varias sesiones).
+
+### Spec de una extensión (plantilla)
+
+**Perfil:** 🔴 Crítico → Fable 5.2 · high · **SDD:** sí
+
+```text
+Tarea <F3-0X>a — Spec de <EXTENSIÓN>. SDD: sí. No escribas código.
+Leé CLAUDE.md, docs/plan/plan.md (§2, §7, §8 y la fila de <F3-0X> en §12) y los ADRs relacionados.
+Contexto del pedido: <QUÉ QUIERE VERO Y POR QUÉ>.
+
+1. Verificá HOY las opciones, versiones y precios relevantes (ver la tabla de abajo) y compará 2 o 3 alternativas con costo mensual, superficie de ataque, impacto en CSP y performance, operación y salida.
+2. Con /new-spec creá specs/<NNN>-<slug>/spec.md con la recomendación, el threat model, los datos personales y la retención, los cambios de privacidad, el impacto en el runbook y los costos, y AC en Given/When/Then.
+3. Si la recomendación usa Railway, incluí plan, backups y prueba de restauración.
+
+FRENÁ para aprobación. Al terminar: /close-task <F3-0X>a, agregando al índice las tareas de implementación con su prompt.
+```
+
+| ID    | Extensión                  | Qué tiene que resolver la spec                                                                                                 |
+| ----- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| F3-01 | CMS para que Vero edite    | Keystatic (git-based) detrás de Cloudflare Access contra Payload con Postgres en Railway; roles, flujo de publicación, preview |
+| F3-02 | Multilenguaje (ej. `/es/`) | Rutas, hreflang, contenido por idioma, quién traduce, impacto en SEO                                                           |
+| F3-03 | Reservas online            | Integrar el software de Vero (Jobber, Housecall Pro…) contra algo propio; iframes y CSP; disponibilidad                        |
+| F3-04 | Pagos y depósitos          | Siempre vía la plataforma de reservas o Stripe; nunca manejar tarjetas; políticas de cancelación                               |
+| F3-05 | Blog                       | Colección posts, RSS, schema Article, quién escribe. Puede ser 🟡 sin SDD.                                                     |
+| F3-06 | Careers                    | Con CVs: almacenamiento, retención, escaneo y permisos (SDD). Sin CVs: 🟡 sin SDD                                              |
+| F3-07 | Área de clientes           | Portal del software de gestión contra app propia (por ejemplo Angular en un subdominio)                                        |
+
+---
+
+## 9. Operación recurrente
+
+### OP-M · Mantenimiento mensual
+
+**Perfil:** 🟡 Liviano → Sonnet 5.5 · medium
+
+```text
+Mantenimiento mensual <AAAA-MM>. Leé CLAUDE.md y docs/runbook/monthly.md (§13.2 del plan).
+
+1. PRs de Dependabot: mergeá los minor y patch que tengan CI en verde; los major listalos para una sesión aparte (OP-U).
+2. Revisá: resultados de osv y audit, issues abiertos por el workflow semanal, estado de las rampas de HSTS y DMARC, y links rotos.
+3. Backups: git bundle y export de la zona DNS (guiame).
+4. Aplicá los cambios de contenido pendientes en docs/content/requests.md.
+5. Lo que requiere mirar dashboards (Cloudflare Security Events, Umami, Search Console, UptimeRobot): decime qué mirar y yo te paso los números.
+
+Al final: lista de acciones hechas y pendientes, y actualizá docs/plan/session-prompts.md si cambió algo (Registro de cambios).
+```
+
+### OP-R · Reporte mensual para Vero
+
+**Perfil:** 🟢 Mecánico → Haiku 5.5 · low (si hay que interpretar tendencias raras, 🟡)
+
+```text
+Generá el reporte mensual <AAAA-MM> para Vero con /monthly-report.
+Datos: <PEGÁ LOS NÚMEROS DE UMAMI, CLOUDFLARE WEB ANALYTICS Y UPTIMEROBOT, Y LA LISTA DE CAMBIOS DEL MES>.
+Usá la plantilla de docs/runbook/monthly.md: en español simple, sin jerga, una página como máximo, comparado con el reporte del mes anterior en reports/.
+Guardalo en reports/<AAAA-MM>.md.
+```
+
+### OP-U · Upgrade de una versión major
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high
+
+```text
+Upgrade de <PAQUETE> de <VERSIÓN_ACTUAL> a <VERSIÓN_NUEVA>. Leé CLAUDE.md.
+1. Leé la guía oficial de migración y el changelog. Listame los breaking changes que afectan al repo (buscalos en el código).
+2. Branch chore/upgrade-<paquete>-<major>: aplicá el upgrade con cambios mínimos, todo el CI en verde y LHCI sin regresión.
+3. Si cambian comandos, configuración o APIs que mencionan otros prompts o docs, actualizalos.
+Al terminar: Cierre estándar, con la entrada correspondiente en el Registro de cambios.
+```
+
+### OP-C · Cambio de contenido pedido por Vero
+
+**Perfil:** 🟡 Liviano → Sonnet 5.5 · medium (si es un dato puntual, como teléfono u horario: 🟢 Haiku 5.5 · low)
+
+```text
+Cambio de contenido: <QUÉ PIDIÓ VERO, TEXTUAL>.
+Leé CLAUDE.md. Aplicalo donde corresponda (business.ts, colecciones o páginas) sin romper la consistencia del copy (inglés canadiense, tono de marca). Si afecta SEO (title, description o JSON-LD), actualizalo también.
+Corré check, test y build, abrí el PR y mostrame un antes/después.
+```
+
+### OP-I · Incidente
+
+**Perfil:** 🔴 Crítico → Fable 5.2 · high (si no está disponible, Opus 5.5 · xhigh)
+
+```text
+INCIDENTE: <SÍNTOMA: sitio caído / contenido alterado / alerta de seguridad / otro>. Desde: <HORA>.
+Leé docs/runbook/incident.md y seguilo.
+Prioridad: 1) contener y restaurar el servicio (rollback si aplica); 2) diagnosticar la causa con evidencia; 3) si hay sospecha de compromiso, rotar tokens y secretos y revisar los audit logs; 4) evaluar si hubo datos personales afectados (PIPEDA, riesgo real de daño significativo).
+Guiame paso a paso en lo que se hace en dashboards. No borres evidencia.
+Al cerrar: post-mortem corto en docs/runbook/incidents/<fecha>.md y tareas de prevención en el índice.
+```
+
+### OP-P · Revisión trimestral del plan y los prompts
+
+**Perfil:** 🟠 Estándar → Opus 5.5 · high
+
+```text
+Revisión trimestral del plan y los prompts. Leé docs/plan/plan.md, docs/plan/session-prompts.md, docs/plan/model-guide.md y los ADRs.
+1. Re-verificá HOY las versiones, precios y estados del Anexo B del plan, y los modelos disponibles en Claude Code. Actualizá lo que cambió.
+2. Revisá los prompts pendientes: ¿siguen siendo correctos con el estado actual del repo? Corregilos.
+3. Revisá los perfiles de modelo en model-guide.md según lo que aprendimos (¿alguna tarea necesitó subir o bajar de perfil?).
+4. Registro de cambios y resumen de 5 líneas.
+```
+
+---
+
+## 10. Registro de cambios
+
+| Fecha      | Tarea | Cambio                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-19 | —     | Versión inicial generada a partir del plan v1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 2026-12-19 | F0-01 | **Giro a demo.** El MVP es una demo para el cliente, sin dominio ni datos reales. F0-01 se cierra solo con A (passkeys) y G (repo); dominio, DNS y email pasan a F0-01b (⏸ hasta que Vero apruebe). F0-03 y F0-04b usan `*.workers.dev` y difieren lo de zona. F1-16 depende de F0-01b. Hallazgos: `veroscleaning.com` no está disponible (redemption); `.ca` libre a USD 9.19/año; valores CAA verificados en docs de Cloudflare. Pendiente: verificar branch protection (sin `gh`). Mismo cambio en el plan (§0, §3, §12). |
+| 2026-12-19 | —     | Ajuste: `P()` y `business.ts` se crean en F1-03 (el plan los ubicaba en F1-04) porque Header y Footer los necesitan. F0-04 se divide en F0-04a (spec, 🔴) y F0-04b (implementación, 🟠).                                                                                                                                                                                                                                                                                                                                     |
