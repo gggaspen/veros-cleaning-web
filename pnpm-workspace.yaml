@@ -11,7 +11,12 @@ strictDepBuilds: true
 # add an entry only after reviewing what `pnpm install` asks for.
 # - lefthook: denied. Its postinstall only runs `lefthook install`, which the
 #   `prepare` script in package.json already does (visible and reviewable).
-# - esbuild: removed (2026-12-20); Astro 7.5 no longer depends on it.
+# - esbuild, workerd: denied (2026-12-20, F0-03). Both come with wrangler. Their
+#   postinstall only checks the platform binary, which pnpm already installs as an
+#   optional dependency. Deploying an assets-only Worker needs neither
+#   (esbuild bundles Worker scripts; workerd runs `wrangler dev`).
 allowBuilds:
+  esbuild: false
   lefthook: false
   sharp: true
+  workerd: false

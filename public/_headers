@@ -1,0 +1,8 @@
+# Cloudflare Workers static assets: custom headers (max 100 rules, 2,000 chars per line).
+# https://developers.cloudflare.com/workers/static-assets/headers/
+# F0-04 adds the security headers of plan §7.2 to this file.
+
+# Keep every workers.dev hostname (staging/demo, PR previews and their version URLs) out of
+# search results. Production is served from the custom domain (F0-01b) and does not match.
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
