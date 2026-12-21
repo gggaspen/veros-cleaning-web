@@ -17,6 +17,8 @@ Static-first: Astro 7 (SSG) on Cloudflare Workers static assets. No server code 
 - `pnpm lhci` — Lighthouse CI on dist/ with budgets
 - `pnpm check:placeholders [--strict]` — list PLACEHOLDER data; --strict fails (production gate)
 - `pnpm check:quick` — what the Stop hook runs (astro check + eslint + unit tests)
+- `pnpm validate:html` — html-validate on dist/ · `pnpm smoke <url> <access|public>` — post-deploy check
+- Deploys only from GitHub Actions (`deploy.yml`, ADR-0011). Locally, `wrangler` is for rollback only (`docs/runbook/incident.md`).
 
 Stubs that pass until their task lands: `check:placeholders` (F1-05), the no-hex script (F1-01), `lhci` (F1-06).
 
@@ -27,8 +29,9 @@ Stubs that pass until their task lands: `check:placeholders` (F1-05), the no-hex
 - `src/components/{ui,sections,layout,forms}` — primitives / page sections / chrome / forms (Phase 2)
 - `src/lib/` — pure TS: contact links, schema.org builders, SEO, motion helpers
 - `src/styles/tokens.css` — design tokens (Tailwind 4 `@theme`). The only place raw colours may appear. (F1-01)
-- `public/_headers` — security headers. CSP hashes come from Astro `security.csp` (meta tag). (F0-04)
-- `docs/adr/` — read before changing stack, infra, or adding a third party.
+- `wrangler.jsonc` — Workers: production, `env.staging`, `env.preview` (ADR-0011). `.github/workflows/` — ci, deploy, scheduled.
+- `public/_headers` — noindex on workers.dev (F0-03) + security headers. CSP hashes come from Astro `security.csp` (meta tag). (F0-04)
+- `docs/adr/` — read before changing stack, infra, or adding a third party. `docs/runbook/` — incidents and rollback.
 - `docs/plan/roadmap.md` — tasks with IDs (e.g. F1-07) and acceptance criteria.
 - `docs/plan/session-prompts.md` — per-task prompts, status index and changelog (living document).
 - `docs/plan/plan.md` — full plan (design, security, SEO, testing, runbook).

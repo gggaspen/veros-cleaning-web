@@ -1,0 +1,42 @@
+// Cloudflare Worker with static assets only (ADR-0002, ADR-0011). No `main`:
+// there is no Worker script until Phase 2 (ADR-0010). Wrangler uploads ./dist as built by CI.
+// Deploys run from GitHub Actions (.github/workflows/deploy.yml), never from a laptop,
+// except a rollback (docs/runbook/incident.md).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+
+  // Production Worker. Reachable only through the custom domain, which F0-01b adds as a
+  // `routes` entry with `custom_domain: true`. Until then it has no public URL.
+  "name": "veros-cleaning-web",
+  "compatibility_date": "2026-12-19",
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Inherited by every environment below.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+
+  "env": {
+    // Staging / client demo. Deployed on every merge to main.
+    // URL: https://veros-cleaning-web-staging.<account-subdomain>.workers.dev (behind Cloudflare Access).
+    // Version URLs stay off: staging has one URL, the one Access protects.
+    "staging": {
+      "name": "veros-cleaning-web-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+    },
+
+    // PR previews. A separate Worker, so PR code never shares a version history with
+    // staging (a rollback there can never land on a PR build).
+    // Each PR uploads a version with alias pr-<N>:
+    // https://pr-<N>-veros-cleaning-web-preview.<account-subdomain>.workers.dev (behind Cloudflare Access).
+    "preview": {
+      "name": "veros-cleaning-web-preview",
+      "workers_dev": true,
+      "preview_urls": true,
+    },
+  },
+}
