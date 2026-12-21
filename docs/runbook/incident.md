@@ -19,7 +19,7 @@ Bindings are unchanged (the site has none until Phase 2). Only the 100 most rece
 
 1. Cloudflare dashboard → **Workers & Pages** → the Worker (e.g. `veros-cleaning-web-staging`) → **Deployments**.
 2. On the last good version: **⋯ → Rollback** → write the reason → confirm.
-3. Check the site (step 4 below).
+3. Check the site (see _Verify_ below).
 
 ### Option B: CLI (from the repo, on the developer's machine)
 
@@ -33,17 +33,17 @@ pnpm exec wrangler rollback <VERSION_ID> --env staging --message "Rollback: <rea
 - Always pass the Version ID. Without it Wrangler picks "the version uploaded before the latest", which may not be the last one that was deployed.
 - `deployments list` shows deployments newest first, each with its version ID, date and message (`main @ <sha>`, `v1.2.0 @ <sha>`).
 
-### 4. Verify
+### Verify
 
 - Staging (behind Access): open the URL in a signed-in browser and check the expected content; `pnpm smoke <staging-url> access` must still pass.
 - Production: `pnpm smoke <production-url> public`.
 - Write down the time, the version you rolled back from and to, and why (GitHub issue or `docs/runbook/log.md`).
 
-### 5. Afterwards
+### Afterwards
 
 A rollback is temporary: the next merge to `main` (or the next `v*` tag) deploys again. Fix forward with a PR, or `git revert` the bad commit and merge it, so `main` matches what is live.
 
-**Tested:** 2026-12-20 on staging (F0-03). See the evidence in the F0-03 PR.
+**Tested:** not yet. F0-03 records the date and the measured time here after the drill on staging.
 
 ## 2. Site down
 
