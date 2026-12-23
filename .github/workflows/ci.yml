@@ -45,9 +45,9 @@ jobs:
       - run: pnpm validate:html
 
       - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium webkit
+        run: pnpm exec playwright install --with-deps chromium webkit firefox
 
-      # Rebuilds dist/ and tests it on Chromium and WebKit.
+      # Rebuilds dist/ and tests it on Chromium and WebKit; the security specs also on Firefox.
       - run: pnpm test:e2e
 
       - run: pnpm lhci
