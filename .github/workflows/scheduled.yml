@@ -63,10 +63,15 @@ jobs:
           node-version-file: .nvmrc
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
-      # Status, indexability; F0-04 extends it with the security headers.
-      - name: Headers smoke test
+      # Status and indexability.
+      - name: Smoke test
         env:
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
         run: pnpm smoke "$PRODUCTION_URL" public
+      # Spec 001 FR-8 d: security headers, weekly (catches dashboard changes at the edge).
+      - name: Security headers
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: pnpm check:headers "$PRODUCTION_URL" production
       # Stub until F1-06, which points Lighthouse CI at PRODUCTION_URL.
       - run: pnpm lhci

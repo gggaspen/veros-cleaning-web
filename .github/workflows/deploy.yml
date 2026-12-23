@@ -2,6 +2,7 @@
 #
 #   pull_request        -> preview:    version of Worker veros-cleaning-web-preview, alias pr-<N>;
 #                                      URL commented on the PR. Behind Cloudflare Access, noindex.
+#                                      Then security headers and remote browser checks (spec 001).
 #   push to main        -> staging:    Worker veros-cleaning-web-staging (workers.dev demo until F0-01b).
 #                                      Behind Cloudflare Access, noindex.
 #   tag v* or dispatch  -> production: environment "production", check:placeholders --strict.
@@ -98,6 +99,39 @@ jobs:
             "<sub>Updated by deploy.yml on every push to this PR.</sub>")"
           gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "$body" --edit-last --create-if-none
 
+      # Spec 001 AC-7: anonymous visitors bounce to the Access login.
+      - name: Smoke test (Cloudflare Access in front)
+        env:
+          PREVIEW_URL: ${{ steps.upload.outputs.url }}
+        run: pnpm smoke "$PREVIEW_URL" access
+
+      # Spec 001 FR-8 d (AC-6, AC-11, AC-17). The service token (FR-9) is sent only to the
+      # preview origin and never printed. A new version alias can take a few seconds to serve.
+      - name: Security headers
+        env:
+          PREVIEW_URL: ${{ steps.upload.outputs.url }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          for attempt in 1 2 3; do
+            pnpm check:headers "$PREVIEW_URL" preview && exit 0
+            echo "::warning::attempt ${attempt} failed; retrying in 15 s"
+            sleep 15
+          done
+          exit 1
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium webkit
+
+      # Spec 001 FR-8 e (AC-8, AC-9): cross-origin framing is refused and the site runs with
+      # both CSP halves over HTTPS.
+      - name: Remote browser checks
+        env:
+          REMOTE_URL: ${{ steps.upload.outputs.url }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: pnpm test:remote
+
   ci:
     name: ci
     if: github.event_name != 'pull_request'
@@ -144,6 +178,15 @@ jobs:
           STAGING_URL: ${{ vars.STAGING_URL }}
         run: pnpm smoke "$STAGING_URL" access
 
+      # Spec 001 FR-8 d, through Access with the service token (FR-9).
+      - name: Security headers
+        if: vars.STAGING_URL != ''
+        env:
+          STAGING_URL: ${{ vars.STAGING_URL }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: pnpm check:headers "$STAGING_URL" staging
+
   production:
     name: production
     needs: ci
@@ -187,3 +230,10 @@ jobs:
         env:
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
         run: pnpm smoke "$PRODUCTION_URL" public
+
+      # Spec 001 AC-10: every FR-4 header, and no X-Robots-Tag. No Access credentials here.
+      - name: Security headers
+        if: vars.PRODUCTION_URL != ''
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: pnpm check:headers "$PRODUCTION_URL" production
