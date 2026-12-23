@@ -471,6 +471,14 @@ flowchart TD
 
 Ojo: cuando hay dos políticas se aplican **ambas**. El header **no puede** incluir `default-src`, `script-src` ni `style-src`, porque bloquearía los scripts con hash que la meta permite. La spec F0-04 valida esta estrategia; la alternativa es generar el header completo en el build.
 
+**Validado en la spec 001 (2026-12-22, `specs/001-security-baseline/spec.md`, aprobada).** La estrategia se mantiene. Se probó con Astro 7.5.2 en Chromium, WebKit y Firefox, y la spec suma lo que sigue:
+
+- Astro pone la meta al final del `<head>` escrito a mano, y lo que esté antes no queda cubierto. Un test exige que no haya scripts, estilos ni hojas de estilo antes de la meta.
+- Astro **no** hashea los scripts ni los estilos `is:inline`, y la CSP bloquea los atributos `style=""`.
+- Ninguna directiva va en la meta y en el header a la vez. `frame-ancestors`, `report-uri` y `sandbox` nunca van en `security.csp.directives`: Astro los acepta y el navegador los ignora.
+- En `_headers`, cada header lo define una sola regla por URL. Si dos reglas que coinciden definen el mismo, se manda dos veces.
+- El header completo generado en el build se descartó: código propio en el camino de seguridad, tope de 2.000 caracteres por línea de `_headers` (unos 30 hashes) y sin CSP en los tests locales, porque `astro preview` no lee `_headers`.
+
 **`public/_headers` (borrador):**
 
 ```text

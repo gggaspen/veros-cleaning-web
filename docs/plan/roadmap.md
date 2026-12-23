@@ -54,12 +54,12 @@
 
 **SDD: sí.** Es la superficie de seguridad del proyecto. Hay una decisión no trivial (meta CSP de Astro + header sin conflicto), un threat model y tests. Spec: `specs/001-security-baseline/`.
 
-- [ ] Spec aprobada, con la estrategia CSP validada en Chrome, Safari y Firefox
+- [x] Spec aprobada, con la estrategia CSP validada en Chrome, Safari y Firefox (F0-04a, 2026-12-22: `specs/001-security-baseline/spec.md` aprobada; validada en Chromium 161, WebKit 27.2 y Firefox 162)
 - [ ] `public/_headers` según §7.2 y `security.csp` de Astro activo
 - [ ] Test e2e que verifica cada header en preview y staging, y **0 violaciones de CSP** en consola
 - [ ] Test de iframe: una página externa no puede embeber el sitio
 - [ ] Hardening de la zona (§7.3) aplicado y registrado en `docs/runbook/cloudflare-settings.md`. **En la fase demo** se aplica lo que no necesita zona (headers, CSP, Worker); lo de zona queda como pendiente en F0-01b
-- [ ] MDN HTTP Observatory da A+ en staging/demo (staging está detrás de Access y el Observatory no pasa el login: la spec define sobre qué URL se mide); `security.txt` publicado (en la demo con la fecha de expiración y el contacto de muestra marcados PLACEHOLDER)
+- [ ] MDN HTTP Observatory da A+ en staging/demo (staging está detrás de Access: se mide con el escáner oficial corrido en local a través de Access, spec 001 FR-10); `security.txt` publicado (el contacto es el reporte privado de vulnerabilidades del repo en GitHub, sin placeholder: spec 001 FR-6)
 
 ### Fase 1: MVP estático lanzable (≈ 16 sesiones)
 
