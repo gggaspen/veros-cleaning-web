@@ -2,39 +2,9 @@
 // headers, so only the meta policy is active here; the header half is checked after deploy).
 // Runs on Chromium, WebKit and Firefox (project firefox-security).
 import { expect, test, type Page } from "@playwright/test";
+import { injectCanary, watchCsp } from "../support/csp";
 import { distPagePaths } from "../../scripts/lib/dist-pages.mjs";
 import { cspProblems, parseCsp } from "../../scripts/lib/security-policy.mjs";
-
-interface Violation {
-  directive: string;
-  blocked: string;
-}
-
-declare global {
-  interface Window {
-    __cspViolations: Violation[];
-    __canary?: boolean;
-  }
-}
-
-/** Records violations from the first byte and CSP console errors. */
-async function watchCsp(page: Page): Promise<string[]> {
-  await page.addInitScript(() => {
-    window.__cspViolations = [];
-    document.addEventListener("securitypolicyviolation", (event) => {
-      window.__cspViolations.push({
-        directive: event.effectiveDirective,
-        blocked: event.blockedURI,
-      });
-    });
-  });
-  const consoleErrors: string[] = [];
-  page.on("console", (message) => {
-    if (/content[- ]security[- ]policy/i.test(message.text()))
-      consoleErrors.push(message.text());
-  });
-  return consoleErrors;
-}
 
 /** Static checks on the HTML as served, parsed by the browser (not the live DOM). */
 async function inspectHtml(page: Page, html: string) {
@@ -122,11 +92,7 @@ test("every built page has one valid meta CSP, first, and no CSP violation", asy
 test("an injected inline script does not run (G3 canary)", async ({ page }) => {
   await watchCsp(page);
   await page.goto("/");
-  await page.evaluate(() => {
-    const script = document.createElement("script");
-    script.textContent = "window.__canary = true;";
-    document.body.append(script);
-  });
+  const ran = await injectCanary(page);
 
   // AC-3: blocked, and reported. A missing or broken policy fails here instead of passing
   // the "0 violations" test above by accident.
@@ -135,7 +101,7 @@ test("an injected inline script does not run (G3 canary)", async ({ page }) => {
       page.evaluate(() => window.__cspViolations.map((v) => v.directive)),
     )
     .toContainEqual(expect.stringMatching(/^script-src/));
-  expect(await page.evaluate(() => window.__canary)).toBeUndefined();
+  expect(ran).toBe(false);
 });
 
 test("no page sets a cookie (FR-8 g)", async ({ page, context }) => {

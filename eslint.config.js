@@ -16,6 +16,7 @@ export default defineConfig(
       "blob-report/",
       "coverage/",
       ".lighthouseci/",
+      ".wrangler/",
     ],
   },
   js.configs.recommended,
