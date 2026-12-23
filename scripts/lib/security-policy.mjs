@@ -22,6 +22,16 @@ export const META_CSP_DIRECTIVES = {
 };
 
 /**
+ * META_CSP_DIRECTIVES in the form `security.csp.directives` takes ("default-src 'self'").
+ * @returns {string[]}
+ */
+export function metaCspDirectiveList() {
+  return Object.entries(META_CSP_DIRECTIVES).map(
+    ([name, sources]) => `${name} ${sources.join(" ")}`,
+  );
+}
+
+/**
  * FR-7: third-party origins the CSP may name, each with the ADR that allows it.
  * Empty in the baseline. F1-14 adds the analytics origins here and in ADR-0006.
  * @type {AllowedOrigin[]}

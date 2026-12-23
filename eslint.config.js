@@ -27,6 +27,12 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.browser } },
   },
   {
+    // Spec 001 FR-2: set:html bypasses escaping (T3). The only allowed use is the JSON-LD
+    // component, which escapes "<" and takes constant data; it disables this rule on that line.
+    files: ["**/*.astro"],
+    rules: { "astro/no-set-html-directive": "error" },
+  },
+  {
     // Tooling, scripts, Claude Code hooks and tests run in Node.
     files: [
       "*.{js,mjs,ts}",

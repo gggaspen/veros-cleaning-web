@@ -5,7 +5,7 @@ Spec: [spec.md](spec.md) · Plan: [plan.md](plan.md)
 Each task fits in one Claude Code session at most, ships with its tests and leaves the build green. Tick them as they are done. 👤 marks a step the developer does in a dashboard; Claude guides it and records the evidence.
 
 - [x] **T1** — Policy module (`scripts/lib/security-policy.mjs`, `headers-file.mjs`), `public/_headers` with FR-3 and HSTS stage 0, HSTS entry in `docs/runbook/log.md` · covers FR-3, FR-4, FR-5, FR-7 / AC-5, AC-17 · verify: `pnpm test` (`headers-contract.test.ts`)
-- [ ] **T2** — `security.csp` in `astro.config.ts` from the policy module; FR-2 authoring rules: ESLint `astro/no-set-html-directive` error, `CLAUDE.md` non-negotiable 2 · covers FR-1, FR-2 · verify: `pnpm build` (meta in `dist/index.html`), `pnpm lint`, `pnpm check`
+- [x] **T2** — `security.csp` in `astro.config.ts` from the policy module; FR-2 authoring rules: ESLint `astro/no-set-html-directive` error, `CLAUDE.md` non-negotiable 2 · covers FR-1, FR-2 · verify: `pnpm build` (meta in `dist/index.html`), `pnpm lint`, `pnpm check`
 - [ ] **T3** — `tests/e2e/security.spec.ts` (one meta, FR-1, allow-list, G1, G3, 0 violations, no `style=""`/`on*=`, no cookies) and the `firefox-security` Playwright project; Firefox in `ci.yml` · covers FR-8 b, g / AC-1 to AC-4, AC-12 · verify: `pnpm test:e2e` on three engines
 - [ ] **T4** — `security.txt` (👤 enable Private vulnerability reporting on GitHub) and its unit test · covers FR-6 / AC-11 (file) · verify: `pnpm test` (`security-txt.test.ts`)
 - [ ] **T5** — Repo security contract test · covers FR-8 c / AC-13 · verify: `pnpm test` (`repo-contract.test.ts`)
