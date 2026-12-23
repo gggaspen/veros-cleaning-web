@@ -161,6 +161,23 @@ export function parseCsp(policy) {
 }
 
 /**
+ * Sources that name no origin: CSP keywords, hashes, nonces and `data:` (FR-1).
+ * @param {string} source lower-cased
+ */
+function isKnownSource(source) {
+  return (
+    [
+      "'self'",
+      "'none'",
+      "'strict-dynamic'",
+      "'report-sample'",
+      "data:",
+    ].includes(source) ||
+    /^'(sha256|sha384|sha512|nonce)-[a-z0-9+/_=-]+'$/.test(source)
+  );
+}
+
+/**
  * FR-1 / FR-7 checks on one policy. Returns a list of problems (empty when it is valid).
  * @param {string} policy
  * @param {{ side: "meta" | "header" }} options
@@ -191,7 +208,9 @@ export function cspProblems(policy, { side }) {
         problems.push(`${name} has insecure source ${source}`);
       else if (s === "https:" || s === "ws:" || s === "wss:")
         problems.push(`${name} has scheme-wide source ${source}`);
-      else if (/^(https|wss):\/\//.test(s) && !allowed.has(source))
+      else if (!isKnownSource(s) && !allowed.has(source))
+        // Allow-list, not deny-list: a bare host (`cdn.example`), a host:port or `ws://`
+        // authorises an origin just like `https://` does.
         problems.push(
           `${name} names ${source}, which is not in ALLOWED_ORIGINS (FR-7)`,
         );

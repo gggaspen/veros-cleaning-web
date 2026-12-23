@@ -100,6 +100,17 @@ describe("CSP split (G2)", () => {
     expect(
       cspProblems("connect-src https://evil.example", { side: "meta" }),
     ).toHaveLength(1);
+    // Origins without https:// authorise a host too (FR-7 allow-list).
+    for (const source of [
+      "cdn.evil.example",
+      "evil.example:443",
+      "ws://evil.example",
+      "blob:",
+    ])
+      expect(
+        cspProblems(`connect-src 'self' ${source}`, { side: "meta" }),
+        source,
+      ).toHaveLength(1);
     expect(
       cspProblems("frame-ancestors 'none'", { side: "meta" }),
     ).toHaveLength(2);

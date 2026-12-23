@@ -17,14 +17,20 @@ export async function authorizeAccess(
   const origin = new URL(baseURL).origin;
   await context.route(
     (url) => url.origin === origin,
-    (route) =>
-      route.continue({
+    async (route) => {
+      // route.continue({ headers }) would re-apply the token to every redirect it follows,
+      // whatever its host. Fetch without following redirects instead: the browser then follows
+      // any 3xx itself, and the new request passes this origin filter again.
+      const response = await route.fetch({
         headers: {
           ...route.request().headers(),
           "cf-access-client-id": id,
           "cf-access-client-secret": secret,
         },
-      }),
+        maxRedirects: 0,
+      });
+      await route.fulfill({ response });
+    },
   );
   return true;
 }
