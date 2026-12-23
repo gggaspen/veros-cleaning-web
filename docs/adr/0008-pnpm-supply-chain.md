@@ -20,7 +20,7 @@ Plus: lockfile committed and installed with `--frozen-lockfile` in CI, Dependabo
 
 ## Consequences
 
-- New releases wait 3 days. In F0-02 this applied to pnpm itself (12.30.1 → pinned **12.30.0**) and to `@playwright/test` (1.66.1 → **1.66.0**). Upgrade when they mature.
+- New releases wait 3 days. In F0-02 this applied to pnpm itself (12.30.1 → pinned **12.30.0**) and to `@playwright/test` (1.66.1 → **1.66.0**). Upgrade when they mature. pnpm moved to 12.30.1 on 2026-12-22 (F0-03); Playwright 1.66.1 comes through Dependabot.
 - `allowBuilds` as of F0-02: `sharp: true`; `lefthook: false` (its `postinstall` only runs `lefthook install`, which the visible `prepare` script already does); `esbuild` removed because Astro 7.5 no longer depends on it.
 - Every new build-script request must be shown to the developer before it is allowed.
 

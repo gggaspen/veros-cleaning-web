@@ -27,7 +27,7 @@ Checked in the official docs on 2026-12-20:
 
    Previews live in their own Worker so PR builds never enter the staging version history (a rollback there cannot land on a PR build).
 
-3. **Access protects the preview and staging Workers** (whole Worker, "All traffic", policy: allowed emails). Every `workers.dev` hostname also sends `X-Robots-Tag: noindex, nofollow` (`public/_headers`), and the staging deploy fails if an anonymous request is not redirected to `*.cloudflareaccess.com` (`pnpm smoke <url> access`).
+3. **Access protects the preview and staging Workers** (whole Worker, "All traffic", a policy that admits only the developer; enabled 2026-12-21 on preview and 2026-12-22 on staging). Every `workers.dev` hostname also sends `X-Robots-Tag: noindex, nofollow` (`public/_headers`), and the staging deploy fails if an anonymous request is not redirected to `*.cloudflareaccess.com` (`pnpm smoke <url> access`).
 4. **What CI tested is what gets deployed:** `deploy.yml` calls `ci.yml` and deploys its `dist` artifact to staging and production. Production also runs `check:placeholders --strict`.
 5. One API token (Account › Workers Scripts › Edit, this account only, with an expiry date) stored as `CLOUDFLARE_API_TOKEN` in the GitHub environments `preview`, `staging` and `production`. The account ID is a repository variable.
 
@@ -37,11 +37,13 @@ Checked in the official docs on 2026-12-20:
 - The demo is private by default. Showing it to Vero means adding her email to the Access policy (Free plan: up to 50 users).
 - When F0-01b adds the domain: production gets a `routes` entry with `custom_domain: true`, `PRODUCTION_URL` is set, and staging moves to `staging.<domain>` (Access stays). The `workers.dev` noindex rule stays for the remaining hostnames.
 - Wrangler prints a `cf` banner on every run.
+- **Workers Builds must stay disconnected** on all three Workers. `veros-cleaning-web` was found connected to this repo (probably when it was created in the dashboard from a Git repository): on the merge of PR #1 (2026-12-21) Workers Builds built `main` and deployed it to production outside the tag, the `production` environment and `check:placeholders --strict`. No harm, since `workers_dev: false` kept it off the web. Disconnected on 2026-12-22. Sign that it is back: a "Workers Builds: …" check on a PR or commit.
+- Access blocks anonymous checks against preview and staging, such as MDN HTTP Observatory or header tests (they get the 302 to Access). F0-04 has to choose how to test those (Access service token, or a public URL).
 - **Re-evaluate `cf`** when it documents rollback and per-environment Workers for a prebuilt directory (or Wrangler announces an end of support). Migration: `cf migrate --dry-run`, then a new ADR.
 
 ## Alternatives considered
 
 - **`cf` 1.x now:** the default CLI going forward, but 12 days old and missing the documented rollback and multi-Worker flow this pipeline needs.
 - **`cloudflare/wrangler-action`:** works, but adds a third-party action when `pnpm exec wrangler` already does the job.
-- **Workers Builds (Cloudflare's git integration):** no token in GitHub, but it builds separately from what CI tested (plan §11.7).
+- **Workers Builds (Cloudflare's git integration):** no token in GitHub, but it builds separately from what CI tested (plan §11.7) and deploys without the GitHub environments' gates (see Consequences).
 - **Unlisted URL with only `noindex`:** the fallback if Access had not supported `workers.dev`; weaker, since anyone with the link sees the demo.

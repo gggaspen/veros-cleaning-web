@@ -13,8 +13,8 @@
 **SDD: no** (configuración guiada por checklist). Es la parte de F0-01 que la demo necesita.
 
 - [x] Passkey o 2FA en GitHub y Cloudflare; recuperación guardada (2026-12-19, declarado por el usuario)
-- [x] Repo privado `gggaspen/veros-cleaning-web` creado (2026-12-19)
-- [ ] Branch protection en `main`: PR obligatorio y sin force-push (pendiente de verificar: `gh` no está instalado; en repos privados del plan Free GitHub puede no permitirlo, y entonces se decide con el usuario en F0-03)
+- [x] Repo `gggaspen/veros-cleaning-web` creado (2026-12-19; público desde F0-03, 2026-12-21)
+- [x] Branch protection en `main`: PR obligatorio y sin force-push (F0-03, 2026-12-21: el plan Free no la permite en repos privados y el usuario hizo el repo público)
 
 #### F0-01b · Dominio, DNS y email entrante (≈ 0.25 sesión, manual) — ⏸ diferida hasta que Vero apruebe la demo
 
@@ -40,15 +40,15 @@
 - [x] Lefthook: pre-commit con gitleaks y lint-staged
 - [x] `docs/adr/` con los ADR-001 a 010 de §2, `docs/plan/roadmap.md` con este roadmap y `specs/_template/`
 
-#### F0-03 · CI/CD y entornos (1 sesión)
+#### F0-03 · CI/CD y entornos (1 sesión) — ✅ 2026-12-22
 
 **SDD: no** (pipeline estándar; el riesgo se cubre con permisos mínimos y pinning).
 
-- [ ] `ci.yml`, `deploy.yml`, `scheduled.yml` y `dependabot.yml` según §11.7, con acciones fijadas por SHA y `permissions` mínimos
-- [ ] Un PR muestra los checks requeridos y la URL de preview
-- [ ] Merge a `main` despliega a staging/demo (`*.workers.dev` hasta F0-01b; después `staging.<dominio>`) detrás de Cloudflare Access o, si no es posible, no listado y con `noindex`
-- [ ] Production solo se dispara con tag o dispatch y requiere `check:placeholders --strict`
-- [ ] Rollback probado: volver a la versión anterior en menos de 2 minutos, documentado en `docs/runbook/incident.md`
+- [x] `ci.yml`, `deploy.yml`, `scheduled.yml` y `dependabot.yml` según §11.7, con acciones fijadas por SHA y `permissions` mínimos (PR #1)
+- [x] Un PR muestra los checks requeridos y la URL de preview (`quality` y `security` requeridos; URL comentada en #1, #4 y #5)
+- [x] Merge a `main` despliega a staging/demo (`*.workers.dev` hasta F0-01b; después `staging.<dominio>`) detrás de Cloudflare Access o, si no es posible, no listado y con `noindex` (Access y `noindex`; el deploy falla si una visita anónima no va al login de Access)
+- [x] Production solo se dispara con tag o dispatch y requiere `check:placeholders --strict` (`deploy.yml` y environment `production` limitado a `main` y tags `v*`; Workers Builds, que salteaba esto, quedó desconectado: ADR-0011)
+- [x] Rollback probado: volver a la versión anterior en menos de 2 minutos, documentado en `docs/runbook/incident.md` (9 segundos por CLI en staging, 2026-12-23 00:19 UTC; `docs/runbook/log.md`)
 
 #### F0-04 · Línea base de seguridad (1.5 sesiones)
 
@@ -59,7 +59,7 @@
 - [ ] Test e2e que verifica cada header en preview y staging, y **0 violaciones de CSP** en consola
 - [ ] Test de iframe: una página externa no puede embeber el sitio
 - [ ] Hardening de la zona (§7.3) aplicado y registrado en `docs/runbook/cloudflare-settings.md`. **En la fase demo** se aplica lo que no necesita zona (headers, CSP, Worker); lo de zona queda como pendiente en F0-01b
-- [ ] MDN HTTP Observatory da A+ en staging/demo; `security.txt` publicado (en la demo con la fecha de expiración y el contacto de muestra marcados PLACEHOLDER)
+- [ ] MDN HTTP Observatory da A+ en staging/demo (staging está detrás de Access y el Observatory no pasa el login: la spec define sobre qué URL se mide); `security.txt` publicado (en la demo con la fecha de expiración y el contacto de muestra marcados PLACEHOLDER)
 
 ### Fase 1: MVP estático lanzable (≈ 16 sesiones)
 
