@@ -54,7 +54,7 @@
 
 **SDD: sí.** Es la superficie de seguridad del proyecto. Hay una decisión no trivial (meta CSP de Astro + header sin conflicto), un threat model y tests. Spec: `specs/001-security-baseline/`.
 
-- [ ] Spec aprobada, con la estrategia CSP validada en Chrome, Safari y Firefox
+- [ ] Spec aprobada, con la estrategia CSP validada en Chrome, Safari y Firefox (F0-04a, 2026-12-22: spec lista en `draft` y estrategia validada en Chromium 161, WebKit 27.2 y Firefox 162; falta la aprobación)
 - [ ] `public/_headers` según §7.2 y `security.csp` de Astro activo
 - [ ] Test e2e que verifica cada header en preview y staging, y **0 violaciones de CSP** en consola
 - [ ] Test de iframe: una página externa no puede embeber el sitio
