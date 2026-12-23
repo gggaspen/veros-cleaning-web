@@ -4,7 +4,8 @@
 //   node scripts/smoke.mjs <url> access   URL must be behind Cloudflare Access:
 //                                         an anonymous request is redirected to *.cloudflareaccess.com.
 //   node scripts/smoke.mjs <url> public   URL must serve the site: 200, text/html, indexable
-//                                         (no X-Robots-Tag noindex). F0-04 adds the security headers.
+//                                         (no X-Robots-Tag noindex).
+//                                         Security headers: scripts/check-headers.mjs (spec 001).
 //
 // Exits 1 with one line per failed check.
 
