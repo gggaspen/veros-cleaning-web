@@ -3,7 +3,7 @@
 > **Documento vivo.** Claude lo actualiza al cerrar cada tarea (§2).
 > **Fuente de verdad:** este archivo, `docs/plan/session-prompts.md`, desde F0-02 (2026-12-20). La versión original (`_veritoito/prompts-sesiones.md`, en OneDrive) quedó archivada.
 >
-> **Última actualización:** 2026-12-20 · **Próxima tarea:** F0-03 (F0-02 cerrada: repo, harness y docs en `C:\dev\veros-cleaning-web`; el branch de F0-02 falta pushear y mergear si no se hizo al cerrar)
+> **Última actualización:** 2026-12-22 · **Próxima tarea:** F0-04a (F0-03 cerrada: CI/CD, preview y staging detrás de Access, rollback probado). F1-01 no depende de F0-04 y puede ir en paralelo.
 > **Rumbo actual:** el MVP es una **demo para el cliente** (sin dominio ni datos reales). Hito "Demo" = F1-12 desplegada a staging/demo en `*.workers.dev`.
 > **Modelo y esfuerzo:** ver [`model-guide.md`](model-guide.md). Tareas y AC: [`roadmap.md`](roadmap.md). Plan completo: [`plan.md`](plan.md).
 
@@ -67,39 +67,39 @@ Cierre parcial de <ID>:
 
 **Estados:** ⬜ pendiente · 🟡 en curso · ✅ hecha · ⏸ en espera (falta un dato externo) · ⏭ descartada
 
-| ID     | Tarea                                       | Perfil            | Depende de                      | Estado | Cerrada (fecha · PR)                                |
-| ------ | ------------------------------------------- | ----------------- | ------------------------------- | ------ | --------------------------------------------------- |
-| F0-01  | Cuentas y repo (A y G)                      | 🟡 Liviano        | —                               | ✅     | 2026-12-19 · pendiente: verificar branch protection |
-| F0-01b | Dominio, DNS, email entrante (B–F)          | 🟡 Liviano        | Demo aprobada por Vero          | ⏸      |                                                     |
-| F0-02  | Scaffold y harness de Claude Code           | 🟠 Estándar       | —                               | ✅     | 2026-12-20 · branch `task/F0-02-scaffold-harness`   |
-| F0-03  | CI/CD y entornos (demo en workers.dev)      | 🟠 Estándar       | F0-01, F0-02                    | ⬜     |                                                     |
-| F0-04a | Seguridad: spec                             | 🔴 Crítico        | F0-03                           | ⬜     |                                                     |
-| F0-04b | Seguridad: implementación                   | 🟠 Estándar       | F0-04a aprobada                 | ⬜     |                                                     |
-| F1-01  | Tokens, estilos base y tipografías          | 🟠 Estándar       | F0-02                           | ⬜     |                                                     |
-| F1-02  | Logo SVG, favicons, OG                      | 🟠 Estándar       | F1-01                           | ⬜     |                                                     |
-| F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ⬜     |                                                     |
-| F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ⬜     |                                                     |
-| F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ⬜     |                                                     |
-| F1-06  | Home sin motion                             | 🟠 Estándar       | F1-04, F1-05                    | ⬜     |                                                     |
-| F1-07  | Sistema de motion y Swirl Reveal            | 🔴 Crítico        | F1-06                           | ⬜     |                                                     |
-| F1-08  | Páginas de servicios y view transitions     | 🟠 Estándar       | F1-06                           | ⬜     |                                                     |
-| F1-09  | About, Service Areas, Contact, 404          | 🟡 Liviano        | F1-06                           | ⬜     |                                                     |
-| F1-10  | Privacidad y legales                        | 🟠 Estándar       | F1-05                           | ⬜     |                                                     |
-| F1-11  | Microinteracciones y scroll                 | 🟠 Estándar       | F1-07, F1-08                    | ⬜     |                                                     |
-| F1-12  | Imágenes con IA                             | 🟡 Liviano        | F1-06                           | ⬜     |                                                     |
-| F1-13  | SEO técnico local                           | 🟡 Liviano        | F1-08, F1-09                    | ⬜     |                                                     |
-| F1-14  | Analytics sin cookies y eventos             | 🟡 Liviano        | F1-04, F0-04b                   | ⬜     |                                                     |
-| F1-15  | QA integral previa al lanzamiento           | 🔴 Crítico        | F1-01 a F1-14                   | ⬜     |                                                     |
-| F1-16  | Datos reales y lanzamiento                  | 🟠 Estándar       | F1-15, F0-01b y datos de Vero   | ⬜     |                                                     |
-| F2-01  | Pipeline de cotización: spec                | 🔴 Crítico        | F1-16                           | ⬜     |                                                     |
-| F2-02  | Formulario: UI                              | 🟠 Estándar       | F2-01 aprobada                  | ⬜     |                                                     |
-| F2-03  | Formulario: backend                         | 🔴 Crítico        | F2-02                           | ⬜     |                                                     |
-| F2-04  | SPF, DKIM y DMARC                           | 🟡 Liviano        | F2-03                           | ⬜     |                                                     |
-| F2-05  | Reseñas reales                              | 🟡 Liviano        | Reseñas de Vero                 | ⬜     |                                                     |
-| F2-06  | Galería antes/después                       | 🟠 Estándar       | Fotos reales con consentimiento | ⬜     |                                                     |
-| F2-07  | Páginas por ciudad                          | 🟡 Liviano        | F1-13                           | ⬜     |                                                     |
-| F2-08  | Routing de leads (spec e implementación)    | 🟠 Estándar       | F2-03 y software de Vero        | ⬜     |                                                     |
-| F3-xx  | Extensiones bajo demanda                    | 🔴 spec / 🟠 impl | Según el caso                   | ⬜     |                                                     |
+| ID     | Tarea                                       | Perfil            | Depende de                      | Estado | Cerrada (fecha · PR)                    |
+| ------ | ------------------------------------------- | ----------------- | ------------------------------- | ------ | --------------------------------------- |
+| F0-01  | Cuentas y repo (A y G)                      | 🟡 Liviano        | —                               | ✅     | 2026-12-19 · branch protection en F0-03 |
+| F0-01b | Dominio, DNS, email entrante (B–F)          | 🟡 Liviano        | Demo aprobada por Vero          | ⏸      |                                         |
+| F0-02  | Scaffold y harness de Claude Code           | 🟠 Estándar       | —                               | ✅     | 2026-12-20 · en `main` vía PR #1        |
+| F0-03  | CI/CD y entornos (demo en workers.dev)      | 🟠 Estándar       | F0-01, F0-02                    | ✅     | 2026-12-22 · PRs #1, #4, #5, #6         |
+| F0-04a | Seguridad: spec                             | 🔴 Crítico        | F0-03                           | ⬜     |                                         |
+| F0-04b | Seguridad: implementación                   | 🟠 Estándar       | F0-04a aprobada                 | ⬜     |                                         |
+| F1-01  | Tokens, estilos base y tipografías          | 🟠 Estándar       | F0-02                           | ⬜     |                                         |
+| F1-02  | Logo SVG, favicons, OG                      | 🟠 Estándar       | F1-01                           | ⬜     |                                         |
+| F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ⬜     |                                         |
+| F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ⬜     |                                         |
+| F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ⬜     |                                         |
+| F1-06  | Home sin motion                             | 🟠 Estándar       | F1-04, F1-05                    | ⬜     |                                         |
+| F1-07  | Sistema de motion y Swirl Reveal            | 🔴 Crítico        | F1-06                           | ⬜     |                                         |
+| F1-08  | Páginas de servicios y view transitions     | 🟠 Estándar       | F1-06                           | ⬜     |                                         |
+| F1-09  | About, Service Areas, Contact, 404          | 🟡 Liviano        | F1-06                           | ⬜     |                                         |
+| F1-10  | Privacidad y legales                        | 🟠 Estándar       | F1-05                           | ⬜     |                                         |
+| F1-11  | Microinteracciones y scroll                 | 🟠 Estándar       | F1-07, F1-08                    | ⬜     |                                         |
+| F1-12  | Imágenes con IA                             | 🟡 Liviano        | F1-06                           | ⬜     |                                         |
+| F1-13  | SEO técnico local                           | 🟡 Liviano        | F1-08, F1-09                    | ⬜     |                                         |
+| F1-14  | Analytics sin cookies y eventos             | 🟡 Liviano        | F1-04, F0-04b                   | ⬜     |                                         |
+| F1-15  | QA integral previa al lanzamiento           | 🔴 Crítico        | F1-01 a F1-14                   | ⬜     |                                         |
+| F1-16  | Datos reales y lanzamiento                  | 🟠 Estándar       | F1-15, F0-01b y datos de Vero   | ⬜     |                                         |
+| F2-01  | Pipeline de cotización: spec                | 🔴 Crítico        | F1-16                           | ⬜     |                                         |
+| F2-02  | Formulario: UI                              | 🟠 Estándar       | F2-01 aprobada                  | ⬜     |                                         |
+| F2-03  | Formulario: backend                         | 🔴 Crítico        | F2-02                           | ⬜     |                                         |
+| F2-04  | SPF, DKIM y DMARC                           | 🟡 Liviano        | F2-03                           | ⬜     |                                         |
+| F2-05  | Reseñas reales                              | 🟡 Liviano        | Reseñas de Vero                 | ⬜     |                                         |
+| F2-06  | Galería antes/después                       | 🟠 Estándar       | Fotos reales con consentimiento | ⬜     |                                         |
+| F2-07  | Páginas por ciudad                          | 🟡 Liviano        | F1-13                           | ⬜     |                                         |
+| F2-08  | Routing de leads (spec e implementación)    | 🟠 Estándar       | F2-03 y software de Vero        | ⬜     |                                         |
+| F3-xx  | Extensiones bajo demanda                    | 🔴 spec / 🟠 impl | Según el caso                   | ⬜     |                                         |
 
 ---
 
@@ -139,9 +139,9 @@ Al terminar, ejecutá el Cierre estándar (/close-task <ID>).
 
 ### F0-01 · Cuentas y repo — ✅ cerrada 2026-12-19
 
-Se hizo la parte A (passkeys en GitHub y Cloudflare) y la G (repo privado `https://github.com/gggaspen/veros-cleaning-web`). El dominio, DNS y email pasaron a F0-01b porque el MVP es una demo.
+Se hizo la parte A (passkeys en GitHub y Cloudflare) y la G (repo `https://github.com/gggaspen/veros-cleaning-web`, creado privado). El dominio, DNS y email pasaron a F0-01b porque el MVP es una demo.
 
-**Pendiente heredado:** branch protection en `main` (PR obligatorio, sin force-push). No se pudo verificar: `gh` no está instalado y en repos privados del plan Free puede no estar disponible. Se resuelve al principio de F0-03 (instalar `gh` con `winget install GitHub.cli` y correr `gh api repos/gggaspen/veros-cleaning-web/branches/main/protection`; si no se puede, decidir con el usuario entre hacer el repo público o aceptar la limitación).
+**Branch protection:** resuelta en F0-03. El plan Free no la permite en repos privados, así que el usuario hizo el repo **público** (2026-12-21).
 
 ### F0-01b · Dominio, DNS y email entrante
 
@@ -199,36 +199,28 @@ Repo en `C:\dev\veros-cleaning-web`, clonado del remoto vacío de F0-01. `main` 
 
 **Aprendizaje:** los hooks, skills y `CLAUDE.md` del repo solo se cargan si Claude Code se abre **en** la carpeta del repo (ver §1, punto 1).
 
-### F0-03 · CI/CD y entornos
+### F0-03 · CI/CD y entornos — ✅ cerrada 2026-12-22
 
-**Perfil:** 🟠 Estándar → Opus 5.5 · high · **Modo:** plan mode al inicio · **SDD:** no · **Depende de:** F0-01, F0-02
+PRs #1 (pipeline), #4 (cambio trivial para la prueba de rollback), #5 (override de `css-select` por advisories de `domutils`) y #6 (cierre). Decisión en ADR-0011.
 
-```text
-Tarea F0-03 — CI/CD y entornos. Sin SDD.
-Leé CLAUDE.md, docs/plan/plan.md §3 (entornos) y §11.7, docs/adr/0002 y F0-03 en docs/plan/roadmap.md.
+**Qué quedó hecho:**
 
-0. Primero resolvé el pendiente de F0-01: branch protection en main (instalá gh con winget si falta y verificá con gh api; si el plan Free no lo permite en repos privados, frená y consultame).
-   Fase demo: todavía no hay dominio. Staging/demo vive en la URL *.workers.dev del Worker. Verificá HOY si Cloudflare Access puede proteger workers.dev; si no, la demo queda en una URL no listada con noindex y lo documentás en el ADR-011. El paso a staging.<DOMINIO> se hace en F0-01b.
-1. Verificá HOY en la documentación oficial de Cloudflare cómo se despliega un sitio estático como Worker con static assets: ¿Wrangler o la nueva CLI `cf`? ¿Qué archivo de configuración? ¿Cómo funcionan las preview URLs por versión? Elegí la opción vigente y documentala en un ADR-011 corto.
-2. Escribí ci.yml, deploy.yml, scheduled.yml, dependabot.yml (con groups y cooldown) y pull_request_template.md. Acciones fijadas por SHA con un comentario de la versión, permissions mínimos y concurrency.
-   Datos de F0-02 que el CI tiene que respetar:
-   - Node desde .nvmrc (26), pnpm desde packageManager (pnpm@12.30.0) y `pnpm install --frozen-lockfile`.
-   - Con CI=true el postinstall de lefthook no corre, y el `prepare` (lefthook install) es inocuo en el runner.
-   - Playwright: `pnpm exec playwright install --with-deps chromium webkit`.
-   - gitleaks en el job de seguridad (en local ya corre en pre-commit).
-   - El cooldown de Dependabot tiene que ser ≥ 3 días, porque `minimumReleaseAge: 4320` hace fallar el install de versiones más nuevas.
-   - Si ya maduraron (más de 3 días), subí packageManager a pnpm@12.30.1 y @playwright/test a 1.66.1 en un commit aparte.
-   - Si el branch task/F0-02-scaffold-harness todavía no está en main, mergealo primero (vía PR).
-3. Entornos:
-   - preview por PR, con la URL comentada en el PR y noindex;
-   - staging/demo (se despliega desde main): en *.workers.dev mientras no haya dominio, detrás de Cloudflare Access si se puede (ver paso 0); con dominio, staging.<DOMINIO>;
-   - production por tag v* o workflow_dispatch, con environment "production" y gate de check:placeholders --strict.
-4. Guiame para crear el API token mínimo (decime los permisos exactos) y cargarlo como secret del environment. Nunca me pidas que te pegue el token.
-5. Branch protection con los checks requeridos. Si gh no lo permite, decime qué tildar.
-6. Documentá el rollback en docs/runbook/incident.md y probalo: deploy de un cambio trivial y rollback en menos de 2 minutos.
+- `ci.yml` (`quality` y `security`: gitleaks, osv-scanner y `pnpm audit`), `deploy.yml`, `scheduled.yml`, `dependabot.yml` y la plantilla de PR. Acciones fijadas por SHA, `permissions` mínimos y concurrency.
+- **Wrangler 4.175 como devDependency** (no `cf`, no `wrangler-action`). Tres Workers assets-only: `veros-cleaning-web` (production, `workers_dev: false`), `-staging` y `-preview` (alias `pr-<N>` por PR, con la URL comentada en el PR).
+- `deploy.yml` llama a `ci.yml` y despliega su artefacto `dist`: **se compila una sola vez** y el mismo build va a staging y a production.
+- **Cloudflare Access** en preview y staging (política que solo admite al desarrollador). `noindex` por header en todo `*.workers.dev` (`public/_headers`). El deploy a staging corre `pnpm smoke <url> access` (variable `STAGING_URL`).
+- Production solo por tag `v*` o `workflow_dispatch`, con environment `production` (solo `main` y tags `v*`) y `check:placeholders --strict`. Falta `PRODUCTION_URL` (llega con el dominio, F0-01b).
+- Repo **público**. Branch protection en `main`: PR obligatorio, checks `quality` y `security` estrictos, sin force-push. Secret scanning, push protection y security updates de Dependabot activos.
+- Token de Cloudflare: solo Account › Workers Scripts › Edit, en los environments `preview`, `staging` y `production`. `CLOUDFLARE_ACCOUNT_ID` es variable del repo.
+- **Rollback probado: 9 segundos** por CLI en staging (`docs/runbook/incident.md` y `docs/runbook/log.md`).
 
-Verificación: AC de F0-03. Al terminar: /close-task F0-03.
-```
+**Hallazgos y desvíos:**
+
+- **Workers Builds** estaba conectado al Worker de production y desplegó `main` salteándose el gate (sin daño: `workers_dev: false`). Se desconectó. Si vuelve a aparecer un check "Workers Builds: …", hay que desconectarlo de nuevo (ADR-0011).
+- osv-scanner frenó dos veces por advisories de dependencias de build de svgo: overrides `css-what@7: 8.1.0` y `css-select@6: 7.0.0` en `pnpm-workspace.yaml`. Se sacan cuando svgo los actualice.
+- `esbuild` y `workerd` (vienen con wrangler) quedan denegados en `allowBuilds`.
+- pnpm subió a 12.30.1. Playwright 1.66.1 llega con el PR #2 de Dependabot. Dependabot ignora los major de TypeScript (ADR-0009).
+- Para el rollback por CLI: `pnpm exec wrangler login --scopes account:read user:read workers_scripts:write` una vez por máquina.
 
 ### F0-04a · Línea base de seguridad (spec)
 
@@ -244,6 +236,8 @@ Con /new-spec creá specs/001-security-baseline/spec.md. Tiene que cubrir:
 - Headers finales y su valor por entorno (preview, staging, production), con la rampa de HSTS.
 - Endurecimiento de la zona de Cloudflare (§7.3) como checklist verificable.
 - Tests: headers por entorno, 0 violaciones de CSP, iframe bloqueado, security.txt.
+- Cómo se testea detrás de Access (desde F0-03, preview y staging lo tienen; una visita anónima recibe un 302 al login): para los tests automáticos, un service token de Access (headers CF-Access-Client-Id/Secret, secretos en los environments de GitHub); para MDN HTTP Observatory, que no pasa el login, definí sobre qué URL pública se mide sin exponer la demo. Recomendá una opción.
+- public/_headers ya existe con la regla noindex de *.workers.dev (F0-03). Los headers de seguridad se suman ahí sin romperla.
 - AC en formato Given/When/Then y preguntas abiertas.
 
 Cuando la spec esté lista, pedime aprobación y FRENÁ.
@@ -258,6 +252,7 @@ Al terminar: /close-task F0-04a (estado "spec lista"). Si la spec cambia algo de
 Tarea F0-04, parte 2: implementar specs/001-security-baseline (status: approved).
 Leé CLAUDE.md y la spec completa. Generá plan.md y tasks.md, mostrámelos y, si estoy de acuerdo, ejecutá tasks.md en orden, una tarea por vez y con tests.
 Incluye: public/_headers, security.csp en astro.config, security.txt, tests de headers y CSP, y el checklist de hardening de Cloudflare (guiame en los pasos que se hacen en el dashboard y registralos en docs/runbook/cloudflare-settings.md).
+Preview y staging están detrás de Cloudflare Access (F0-03): los tests de headers sobre esas URLs usan lo que defina la spec (service token u otra URL). public/_headers ya tiene la regla noindex de *.workers.dev: no la borres.
 Fase demo: sin dominio, lo que depende de la zona (Always HTTPS, TLS mínimo, WAF, CAA/DNSSEC) se difiere a F0-01b: anotalo como pendiente en docs/runbook/cloudflare-settings.md. Headers, CSP y security.txt se hacen y prueban sobre la URL workers.dev.
 Al final corré el subagente security-reviewer sobre el diff y resolvé lo bloqueante.
 
@@ -368,7 +363,7 @@ Leé CLAUDE.md, docs/plan/plan.md §0, §5.1, §5.3 y el Anexo A, y F1-05.
 2. Contenido de muestra: los 6 servicios de §5.1, las 7 áreas del Anexo A y 6 FAQs, todo con P() o placeholder: true. Copy en inglés canadiense, realista pero claramente de muestra.
 3. Guard de placeholders: reemplazá el stub scripts/check-placeholders.mjs (de F0-02; `pnpm check:placeholders` ya lo llama y acepta --strict). Recorre el registro de P() y las colecciones, lista archivo, campo y valor, y con --strict sale con código 1. Con tests.
    No hay @types/node en el repo. Si el guard tiene que importar módulos TS de src/ (P(), colecciones), preguntame si agregamos @types/node (y borrás types/node-globals.d.ts) o si lo resolvés de otra forma, por ejemplo corriéndolo con Vite o Vitest.
-4. Variable DEPLOY_ENV (development | preview | staging | production), seteada por el CI. En production, los testimonios y credenciales con verified distinto de true no se renderizan (con test).
+4. Variable DEPLOY_ENV (development | preview | staging | production), seteada por el CI. Ojo (F0-03): deploy.yml compila una sola vez en ci.yml y despliega el mismo dist a staging y a production, así que una variable de build no distingue staging de production. Proponeme una opción antes de implementarla (build aparte para production con el gate, o decidirlo en runtime) y actualizá ADR-0011 si cambia el pipeline. En production, los testimonios y credenciales con verified distinto de true no se renderizan (con test).
 5. DevPlaceholderBadge: visible solo fuera de production, con el conteo y la lista de placeholders.
 
 Al terminar: /close-task F1-05.
@@ -549,7 +544,7 @@ Leé CLAUDE.md, docs/plan/plan.md §9.1–9.2 y F1-13.
    - HomeAndConstructionBusiness: @id estable, address sin calle, areaServed y horarios desde business.ts;
    - WebSite;
    - revisá Service y BreadcrumbList de F1-08.
-4. noindex por header solo en preview y staging; verificá que production no lo tenga.
+4. noindex por header solo en preview y staging; verificá que production no lo tenga. Desde F0-03, public/_headers lo pone en todo *.workers.dev; con dominio (F0-01b), staging.<dominio> necesita su propia regla.
 
 Verificación: Rich Results Test o validador de schema.org sobre el HTML (si no tenés acceso, pegame el JSON-LD y lo valido yo); Lighthouse SEO 100.
 Al terminar: /close-task F1-13.
@@ -813,7 +808,7 @@ FRENÁ para aprobación. Al terminar: /close-task <F3-0X>a, agregando al índice
 Mantenimiento mensual <AAAA-MM>. Leé CLAUDE.md y docs/runbook/monthly.md (§13.2 del plan).
 
 1. PRs de Dependabot: mergeá los minor y patch que tengan CI en verde; los major listalos para una sesión aparte (OP-U).
-2. Revisá: resultados de osv y audit, issues abiertos por el workflow semanal, estado de las rampas de HSTS y DMARC, y links rotos.
+2. Revisá: resultados de osv y audit, issues abiertos por el workflow semanal, estado de las rampas de HSTS y DMARC, y links rotos. Verificá que no haya checks "Workers Builds" en los PRs (ADR-0011) y si los overrides de pnpm-workspace.yaml ya se pueden sacar.
 3. Backups: git bundle y export de la zona DNS (guiame).
 4. Aplicá los cambios de contenido pendientes en docs/content/requests.md.
 5. Lo que requiere mirar dashboards (Cloudflare Security Events, Umami, Search Console, UptimeRobot): decime qué mirar y yo te paso los números.
@@ -846,7 +841,7 @@ Al terminar: Cierre estándar, con la entrada correspondiente en el Registro de 
 
 Upgrades conocidos en espera (desde F0-02):
 
-- **TypeScript 6.0 → 7.x:** cuando `@astrojs/check` y `typescript-eslint` lo soporten (ADR-0009).
+- **TypeScript 6.0 → 7.x:** cuando `@astrojs/check` y `typescript-eslint` lo soporten (ADR-0009). Al hacerlo, sacá el `ignore` de typescript en `.github/dependabot.yml` (F0-03).
 - **Versiones que no se adoptan hasta que tengan más de 3 días** (`minimumReleaseAge`), por más que sean nuevas.
 
 ### OP-C · Cambio de contenido pedido por Vero
@@ -868,7 +863,7 @@ INCIDENTE: <SÍNTOMA: sitio caído / contenido alterado / alerta de seguridad / 
 Leé docs/runbook/incident.md y seguilo.
 Prioridad: 1) contener y restaurar el servicio (rollback si aplica); 2) diagnosticar la causa con evidencia; 3) si hay sospecha de compromiso, rotar tokens y secretos y revisar los audit logs; 4) evaluar si hubo datos personales afectados (PIPEDA, riesgo real de daño significativo).
 Guiame paso a paso en lo que se hace en dashboards. No borres evidencia.
-Al cerrar: post-mortem corto en docs/runbook/incidents/<fecha>.md y tareas de prevención en el índice.
+Al cerrar: entrada en docs/runbook/log.md, post-mortem corto en docs/runbook/incidents/<fecha>.md y tareas de prevención en el índice.
 ```
 
 ### OP-P · Revisión trimestral del plan y los prompts
@@ -893,3 +888,4 @@ Revisión trimestral del plan y los prompts. Leé docs/plan/plan.md, docs/plan/s
 | 2026-12-19 | F0-01 | **Giro a demo.** El MVP es una demo para el cliente, sin dominio ni datos reales. F0-01 se cierra solo con A (passkeys) y G (repo); dominio, DNS y email pasan a F0-01b (⏸ hasta que Vero apruebe). F0-03 y F0-04b usan `*.workers.dev` y difieren lo de zona. F1-16 depende de F0-01b. Hallazgos: `veroscleaning.com` no está disponible (redemption); `.ca` libre a USD 9.19/año; valores CAA verificados en docs de Cloudflare. Pendiente: verificar branch protection (sin `gh`). Mismo cambio en el plan (§0, §3, §12).                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | 2026-12-19 | —     | Ajuste: `P()` y `business.ts` se crean en F1-03 (el plan los ubicaba en F1-04) porque Header y Footer los necesitan. F0-04 se divide en F0-04a (spec, 🔴) y F0-04b (implementación, 🟠).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 2026-12-20 | F0-02 | **Repo y harness listos**: `C:\dev\veros-cleaning-web` es ahora la fuente de verdad del plan, y `_veritoito` quedó archivado. Cambios en prompts: §1.1 (abrir Claude Code en la carpeta del repo, porque con `/add-dir` no cargan los hooks ni las skills); F0-02 reemplazado por el resumen de cierre; F0-03 con los datos de CI de F0-02 (pnpm@12.30.0, `--frozen-lockfile`, Playwright `--with-deps`, cooldown de Dependabot ≥ 3 días, subir pnpm y Playwright si ya maduraron, mergear el branch de F0-02); F1-01 (el anti-hex se implementa en `scripts/check-no-hex.mjs`, `global.css` ya existe); F1-05 (reemplazar el stub `check-placeholders.mjs` y decidir `@types/node`); F1-06 (agregar `@lhci/cli` con permiso y crear `budgets.md`); OP-U (TS 7 en espera). Por qué: cuarentena de 3 días sobre pnpm 12.30.1 y Playwright 1.66.1, TS fijado en 6.0.x por compatibilidad, sin `@types/node`. Plan §11.1 y §11.4 alineados con el repo; ADR-0008 y ADR-0009 con notas de implementación. |
+| 2026-12-22 | F0-03 | **CI/CD y entornos listos** (ADR-0011): Wrangler 4, tres Workers, preview y staging detrás de Access, production por tag o dispatch con gate, rollback probado en 9 s. Repo público (branch protection). Cambios en prompts: F0-01 (branch protection resuelta); F0-03 reemplazado por el resumen de cierre; F0-04a y F0-04b (testear detrás de Access: service token y URL para el Observatory; `_headers` ya existe); F1-05 (`DEPLOY_ENV` choca con el build único de `deploy.yml`); F1-13 (noindex ya está en `*.workers.dev`); OP-M (vigilar Workers Builds y overrides); OP-U (sacar el ignore de TS en Dependabot); OP-I (registrar en `log.md`). Por qué: Workers Builds desplegó a production salteándose el gate, Access bloquea los chequeos anónimos y el pipeline despliega un solo build. Roadmap (F0-01, F0-03, nota en F0-04) y plan (repo público) alineados.                                                                                                                         |

@@ -132,7 +132,7 @@ flowchart LR
   RESEND --> INBOX[("Inbox de Vero")]
   ER --> INBOX
 
-  subgraph GH["GitHub (repo privado)"]
+  subgraph GH["GitHub (repo público)"]
     REPO["main + PRs"] --> GHA["Actions: lint · typecheck · unit · e2e · axe · LHCI · scans"]
   end
   DEV["Vos + Claude Code"] --> REPO
@@ -462,7 +462,7 @@ flowchart TD
 | T9  | Spam y bots en el formulario           | POST automatizado                                   | Turnstile, honeypot, time-trap (< 3 s se rechaza), regla de rate limiting del WAF sobre `/_actions/*`, límite en la app y tamaño máximo del body                                                                                                                                                                                         | F2      |
 | T10 | Inyección en el email o uso como relay | Campos con CRLF o HTML                              | Envío por API JSON, nunca SMTP armado a mano; texto escapado; `to` fijo en Vero (el cliente va solo en `reply_to`, validado); **sin email de confirmación al cliente** en F2, para que no se pueda usar el formulario para spamear a terceros                                                                                            | F2      |
 | T11 | Fuga de datos personales               | Logs y almacenamiento                               | **No se guardan leads**. Los logs solo registran resultado, código de error y país, sin nombre, email ni teléfono.                                                                                                                                                                                                                       | F2      |
-| T12 | Filtración de secretos                 | Repo y laptop                                       | Secretos solo en el Worker o en GitHub Environments; `.env*` y `.dev.vars` en `.gitignore` y bloqueados en Claude Code; **gitleaks** en pre-commit y CI (en repos privados del plan Free no hay secret scanning ni push protection de GitHub)                                                                                            | F0      |
+| T12 | Filtración de secretos                 | Repo y laptop                                       | Secretos solo en el Worker o en GitHub Environments; `.env*` y `.dev.vars` en `.gitignore` y bloqueados en Claude Code; **gitleaks** en pre-commit y CI, más secret scanning y push protection de GitHub (activos desde F0-03: el repo es público)                                                                                       | F0      |
 | T13 | Admin expuesto                         | Rutas de CMS                                        | No hay admin en MVP ni Fase 2. En la Fase 3 el CMS va detrás de **Cloudflare Access**.                                                                                                                                                                                                                                                   | F3      |
 
 ### 7.2 Headers
@@ -994,7 +994,7 @@ Status: draft | approved | done · Owner: <vos> · Related: <IDs de tareas>
 
 **Rollback:** volver a la versión anterior del Worker desde la CLI o el dashboard (instantáneo), o revert del commit y nuevo deploy.
 
-**Repo privado o público.** Privado es el default (negocio de un cliente). La contra: en el plan Free de GitHub los repos privados no tienen secret scanning, push protection ni CodeQL. Por eso gitleaks y osv-scanner. Si lo hicieras público, eso queda gratis; no hay nada secreto en un sitio estático, pero es tu decisión.
+**Repo privado o público.** Privado era el default (negocio de un cliente). La contra: en el plan Free de GitHub los repos privados no tienen secret scanning, push protection ni CodeQL, y tampoco branch protection. **Decisión (F0-03, 2026-12-21): público.** Sin branch protection no se podían exigir los checks en `main`, y no hay nada secreto en un sitio estático. gitleaks y osv-scanner se quedan igual.
 
 ---
 
@@ -1099,7 +1099,7 @@ Precios verificados el 2026-12-19 (Anexo B). Montos en su moneda original; refer
 | Cloudflare Web Analytics                                                                                 | USD 0                        | USD 0         | USD 0                                          |
 | Resend Free (3.000/mes, 100/día)                                                                         | —                            | USD 0         | USD 0 (Pro: USD 20/mes)                        |
 | UptimeRobot Free                                                                                         | USD 0                        | USD 0         | USD 0                                          |
-| GitHub Free (repo privado, ~2.000 min/mes de Actions)                                                    | USD 0                        | USD 0         | USD 0                                          |
+| GitHub Free (repo público, Actions sin límite de minutos)                                                | USD 0                        | USD 0         | USD 0                                          |
 | Railway (Free con sleep: USD 0; Hobby: USD 5/mes con USD 5 de uso incluido)                              | —                            | —             | USD 0–5+                                       |
 | **Total de infraestructura**                                                                             | **≈ USD 1.7/mes (~CAD 2.4)** | **≈ CAD 2.4** | **≈ CAD 2.4–10**                               |
 
@@ -1145,7 +1145,7 @@ Precios verificados el 2026-12-19 (Anexo B). Montos en su moneda original; refer
 9. Qué software usa para agenda y clientes (define F2-08, F3-03 y F3-07).
 10. Quién figura como responsable de privacidad y qué contacto se publica.
 
-**Para vos:** 11. ¿Cumplís los Canadian Presence Requirements de CIRA, o el titular del `.ca` es Vero? 12. ¿Repo privado (default) o público, para tener CodeQL y secret scanning gratis? 13. Disponibilidad de `veroscleaning.ca` y `.com` (no la consulté). 14. Fee y alcance del acuerdo de mantenimiento (§13.7).
+**Para vos:** 11. ¿Cumplís los Canadian Presence Requirements de CIRA, o el titular del `.ca` es Vero? 12. ~~¿Repo privado o público?~~ Público (F0-03). 13. Disponibilidad de `veroscleaning.ca` y `.com` (no la consulté). 14. Fee y alcance del acuerdo de mantenimiento (§13.7).
 
 ---
 
@@ -1210,7 +1210,7 @@ export const business = {
 | Resend                                                                     | Free 3.000/mes y 100/día · Pro USD 20 por 50K                                                                                                  | resend.com/pricing                          |
 | Umami Cloud                                                                | Hobby gratis: 1 sitio, 100K eventos, 6 meses                                                                                                   | umami.is/pricing                            |
 | UptimeRobot                                                                | Free con 50 monitores cada 5 min; uso comercial permitido                                                                                      | uptimerobot.com                             |
-| GitHub Free (privado)                                                      | ~2.000 min de Actions; Dependabot sí; secret scanning, push protection y CodeQL no                                                             | docs.github.com                             |
+| GitHub Free (público)                                                      | Actions sin límite de minutos; Dependabot, branch protection, secret scanning, push protection y CodeQL sí (en privado no)                     | docs.github.com                             |
 | Google Workspace (CA)                                                      | Business Starter: CAD 9.20 anual / CAD 11.00 flexible                                                                                          | workspace.google.com                        |
 
 **Quedaron sin confirmar:** el precio exacto del `.ca` en Cloudflare (solo hay datos de un tracker de terceros), si Zoho Free está disponible en el datacenter de Canadá, y el comando exacto de la nueva CLI `cf` para desplegar un sitio estático (se resuelve en F0-03).
