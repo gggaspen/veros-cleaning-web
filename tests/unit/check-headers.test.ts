@@ -104,6 +104,17 @@ describe("checkHeaders", () => {
     expect(leaked.failures.length).toBeGreaterThan(0);
   });
 
+  it("accepts the platform noindex on workers.dev, but not its absence", async () => {
+    const platform = await run((_path, headers) =>
+      headers.set("x-robots-tag", "noindex"),
+    );
+    expect(platform.failures).toEqual([]);
+    const indexable = await run((_path, headers) =>
+      headers.set("x-robots-tag", "nofollow"),
+    );
+    expect(indexable.failures.length).toBeGreaterThan(0);
+  });
+
   it("reports a bounce to Cloudflare Access", async () => {
     const { failures } = await run((path, headers) => {
       if (path === "/")

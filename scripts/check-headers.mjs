@@ -105,6 +105,15 @@ export async function checkHeaders({
         const actual = res.headers.get(name);
         if (actual === value) {
           say(`  ok   ${name}${value === null ? " (absent)" : `: ${value}`}`);
+        } else if (
+          name === "X-Robots-Tag" &&
+          value !== null &&
+          actual !== null &&
+          hasNoindex(actual)
+        ) {
+          // Cloudflare sets its own `X-Robots-Tag: noindex` on workers.dev preview URLs and it
+          // replaces ours. H7 only needs noindex; the file's value is checked by the contract.
+          say(`  ok   ${name}: ${actual} (platform value, noindex present)`);
         } else {
           fail(
             `${path}: ${name} expected ${value === null ? "absent" : `"${value}"`}, got ${
@@ -170,6 +179,13 @@ export async function checkHeaders({
         fail(`/.well-known/security.txt: ${problem}`);
     }
   }
+}
+
+/** @param {string} value an X-Robots-Tag value */
+function hasNoindex(value) {
+  return value
+    .split(",")
+    .some((directive) => directive.trim().toLowerCase() === "noindex");
 }
 
 /**

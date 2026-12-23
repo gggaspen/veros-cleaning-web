@@ -25,6 +25,10 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# RFC 9116 requires the charset; the edge serves .txt as bare text/plain (wrangler dev does not).
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
+
 # Keep every workers.dev hostname (staging/demo, PR previews and their version URLs) out of
 # search results. Production is served from the custom domain (F0-01b) and does not match.
 https://:worker.:subdomain.workers.dev/*

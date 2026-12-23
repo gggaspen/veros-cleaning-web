@@ -107,6 +107,14 @@ export const ASSET_HEADERS = {
   "Cache-Control": "public, max-age=31536000, immutable",
 };
 
+/**
+ * FR-6: RFC 9116 requires `text/plain; charset=utf-8`. Workers static assets serve `.txt` as
+ * bare `text/plain` on the edge (wrangler dev adds the charset, so only a deploy shows it).
+ */
+export const SECURITY_TXT_HEADERS = {
+  "Content-Type": "text/plain; charset=utf-8",
+};
+
 /** FR-3: rule for every workers.dev hostname (F0-03). */
 export const WORKERS_DEV_HEADERS = {
   "X-Robots-Tag": "noindex, nofollow",
@@ -116,6 +124,7 @@ export const WORKERS_DEV_HEADERS = {
 export const HEADER_RULES = [
   { pattern: "/*", headers: GLOBAL_HEADERS },
   { pattern: "/_astro/*", headers: ASSET_HEADERS },
+  { pattern: "/.well-known/security.txt", headers: SECURITY_TXT_HEADERS },
   {
     pattern: "https://:worker.:subdomain.workers.dev/*",
     headers: WORKERS_DEV_HEADERS,
