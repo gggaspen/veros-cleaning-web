@@ -13,8 +13,9 @@ Install it, open a new terminal and commit again:
   macOS:    brew install gitleaks
   Linux:    https://github.com/gitleaks/gitleaks#installing
 
-See README.md > Requirements. Do not skip this hook: GitHub Free has no
-secret scanning on private repos, so this is the only guard before push.
+See README.md > Requirements. Do not skip this hook: it stops a secret
+before it enters a commit. GitHub push protection only catches the token
+formats it knows, at push time, when the secret is already in history.
 `;
 
 function findGitleaks() {

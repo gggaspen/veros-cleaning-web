@@ -24,7 +24,7 @@ Bindings are unchanged (the site has none until Phase 2). Only the 100 most rece
 ### Option B: CLI (from the repo, on the developer's machine)
 
 ```sh
-pnpm exec wrangler login                                   # browser OAuth, once per machine
+pnpm exec wrangler login --scopes account:read user:read workers_scripts:write   # browser OAuth, once per machine
 pnpm exec wrangler deployments list --env staging          # find the last good Version ID
 pnpm exec wrangler rollback <VERSION_ID> --env staging --message "Rollback: <reason>" --yes
 ```
@@ -43,7 +43,7 @@ pnpm exec wrangler rollback <VERSION_ID> --env staging --message "Rollback: <rea
 
 A rollback is temporary: the next merge to `main` (or the next `v*` tag) deploys again. Fix forward with a PR, or `git revert` the bad commit and merge it, so `main` matches what is live.
 
-**Tested:** not yet. F0-03 records the date and the measured time here after the drill on staging.
+**Tested:** 2026-12-23 00:19 UTC, on staging with Option B: **9 seconds** from `deployments list` to a passing smoke check, rolling back from `0f6807a0` (`main @ e61829b`) to `3e7c6f8f` (`main @ 4253f3c`). Details in [`log.md`](log.md).
 
 ## 2. Site down
 
