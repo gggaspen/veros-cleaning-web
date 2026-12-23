@@ -1,6 +1,6 @@
 # 001 — Security baseline
 
-Status: draft · Owner: the developer (`gggaspen`) · Related: F0-04a (this spec), F0-04b (implementation), F0-01b (zone items), F1-07, F1-08, F1-14, F1-16
+Status: approved (2026-12-22) · Owner: the developer (`gggaspen`) · Related: F0-04a (this spec), F0-04b (implementation), F0-01b (zone items), F1-07, F1-08, F1-14, F1-16
 
 ## Problem & context
 
@@ -169,7 +169,7 @@ Why A: B's one real advantage is that the policy covers the document from the fi
 
   Rollback: publish a lower `max-age`. Browsers apply it on their next visit, and `max-age=0` clears the entry.
 
-- **FR-6, `security.txt`.** `public/.well-known/security.txt` with `Contact`, one `Expires` less than a year ahead, and `Preferred-Languages: en, es`. `Contact` is the repository's private vulnerability reporting URL (see open question 3), so no email address is published (T7). `Canonical` is added in F0-01b with the domain. The yearly renewal is already in runbook §13.4.
+- **FR-6, `security.txt`.** `public/.well-known/security.txt` with `Contact`, one `Expires` less than a year ahead, and `Preferred-Languages: en, es`. `Contact` is the repository's private vulnerability reporting URL (decision 3), so no email address is published (T7). `Canonical` is added in F0-01b with the domain. The yearly renewal is already in runbook §13.4.
 
 - **FR-7, origin allow-list.** One list of the third-party origins the CSP may name, each with the ADR that allows it. It is empty in this baseline. FR-8 tests compare the built policy against it. F1-14 adds the analytics origins there and in ADR-0006.
 
@@ -185,16 +185,16 @@ Why A: B's one real advantage is that the policy covers the document from the fi
   | f   | `security.txt`         | (a) for the file, (d) for the response                                                                                                       | Required fields; `Expires` is between 30 days and one year ahead; no email address; `200` and `text/plain` with charset `utf-8`                                                                                                                                                                                          |
   | g   | No cookies             | (b) locally                                                                                                                                  | `context.cookies()` is empty after visiting every page (plan §8.3). It runs locally because Access sets its own cookies on preview and staging (fact 16)                                                                                                                                                                 |
 
-  The expected header values live in one module used by (a) and (d). (b) runs on Chromium and WebKit, the engines CI already installs. Firefox is open question 4.
+  The expected header values live in one module used by (a) and (d). (b) runs on Chromium, WebKit and Firefox (decision 4). Firefox runs only the security specs.
 
 - **FR-9, testing behind Access.**
   - One Access service token for CI. A **Service Auth** policy that includes it is added to the Access applications of `veros-cleaning-web-preview` and `veros-cleaning-web-staging`. Nothing else changes in the existing policies.
   - `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` are secrets of the GitHub environments `preview` and `staging` only: not repository secrets, not in `production`.
   - The two headers are sent only to the protected origin. A browser test must not attach them to every request of the context, or F1-14's analytics requests would leak them. The test either scopes them to the origin or first trades them for the Access session cookie.
   - The token is never printed. The remote check logs header names and response values, not request headers.
-  - Token expiry is one year (open question 5), recorded in `docs/runbook/cloudflare-settings.md` and rotated with the `security.txt` renewal.
+  - Token expiry is one year (decision 5), recorded in `docs/runbook/cloudflare-settings.md` and rotated with the `security.txt` renewal.
 
-- **FR-10, MDN HTTP Observatory.** The scan runs against the **staging URL, through Access**, with the Observatory's own scanner run locally (`@mdn/mdn-http-observatory`, fact 21) and the service token passed as request headers. The demo stays private and nothing is added to the public scan history. The JSON result is recorded in `docs/runbook/log.md`. Results caused by Access itself (for example its session cookie) are noted and do not count against the site. The public scan at developer.mozilla.org/observatory runs against production in F1-16 and then quarterly (runbook §13.3). See open question 2.
+- **FR-10, MDN HTTP Observatory.** The scan runs against the **staging URL, through Access**, with the Observatory's own scanner run locally (`@mdn/mdn-http-observatory`, fact 21) and the service token passed as request headers. The demo stays private and nothing is added to the public scan history. The JSON result is recorded in `docs/runbook/log.md`. Results caused by Access itself (for example its session cookie) are noted and do not count against the site. The public scan at developer.mozilla.org/observatory runs against production in F1-16 and then quarterly (runbook §13.3). See decision 2.
 
   Expected score: 100 − 10 (HSTS under six months, stages 0 to 2) + 35 (CSP 5, `frame-ancestors` 5, `Referrer-Policy` 5, CORP 10, COOP 10) = 125, grade A+. At stage 3 it is 135. There is no margin below stage 3: one more penalty drops the score under 90 and the bonuses are lost (fact 18).
 
@@ -258,7 +258,7 @@ MVP threats of plan §7.1. "Done" names the task that already applied the mitiga
 ## Acceptance criteria (Given / When / Then, verifiable)
 
 - **AC-1:** Given the production build, when any HTML page in `dist/` is read, then it has exactly one CSP meta, and the policy has `default-src 'self'`, no unsafe or wildcard source, no origin outside FR-7 and none of `frame-ancestors`, `report-uri`, `report-to`, `sandbox`. _Verified by:_ FR-8 b (`pnpm test:e2e`).
-- **AC-2:** Given the production build served locally, when every page is opened in Chromium and WebKit, then there are 0 `securitypolicyviolation` events and 0 CSP console errors. _Verified by:_ FR-8 b.
+- **AC-2:** Given the production build served locally, when every page is opened in Chromium, WebKit and Firefox, then there are 0 `securitypolicyviolation` events and 0 CSP console errors. _Verified by:_ FR-8 b.
 - **AC-3:** Given a loaded page, when a test injects an inline `<script>`, then the script does not run and a violation is reported. _Verified by:_ FR-8 b (G3).
 - **AC-4:** Given any built page, when its DOM is inspected, then no executable script, `<style>` or stylesheet link precedes the CSP meta. _Verified by:_ FR-8 b (G1).
 - **AC-5:** Given `public/_headers`, when `pnpm test` runs, then the rules and values equal FR-3, the CSP header has no fetch directive, no header name is set by two rules that match the same URL, and the limits of fact 13 hold. _Verified by:_ FR-8 a.
@@ -277,14 +277,14 @@ MVP threats of plan §7.1. "Done" names the task that already applied the mitiga
 
 ## Open questions
 
-Each one has a recommendation. Approving the spec as written accepts them.
+None open. The developer approved the spec on 2026-12-22 with these decisions:
 
-1. **CSP delivery.** Option A (Astro's meta plus a static header, with guards G1 to G3) or option B (full header generated at build)? _Recommended: A_, for the reasons in "CSP strategy".
-2. **Where Observatory is measured.** (a) Staging through Access with the local scanner and the service token, then the public scan on production from F1-16. (b) Turn Access off on staging for a few minutes and use the public website, while staging only shows the holding page. _Recommended: (a)._ It needs your approval to run `@mdn/mdn-http-observatory` once with `pnpm dlx`, pinned to an exact version, without adding it to `package.json`. If the scanner cannot pass Access, fall back to (b) and log it.
-3. **`security.txt` contact.** The roadmap says a placeholder contact. A `mailto:` would publish an address in plain text (T7). _Recommended:_ `Contact: https://github.com/gggaspen/veros-cleaning-web/security/advisories/new`, after enabling "Private vulnerability reporting" on the repo (free on public repositories). Reports reach you, the technical owner, and no placeholder is needed.
-4. **Firefox in CI.** The probe covered Firefox once. Keeping it means a third Playwright project restricted to the security specs, and one more browser download per CI run. _Recommended: yes_, because CSP behaviour is engine-specific and the suite is small.
-5. **Service token lifetime.** One year (the default) with a yearly rotation, or no expiry. _Recommended: one year_, rotated together with the `security.txt` renewal.
-6. **HSTS.** One value for every environment, following the ramp of FR-5, and no `preload` without its own ADR. _Recommended: as written._
+1. **CSP delivery:** option A, Astro's meta plus a static header, with guards G1 to G3.
+2. **Where Observatory is measured:** on staging through Access, with the local scanner and the service token. `@mdn/mdn-http-observatory` may be run once with `pnpm dlx`, pinned to an exact version and not added to `package.json`. If the scanner cannot pass Access, the fallback is to turn Access off on staging for a few minutes while it only shows the holding page, use the public website, and log it. The public scan on production starts in F1-16.
+3. **`security.txt` contact:** `Contact: https://github.com/gggaspen/veros-cleaning-web/security/advisories/new`, after enabling "Private vulnerability reporting" on the repo. No placeholder contact.
+4. **Firefox in CI:** yes. A third Playwright project restricted to the security specs.
+5. **Service token lifetime:** one year, rotated together with the `security.txt` renewal.
+6. **HSTS:** one value for every environment, following the ramp of FR-5. No `preload` without its own ADR.
 
 **Assumptions to confirm during F0-04b** (they do not need a decision; if one fails, stop and report):
 
@@ -298,5 +298,5 @@ Each one has a recommendation. Approving the spec as written accepts them.
 
 - Plan §7.2: the split strategy is confirmed. Added: guards G1 to G3, the `is:inline` and `style=""` findings, the one-rule-per-header constraint, and FR-9 and FR-10 for Access.
 - `CLAUDE.md` non-negotiable 2: reworded in F0-04b (FR-2).
-- Roadmap F0-04, last AC: it asks for a placeholder contact in `security.txt`. If open question 3 is accepted, that clause is rewritten on approval.
+- Roadmap F0-04, last AC: it asks for a placeholder contact in `security.txt`. Rewritten on approval (decision 3).
 - Prompts adjusted in `docs/plan/session-prompts.md`: F0-04b (service token, remote tests, Observatory method, `security.txt` contact), F1-07 (the intro script cannot rely on Astro hashing an `is:inline` script), F1-08 (`view-transition-name` cannot be set with a `style` attribute), F1-14 (origins go in FR-7; the Access headers must not reach third parties), F0-01b (checklist Z1 to Z14), F1-16 (HSTS stage 1, public Observatory scan, remote headers on production).

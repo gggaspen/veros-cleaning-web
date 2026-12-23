@@ -3,7 +3,7 @@
 > **Documento vivo.** Claude lo actualiza al cerrar cada tarea (§2).
 > **Fuente de verdad:** este archivo, `docs/plan/session-prompts.md`, desde F0-02 (2026-12-20). La versión original (`_veritoito/prompts-sesiones.md`, en OneDrive) quedó archivada.
 >
-> **Última actualización:** 2026-12-22 · **Próxima tarea:** aprobar la spec `specs/001-security-baseline/spec.md` (F0-04a, lista y en `draft`) y después F0-04b. F1-01 no depende de F0-04 y puede ir en paralelo.
+> **Última actualización:** 2026-12-22 · **Próxima tarea:** F0-04b (F0-04a cerrada: spec `specs/001-security-baseline/spec.md` aprobada). F1-01 no depende de F0-04 y puede ir en paralelo.
 > **Rumbo actual:** el MVP es una **demo para el cliente** (sin dominio ni datos reales). Hito "Demo" = F1-12 desplegada a staging/demo en `*.workers.dev`.
 > **Modelo y esfuerzo:** ver [`model-guide.md`](model-guide.md). Tareas y AC: [`roadmap.md`](roadmap.md). Plan completo: [`plan.md`](plan.md).
 
@@ -67,39 +67,39 @@ Cierre parcial de <ID>:
 
 **Estados:** ⬜ pendiente · 🟡 en curso · ✅ hecha · ⏸ en espera (falta un dato externo) · ⏭ descartada
 
-| ID     | Tarea                                       | Perfil            | Depende de                      | Estado | Cerrada (fecha · PR)                     |
-| ------ | ------------------------------------------- | ----------------- | ------------------------------- | ------ | ---------------------------------------- |
-| F0-01  | Cuentas y repo (A y G)                      | 🟡 Liviano        | —                               | ✅     | 2026-12-19 · branch protection en F0-03  |
-| F0-01b | Dominio, DNS, email entrante (B–F)          | 🟡 Liviano        | Demo aprobada por Vero          | ⏸      |                                          |
-| F0-02  | Scaffold y harness de Claude Code           | 🟠 Estándar       | —                               | ✅     | 2026-12-20 · en `main` vía PR #1         |
-| F0-03  | CI/CD y entornos (demo en workers.dev)      | 🟠 Estándar       | F0-01, F0-02                    | ✅     | 2026-12-22 · PRs #1, #4, #5, #6          |
-| F0-04a | Seguridad: spec                             | 🔴 Crítico        | F0-03                           | 🟡     | 2026-12-22 · spec lista, falta aprobarla |
-| F0-04b | Seguridad: implementación                   | 🟠 Estándar       | F0-04a aprobada                 | ⬜     |                                          |
-| F1-01  | Tokens, estilos base y tipografías          | 🟠 Estándar       | F0-02                           | ⬜     |                                          |
-| F1-02  | Logo SVG, favicons, OG                      | 🟠 Estándar       | F1-01                           | ⬜     |                                          |
-| F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ⬜     |                                          |
-| F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ⬜     |                                          |
-| F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ⬜     |                                          |
-| F1-06  | Home sin motion                             | 🟠 Estándar       | F1-04, F1-05                    | ⬜     |                                          |
-| F1-07  | Sistema de motion y Swirl Reveal            | 🔴 Crítico        | F1-06                           | ⬜     |                                          |
-| F1-08  | Páginas de servicios y view transitions     | 🟠 Estándar       | F1-06                           | ⬜     |                                          |
-| F1-09  | About, Service Areas, Contact, 404          | 🟡 Liviano        | F1-06                           | ⬜     |                                          |
-| F1-10  | Privacidad y legales                        | 🟠 Estándar       | F1-05                           | ⬜     |                                          |
-| F1-11  | Microinteracciones y scroll                 | 🟠 Estándar       | F1-07, F1-08                    | ⬜     |                                          |
-| F1-12  | Imágenes con IA                             | 🟡 Liviano        | F1-06                           | ⬜     |                                          |
-| F1-13  | SEO técnico local                           | 🟡 Liviano        | F1-08, F1-09                    | ⬜     |                                          |
-| F1-14  | Analytics sin cookies y eventos             | 🟡 Liviano        | F1-04, F0-04b                   | ⬜     |                                          |
-| F1-15  | QA integral previa al lanzamiento           | 🔴 Crítico        | F1-01 a F1-14                   | ⬜     |                                          |
-| F1-16  | Datos reales y lanzamiento                  | 🟠 Estándar       | F1-15, F0-01b y datos de Vero   | ⬜     |                                          |
-| F2-01  | Pipeline de cotización: spec                | 🔴 Crítico        | F1-16                           | ⬜     |                                          |
-| F2-02  | Formulario: UI                              | 🟠 Estándar       | F2-01 aprobada                  | ⬜     |                                          |
-| F2-03  | Formulario: backend                         | 🔴 Crítico        | F2-02                           | ⬜     |                                          |
-| F2-04  | SPF, DKIM y DMARC                           | 🟡 Liviano        | F2-03                           | ⬜     |                                          |
-| F2-05  | Reseñas reales                              | 🟡 Liviano        | Reseñas de Vero                 | ⬜     |                                          |
-| F2-06  | Galería antes/después                       | 🟠 Estándar       | Fotos reales con consentimiento | ⬜     |                                          |
-| F2-07  | Páginas por ciudad                          | 🟡 Liviano        | F1-13                           | ⬜     |                                          |
-| F2-08  | Routing de leads (spec e implementación)    | 🟠 Estándar       | F2-03 y software de Vero        | ⬜     |                                          |
-| F3-xx  | Extensiones bajo demanda                    | 🔴 spec / 🟠 impl | Según el caso                   | ⬜     |                                          |
+| ID     | Tarea                                       | Perfil            | Depende de                      | Estado | Cerrada (fecha · PR)                    |
+| ------ | ------------------------------------------- | ----------------- | ------------------------------- | ------ | --------------------------------------- |
+| F0-01  | Cuentas y repo (A y G)                      | 🟡 Liviano        | —                               | ✅     | 2026-12-19 · branch protection en F0-03 |
+| F0-01b | Dominio, DNS, email entrante (B–F)          | 🟡 Liviano        | Demo aprobada por Vero          | ⏸      |                                         |
+| F0-02  | Scaffold y harness de Claude Code           | 🟠 Estándar       | —                               | ✅     | 2026-12-20 · en `main` vía PR #1        |
+| F0-03  | CI/CD y entornos (demo en workers.dev)      | 🟠 Estándar       | F0-01, F0-02                    | ✅     | 2026-12-22 · PRs #1, #4, #5, #6         |
+| F0-04a | Seguridad: spec                             | 🔴 Crítico        | F0-03                           | ✅     | 2026-12-22 · PR pendiente de número     |
+| F0-04b | Seguridad: implementación                   | 🟠 Estándar       | F0-04a aprobada                 | ⬜     |                                         |
+| F1-01  | Tokens, estilos base y tipografías          | 🟠 Estándar       | F0-02                           | ⬜     |                                         |
+| F1-02  | Logo SVG, favicons, OG                      | 🟠 Estándar       | F1-01                           | ⬜     |                                         |
+| F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ⬜     |                                         |
+| F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ⬜     |                                         |
+| F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ⬜     |                                         |
+| F1-06  | Home sin motion                             | 🟠 Estándar       | F1-04, F1-05                    | ⬜     |                                         |
+| F1-07  | Sistema de motion y Swirl Reveal            | 🔴 Crítico        | F1-06                           | ⬜     |                                         |
+| F1-08  | Páginas de servicios y view transitions     | 🟠 Estándar       | F1-06                           | ⬜     |                                         |
+| F1-09  | About, Service Areas, Contact, 404          | 🟡 Liviano        | F1-06                           | ⬜     |                                         |
+| F1-10  | Privacidad y legales                        | 🟠 Estándar       | F1-05                           | ⬜     |                                         |
+| F1-11  | Microinteracciones y scroll                 | 🟠 Estándar       | F1-07, F1-08                    | ⬜     |                                         |
+| F1-12  | Imágenes con IA                             | 🟡 Liviano        | F1-06                           | ⬜     |                                         |
+| F1-13  | SEO técnico local                           | 🟡 Liviano        | F1-08, F1-09                    | ⬜     |                                         |
+| F1-14  | Analytics sin cookies y eventos             | 🟡 Liviano        | F1-04, F0-04b                   | ⬜     |                                         |
+| F1-15  | QA integral previa al lanzamiento           | 🔴 Crítico        | F1-01 a F1-14                   | ⬜     |                                         |
+| F1-16  | Datos reales y lanzamiento                  | 🟠 Estándar       | F1-15, F0-01b y datos de Vero   | ⬜     |                                         |
+| F2-01  | Pipeline de cotización: spec                | 🔴 Crítico        | F1-16                           | ⬜     |                                         |
+| F2-02  | Formulario: UI                              | 🟠 Estándar       | F2-01 aprobada                  | ⬜     |                                         |
+| F2-03  | Formulario: backend                         | 🔴 Crítico        | F2-02                           | ⬜     |                                         |
+| F2-04  | SPF, DKIM y DMARC                           | 🟡 Liviano        | F2-03                           | ⬜     |                                         |
+| F2-05  | Reseñas reales                              | 🟡 Liviano        | Reseñas de Vero                 | ⬜     |                                         |
+| F2-06  | Galería antes/después                       | 🟠 Estándar       | Fotos reales con consentimiento | ⬜     |                                         |
+| F2-07  | Páginas por ciudad                          | 🟡 Liviano        | F1-13                           | ⬜     |                                         |
+| F2-08  | Routing de leads (spec e implementación)    | 🟠 Estándar       | F2-03 y software de Vero        | ⬜     |                                         |
+| F3-xx  | Extensiones bajo demanda                    | 🔴 spec / 🟠 impl | Según el caso                   | ⬜     |                                         |
 
 ---
 
@@ -222,11 +222,11 @@ PRs #1 (pipeline), #4 (cambio trivial para la prueba de rollback), #5 (override 
 - pnpm subió a 12.30.1. Playwright 1.66.1 llega con el PR #2 de Dependabot. Dependabot ignora los major de TypeScript (ADR-0009).
 - Para el rollback por CLI: `pnpm exec wrangler login --scopes account:read user:read workers_scripts:write` una vez por máquina.
 
-### F0-04a · Línea base de seguridad (spec)
+### F0-04a · Línea base de seguridad (spec) — ✅ cerrada 2026-12-22
 
 **Perfil:** 🔴 Crítico → Fable 5.2 · high · **Modo:** normal (la spec es el plan) · **SDD:** sí · **Depende de:** F0-03
 
-**Estado (2026-12-22): spec lista, en `draft`, a la espera de tu aprobación.** Está en `specs/001-security-baseline/spec.md`, en el branch `task/F0-04a-security-baseline-spec`.
+Spec **aprobada** el 2026-12-22: `specs/001-security-baseline/spec.md` (`Status: approved`).
 
 **Qué decidió y qué encontró:**
 
@@ -240,12 +240,14 @@ PRs #1 (pipeline), #4 (cambio trivial para la prueba de rollback), #5 (override 
 - **Detrás de Access:** un service token para CI (secretos solo en los environments `preview` y `staging`). Observatory se mide sobre staging con el escáner oficial corrido en local a través de Access, y con el sitio público recién en producción.
 - **Hardening de Cloudflare:** 8 puntos que se aplican ahora (H1–H8) y 14 que esperan la zona (Z1–Z14).
 
-**Para cerrar F0-04a** falta que respondas las 6 preguntas abiertas de la spec (cada una trae recomendación). Prompt para la sesión de aprobación:
+**Decisiones al aprobar (2026-12-22), todas según lo recomendado:**
 
-```text
-Revisé specs/001-security-baseline/spec.md. Mis respuestas a las preguntas abiertas: <1–6, o "todas según lo recomendado">. Cambios que quiero: <ninguno | lista>.
-Aplicá los cambios, poné Status: approved, tildá el primer AC de F0-04 en el roadmap, marcá F0-04a ✅ en el índice de docs/plan/session-prompts.md y ajustá el prompt de F0-04b si alguna respuesta lo cambia.
-```
+1. CSP por meta de Astro + header estático.
+2. Observatory sobre staging a través de Access, con `@mdn/mdn-http-observatory` corrido una vez con `pnpm dlx` (versión exacta, sin sumarlo a `package.json`). Si no pasa Access: apagar Access unos minutos y usar el sitio público.
+3. Contacto de `security.txt`: el reporte privado de vulnerabilidades del repo en GitHub, sin contacto de muestra.
+4. Firefox en CI, solo para los tests de seguridad.
+5. Service token con vigencia de un año y rotación anual.
+6. HSTS con un solo valor para todos los entornos; `preload` solo con un ADR propio.
 
 ### F0-04b · Línea base de seguridad (implementación)
 
@@ -258,10 +260,10 @@ Leé CLAUDE.md y la spec completa. Generá plan.md y tasks.md, mostrámelos y, s
 Incluye (los números son de la spec):
 - security.csp en astro.config (FR-1) y public/_headers (FR-3, FR-4), con HSTS en el escalón 0 (FR-5). public/_headers ya tiene la regla noindex de *.workers.dev: no la borres.
 - Las reglas de autoría de FR-2 y el cambio de redacción del no negociable 2 de CLAUDE.md (Astro no hashea los is:inline).
-- security.txt (FR-6) y la lista de orígenes permitidos (FR-7), vacía por ahora.
-- Los tests de FR-8: contrato de _headers, CSP sobre el build (0 violaciones, meta primero, canario), contrato de seguridad del repo, headers remotos, iframe y 0 violaciones contra el preview desplegado, security.txt y sin cookies.
+- security.txt (FR-6): el contacto es el reporte privado de vulnerabilidades del repo; guiame para activarlo en GitHub. Y la lista de orígenes permitidos (FR-7), vacía por ahora.
+- Los tests de FR-8 (los de CSP corren en Chromium, WebKit y Firefox; Firefox es un proyecto de Playwright solo para los tests de seguridad): contrato de _headers, CSP sobre el build (0 violaciones, meta primero, canario), contrato de seguridad del repo, headers remotos, iframe y 0 violaciones contra el preview desplegado, security.txt y sin cookies.
 - Detrás de Access (FR-9): guiame para crear el service token y la política Service Auth en las aplicaciones de preview y staging, y para cargar CF_ACCESS_CLIENT_ID y CF_ACCESS_CLIENT_SECRET en los environments preview y staging de GitHub. Los clics los hago yo. Esos headers solo viajan al origen protegido y nunca se imprimen.
-- MDN HTTP Observatory según FR-10 y la respuesta a la pregunta abierta 2.
+- MDN HTTP Observatory según FR-10: el escáner oficial corrido en local contra staging, a través de Access (decisión 2 de la spec; ya aprobé correr @mdn/mdn-http-observatory una vez con pnpm dlx, con versión exacta y sin sumarlo a package.json).
 - El checklist de FR-11 en docs/runbook/cloudflare-settings.md: H1–H8 con valor, fecha y evidencia (guiame en los pasos del dashboard); Z1–Z14 quedan como pendientes de F0-01b.
 
 Fase demo: sin dominio, todo se prueba sobre las URLs workers.dev. Confirmá primero los supuestos A-1 a A-5 de la spec; si alguno falla, frená y avisame.
@@ -901,3 +903,4 @@ Revisión trimestral del plan y los prompts. Leé docs/plan/plan.md, docs/plan/s
 | 2026-12-20 | F0-02  | **Repo y harness listos**: `C:\dev\veros-cleaning-web` es ahora la fuente de verdad del plan, y `_veritoito` quedó archivado. Cambios en prompts: §1.1 (abrir Claude Code en la carpeta del repo, porque con `/add-dir` no cargan los hooks ni las skills); F0-02 reemplazado por el resumen de cierre; F0-03 con los datos de CI de F0-02 (pnpm@12.30.0, `--frozen-lockfile`, Playwright `--with-deps`, cooldown de Dependabot ≥ 3 días, subir pnpm y Playwright si ya maduraron, mergear el branch de F0-02); F1-01 (el anti-hex se implementa en `scripts/check-no-hex.mjs`, `global.css` ya existe); F1-05 (reemplazar el stub `check-placeholders.mjs` y decidir `@types/node`); F1-06 (agregar `@lhci/cli` con permiso y crear `budgets.md`); OP-U (TS 7 en espera). Por qué: cuarentena de 3 días sobre pnpm 12.30.1 y Playwright 1.66.1, TS fijado en 6.0.x por compatibilidad, sin `@types/node`. Plan §11.1 y §11.4 alineados con el repo; ADR-0008 y ADR-0009 con notas de implementación.                                                  |
 | 2026-12-22 | F0-03  | **CI/CD y entornos listos** (ADR-0011): Wrangler 4, tres Workers, preview y staging detrás de Access, production por tag o dispatch con gate, rollback probado en 9 s. Repo público (branch protection). Cambios en prompts: F0-01 (branch protection resuelta); F0-03 reemplazado por el resumen de cierre; F0-04a y F0-04b (testear detrás de Access: service token y URL para el Observatory; `_headers` ya existe); F1-05 (`DEPLOY_ENV` choca con el build único de `deploy.yml`); F1-13 (noindex ya está en `*.workers.dev`); OP-M (vigilar Workers Builds y overrides); OP-U (sacar el ignore de TS en Dependabot); OP-I (registrar en `log.md`). Por qué: Workers Builds desplegó a production salteándose el gate, Access bloquea los chequeos anónimos y el pipeline despliega un solo build. Roadmap (F0-01, F0-03, nota en F0-04) y plan (repo público) alineados.                                                                                                                                                                          |
 | 2026-12-22 | F0-04a | **Spec de seguridad lista** (`specs/001-security-baseline/spec.md`, `draft`): falta aprobarla, por eso F0-04a queda 🟡. La estrategia CSP del plan (meta + header estático) se confirmó con un sitio de prueba en Chromium, WebKit y Firefox. Cambios en prompts: F0-04a reemplazado por el resumen y el prompt de aprobación; F0-04b reescrito con los FR de la spec (service token de Access, tests remotos, Observatory por el escáner local, `security.txt`, checklist H1–H8); F0-01b (checklist de zona Z1–Z14, regla noindex de `staging.<dominio>`, `Canonical`); F1-07 (Astro no hashea los `is:inline`); F1-08 (`view-transition-name` no puede ir en `style=""`); F1-14 (orígenes en la lista de la spec, los headers de Access no van a terceros); F1-16 (escalón 1 de HSTS, Observatory público y headers contra producción). Por qué: Astro pone la meta al final del `<head>` y no hashea `is:inline`, la CSP bloquea los atributos `style`, y Access impide los chequeos anónimos. Plan §7.2 y roadmap F0-04 con la nota de validación. |
+| 2026-12-22 | F0-04a | **Spec 001 aprobada** con las seis recomendaciones (`Status: approved`); F0-04a pasa a ✅. Cambios en prompts: F0-04a (decisiones en lugar del prompt de aprobación); F0-04b (Observatory por el escáner local ya autorizado, contacto de `security.txt` por el reporte privado de GitHub, Firefox en los tests de CSP). Roadmap F0-04: primer AC tildado y último AC sin el contacto de muestra.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
