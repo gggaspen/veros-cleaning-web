@@ -129,6 +129,59 @@ describe("checkHeaders", () => {
     }
   });
 
+  it("rejects a malformed token before any request, without printing it (AC-14)", async () => {
+    const site = fakeSite();
+    const lines: string[] = [];
+    const secret = "line-one-abc\nline-two-def";
+    const failures = await checkHeaders({
+      baseUrl: BASE,
+      env: "preview",
+      credentials: { id: "CF-Access-Client-Id: abc.access", secret },
+      fetchImpl: site.fetchImpl,
+      log: (line) => lines.push(line),
+    });
+    expect(site.requests).toHaveLength(0);
+    expect(failures).toEqual([
+      expect.stringMatching(/^CF_ACCESS_CLIENT_ID contains spaces/),
+      expect.stringMatching(/^CF_ACCESS_CLIENT_SECRET contains spaces/),
+    ]);
+    const output = [...lines, ...failures].join("\n");
+    for (const piece of ["abc.access", "line-one-abc", "line-two-def"])
+      expect(output).not.toContain(piece);
+  });
+
+  it("flags a client ID that is not a service token ID", async () => {
+    const site = fakeSite();
+    const failures = await checkHeaders({
+      baseUrl: BASE,
+      env: "preview",
+      credentials: { id: CREDENTIALS.secret, secret: CREDENTIALS.secret },
+      fetchImpl: site.fetchImpl,
+      log: () => {},
+    });
+    expect(site.requests).toHaveLength(0);
+    expect(failures).toEqual([expect.stringMatching(/does not end in/)]);
+  });
+
+  it("redacts the token from a request error (AC-14)", async () => {
+    const lines: string[] = [];
+    const failures = await checkHeaders({
+      baseUrl: BASE,
+      env: "preview",
+      credentials: CREDENTIALS,
+      fetchImpl: (async () => {
+        throw new TypeError(
+          `Headers.append: "${CREDENTIALS.secret}" is an invalid header value.`,
+        );
+      }) as typeof fetch,
+      log: (line) => lines.push(line),
+    });
+    expect(failures).toEqual([expect.stringMatching(/^request failed: /)]);
+    const output = [...lines, ...failures].join("\n");
+    expect(output).not.toContain(CREDENTIALS.secret);
+    expect(output).toContain("[redacted]");
+  });
+
   it("sends no credentials to production", async () => {
     const { requests } = await run(
       (_p, h) => h.delete("x-robots-tag"),

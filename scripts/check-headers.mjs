@@ -14,11 +14,12 @@
 // Exits 1 with one FAIL line per failed check.
 
 import { pathToFileURL } from "node:url";
+import { credentialProblems, redactor } from "./lib/access-credentials.mjs";
 import { ASSET_HEADERS, expectedHeaders } from "./lib/security-policy.mjs";
 import { securityTxtProblems } from "./lib/security-txt.mjs";
 
 /** @typedef {import("./lib/security-policy.mjs").DeployEnv} DeployEnv */
-/** @typedef {{ id: string, secret: string }} AccessCredentials */
+/** @typedef {import("./lib/access-credentials.mjs").AccessCredentials} AccessCredentials */
 /**
  * @typedef {object} CheckOptions
  * @property {string} baseUrl
@@ -42,120 +43,133 @@ export async function checkHeaders({
   log = console.log,
 }) {
   const base = new URL(baseUrl);
-  const secrets = credentials ? [credentials.secret, credentials.id] : [];
   /** Defence in depth: never let a credential reach the log, even if a server reflects it. */
-  const say = (/** @type {string} */ line) =>
-    log(
-      secrets.reduce(
-        (text, s) => (s ? text.replaceAll(s, "[redacted]") : text),
-        line,
-      ),
-    );
+  const redact = redactor(
+    credentials ? [credentials.secret, credentials.id] : [],
+  );
+  const say = (/** @type {string} */ line) => log(redact(line));
   /** @type {string[]} */
   const failures = [];
   const fail = (/** @type {string} */ message) => {
-    failures.push(message);
-    say(`  FAIL ${message}`);
+    const safe = redact(message);
+    failures.push(safe);
+    log(`  FAIL ${safe}`);
   };
   const expected = expectedHeaders(env);
 
-  /** @param {string} path */
-  const get = async (path) => {
-    const url = new URL(path, base);
-    /** @type {Record<string, string>} */
-    const headers = { "user-agent": "veros-cleaning-web-check-headers" };
-    if (credentials && url.origin === base.origin) {
-      headers["cf-access-client-id"] = credentials.id;
-      headers["cf-access-client-secret"] = credentials.secret;
-    }
-    const res = await fetchImpl(url, { redirect: "manual", headers });
-    const location = res.headers.get("location") ?? "";
-    say(
-      `GET ${url.pathname} -> ${res.status}${location ? ` ${location}` : ""}`,
-    );
-    if (/\.cloudflareaccess\.com$/.test(hostOf(location, url)))
-      fail(
-        `${url.pathname}: redirected to Cloudflare Access (service token missing or rejected)`,
-      );
-    return res;
-  };
-
-  /**
-   * @param {string} path
-   * @param {Response} res
-   * @param {Record<string, string | null>} wanted
-   */
-  const compare = (path, res, wanted) => {
-    for (const [name, value] of Object.entries(wanted)) {
-      const actual = res.headers.get(name);
-      if (actual === value) {
-        say(`  ok   ${name}${value === null ? " (absent)" : `: ${value}`}`);
-      } else {
-        fail(
-          `${path}: ${name} expected ${value === null ? "absent" : `"${value}"`}, got ${
-            actual === null ? "absent" : `"${actual}"`
-          }${actual !== null && value !== null && actual.includes(`${value}, `) ? " (sent more than once)" : ""}`,
-        );
-      }
-    }
-  };
-
-  /**
-   * @param {string} path
-   * @param {(res: Response) => string | undefined} statusProblem
-   * @param {Record<string, string | null>} [extra]
-   */
-  const check = async (path, statusProblem, extra = {}) => {
-    const res = await get(path);
-    const problem = statusProblem(res);
-    if (problem) fail(`${path}: ${problem}`);
-    compare(path, res, { ...expected, ...extra });
-    return res;
-  };
-
-  const ok = (/** @type {Response} */ res) =>
-    res.status === 200 ? undefined : `expected 200, got ${res.status}`;
-
-  // Home page, and the links it gives us.
-  const home = await check("/", ok);
-  const html = home.status === 200 ? await home.text() : "";
-  if (!(home.headers.get("content-type") ?? "").includes("text/html"))
-    fail(`/: expected text/html, got "${home.headers.get("content-type")}"`);
-
-  const nested = [...html.matchAll(/href="(\/[^"#?]+\/)"/g)]
-    .map((m) => m[1] ?? "")
-    .find((href) => href !== "/" && !href.startsWith("/_astro/"));
-  if (nested) await check(nested, ok);
-  else say("skip nested page: the home page links none yet");
-
-  const asset = /(?:href|src)="(\/_astro\/[^"]+)"/.exec(html)?.[1];
-  if (asset) await check(asset, ok, ASSET_HEADERS);
-  else fail("/: no /_astro/* asset linked from the home page");
-
-  const missing = `/__check-headers-missing-${Date.now()}/`;
-  await check(missing, (res) =>
-    res.status === 404 ? undefined : `expected 404, got ${res.status}`,
-  );
-
-  // html_handling "auto-trailing-slash" redirects /index.html to / (spec assumption A-2).
-  await check("/index.html", (res) =>
-    res.status >= 300 && res.status < 400
-      ? undefined
-      : `expected a redirect, got ${res.status}`,
-  );
-
-  const txt = await check("/.well-known/security.txt", ok);
-  const type = (txt.headers.get("content-type") ?? "").toLowerCase();
-  if (!/^text\/plain\b/.test(type) || !/charset=utf-8/.test(type))
-    fail(
-      `/.well-known/security.txt: expected text/plain; charset=utf-8, got "${type}"`,
-    );
-  if (txt.status === 200) {
-    for (const problem of securityTxtProblems(await txt.text()))
-      fail(`/.well-known/security.txt: ${problem}`);
+  if (credentials) {
+    const problems = credentialProblems(credentials);
+    for (const problem of problems) fail(problem);
+    if (problems.length > 0) return failures;
   }
 
+  try {
+    await runChecks();
+  } catch (error) {
+    // fetch() errors can quote request headers; fail() redacts them.
+    fail(
+      `request failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
   return failures;
+
+  async function runChecks() {
+    /** @param {string} path */
+    const get = async (path) => {
+      const url = new URL(path, base);
+      /** @type {Record<string, string>} */
+      const headers = { "user-agent": "veros-cleaning-web-check-headers" };
+      if (credentials && url.origin === base.origin) {
+        headers["cf-access-client-id"] = credentials.id;
+        headers["cf-access-client-secret"] = credentials.secret;
+      }
+      const res = await fetchImpl(url, { redirect: "manual", headers });
+      const location = res.headers.get("location") ?? "";
+      say(
+        `GET ${url.pathname} -> ${res.status}${location ? ` ${location}` : ""}`,
+      );
+      if (/\.cloudflareaccess\.com$/.test(hostOf(location, url)))
+        fail(
+          `${url.pathname}: redirected to Cloudflare Access (service token missing or rejected)`,
+        );
+      return res;
+    };
+
+    /**
+     * @param {string} path
+     * @param {Response} res
+     * @param {Record<string, string | null>} wanted
+     */
+    const compare = (path, res, wanted) => {
+      for (const [name, value] of Object.entries(wanted)) {
+        const actual = res.headers.get(name);
+        if (actual === value) {
+          say(`  ok   ${name}${value === null ? " (absent)" : `: ${value}`}`);
+        } else {
+          fail(
+            `${path}: ${name} expected ${value === null ? "absent" : `"${value}"`}, got ${
+              actual === null ? "absent" : `"${actual}"`
+            }${actual !== null && value !== null && actual.includes(`${value}, `) ? " (sent more than once)" : ""}`,
+          );
+        }
+      }
+    };
+
+    /**
+     * @param {string} path
+     * @param {(res: Response) => string | undefined} statusProblem
+     * @param {Record<string, string | null>} [extra]
+     */
+    const check = async (path, statusProblem, extra = {}) => {
+      const res = await get(path);
+      const problem = statusProblem(res);
+      if (problem) fail(`${path}: ${problem}`);
+      compare(path, res, { ...expected, ...extra });
+      return res;
+    };
+
+    const ok = (/** @type {Response} */ res) =>
+      res.status === 200 ? undefined : `expected 200, got ${res.status}`;
+
+    // Home page, and the links it gives us.
+    const home = await check("/", ok);
+    const html = home.status === 200 ? await home.text() : "";
+    if (!(home.headers.get("content-type") ?? "").includes("text/html"))
+      fail(`/: expected text/html, got "${home.headers.get("content-type")}"`);
+
+    const nested = [...html.matchAll(/href="(\/[^"#?]+\/)"/g)]
+      .map((m) => m[1] ?? "")
+      .find((href) => href !== "/" && !href.startsWith("/_astro/"));
+    if (nested) await check(nested, ok);
+    else say("skip nested page: the home page links none yet");
+
+    const asset = /(?:href|src)="(\/_astro\/[^"]+)"/.exec(html)?.[1];
+    if (asset) await check(asset, ok, ASSET_HEADERS);
+    else fail("/: no /_astro/* asset linked from the home page");
+
+    const missing = `/__check-headers-missing-${Date.now()}/`;
+    await check(missing, (res) =>
+      res.status === 404 ? undefined : `expected 404, got ${res.status}`,
+    );
+
+    // html_handling "auto-trailing-slash" redirects /index.html to / (spec assumption A-2).
+    await check("/index.html", (res) =>
+      res.status >= 300 && res.status < 400
+        ? undefined
+        : `expected a redirect, got ${res.status}`,
+    );
+
+    const txt = await check("/.well-known/security.txt", ok);
+    const type = (txt.headers.get("content-type") ?? "").toLowerCase();
+    if (!/^text\/plain\b/.test(type) || !/charset=utf-8/.test(type))
+      fail(
+        `/.well-known/security.txt: expected text/plain; charset=utf-8, got "${type}"`,
+      );
+    if (txt.status === 200) {
+      for (const problem of securityTxtProblems(await txt.text()))
+        fail(`/.well-known/security.txt: ${problem}`);
+    }
+  }
 }
 
 /**
