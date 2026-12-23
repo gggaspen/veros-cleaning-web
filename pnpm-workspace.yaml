@@ -22,8 +22,15 @@ allowBuilds:
   workerd: false
 
 # Forced versions of transitive dependencies. Remove an entry when upstream catches up.
-# - css-what (2026-12-20, F0-03): astro > svgo 4.1.0 asks for ^7, which has 3 medium DoS and
-#   injection advisories (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff),
-#   fixed in 8.1.0. Build-time only. Drop it when svgo depends on css-what >= 8.1.0.
+# - css-what (2026-12-20, F0-03): astro > svgo 4.1.0 asks for ^7 (directly and through
+#   css-select 6), which has 3 medium DoS and injection advisories (GHSA-2xp8-p559-r942,
+#   GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff), fixed in 8.1.0. Build-time only.
+#   Drop it when svgo depends on css-what >= 8.1.0.
+# - css-select (2026-12-22, F0-03): svgo 4.1.0 asks for ^6, which pulls domutils ^3
+#   (GHSA-42h4-gpjh-8xhf and 5 more, 2 high), fixed in 4.1.0. css-select 7 depends on
+#   domutils ^4. Overriding css-select keeps a set its author released together,
+#   instead of putting domutils 4 under css-select 6. Build-time only (svgo's <style>
+#   inlining). Drop it when svgo depends on css-select >= 7.
 overrides:
+  css-select@6: 7.0.0
   css-what@7: 8.1.0
