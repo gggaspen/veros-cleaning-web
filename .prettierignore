@@ -6,6 +6,7 @@ test-results/
 blob-report/
 coverage/
 .lighthouseci/
+.wrangler/
 pnpm-lock.yaml
 *.jpg
 *.png

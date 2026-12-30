@@ -31,6 +31,8 @@ Stubs that pass until their task lands: `check:placeholders` (F1-05), the no-hex
 - `src/styles/tokens.css` — design tokens (Tailwind 4 `@theme`). The only place raw colours may appear. (F1-01)
 - `wrangler.jsonc` — Workers: production, `env.staging`, `env.preview` (ADR-0011). `.github/workflows/` — ci, deploy, scheduled.
 - `public/_headers` — noindex on workers.dev (F0-03) + security headers. CSP hashes come from Astro `security.csp` (meta tag). (F0-04)
+- `scripts/lib/security-policy.mjs` — expected headers, meta CSP directives, HSTS stage, origin allow-list. Used by
+  `astro.config.ts` and the security tests; `public/.well-known/security.txt` (renew `Expires` yearly). (F0-04)
 - `docs/adr/` — read before changing stack, infra, or adding a third party. `docs/runbook/` — incidents and rollback.
 - `docs/plan/roadmap.md` — tasks with IDs (e.g. F1-07) and acceptance criteria.
 - `docs/plan/session-prompts.md` — per-task prompts, status index and changelog (living document).
@@ -42,8 +44,12 @@ Stubs that pass until their task lands: `check:placeholders` (F1-05), the no-hex
 
 1. Never invent business facts (reviews, ratings, prices, certifications, years, team, stats).
    Use `business.ts` / collections. Testimonials and badges render in production only if `verified: true`.
-2. Security: no new third-party origin (script, font, iframe, API) without an ADR + CSP update + test.
-   No `set:html` with non-constant data. No `is:inline` scripts unless hashed by Astro CSP.
+2. Security: no new third-party origin (script, font, iframe, API) without an ADR + an entry in
+   `ALLOWED_ORIGINS` (`scripts/lib/security-policy.mjs`) + CSP update + test (spec 001).
+   CSP authoring rules (spec 001 FR-2): Astro hashes bundled `<script>` and `<style>` only, never `is:inline`.
+   An `is:inline` script goes in `<body>` with its hash added by hand to `security.csp.scriptDirective.hashes`;
+   never in `<head>`. No `style=""` attributes (use a class or a `<style>` block), no inline event handlers.
+   No `set:html` (lint error); the only exception is the JSON-LD component (escaped `<`, constant data).
 3. Performance budget (docs/quality/budgets.md, from F1-06; until then plan §10.4) is a hard requirement. Check it before adding JS, fonts or images.
 4. Accessibility: WCAG 2.2 AA. Keyboard path, visible focus, semantic HTML first, ARIA last.
 5. Motion: only transform/opacity/clip-path. Wrap scroll effects in `@supports (animation-timeline: view())`.

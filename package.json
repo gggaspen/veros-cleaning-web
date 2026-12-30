@@ -20,10 +20,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:remote": "playwright test -c playwright.remote.config.ts",
     "lhci": "node scripts/lhci.mjs",
     "validate:html": "html-validate \"dist/**/*.html\"",
     "check:placeholders": "node scripts/check-placeholders.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "check:headers": "node scripts/check-headers.mjs",
     "check:quick": "astro check && eslint . --quiet && vitest run tests/unit",
     "prepare": "lefthook install"
   },

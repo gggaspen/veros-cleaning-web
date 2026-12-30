@@ -16,6 +16,12 @@ export default defineConfig({
   projects: [
     { name: "chromium-desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "webkit-iphone", use: { ...devices["iPhone 15"] } },
+    // Spec 001 FR-8 b: the CSP specs also run on Gecko. Only those, to keep CI time down.
+    {
+      name: "firefox-security",
+      use: { ...devices["Desktop Firefox"] },
+      testMatch: /security\.spec\.ts$/,
+    },
   ],
   // Tests run against the production build, not the dev server.
   webServer: {

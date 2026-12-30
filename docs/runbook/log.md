@@ -1,6 +1,16 @@
 # Operations log
 
 Rollbacks, incidents and drills, newest first. One entry each: when (UTC), what, from and to, why, how long, follow-up.
+HSTS stage changes (spec 001 FR-5) are logged here too.
+
+## 2026-12-23 · HSTS stage 0 · F0-04b
+
+- **What:** first `Strict-Transport-Security` header, in the `/*` rule of `public/_headers` (spec 001 FR-5, stage 0).
+- **From:** no HSTS header.
+- **To:** `max-age=300; includeSubDomains` on preview and staging (`*.workers.dev`, HTTPS-only). Production has no URL yet.
+- **Why:** security baseline. Five minutes keeps a mistake cheap while the site lives on `workers.dev`.
+- **Next stage:** stage 1 (same value) in F1-16, when production goes live on the custom domain; stage 2 one week later (FR-5).
+- **Rollback:** publish a lower `max-age` (`max-age=0` clears it).
 
 ## 2026-12-23 00:19 UTC · Rollback drill (staging) · F0-03
 

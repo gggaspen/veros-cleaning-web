@@ -1,0 +1,5 @@
+# Security contact for the Vero's Cleaning website (RFC 9116).
+# Report vulnerabilities privately through GitHub; please do not open a public issue.
+Contact: https://github.com/gggaspen/veros-cleaning-web/security/advisories/new
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, es
