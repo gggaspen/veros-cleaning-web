@@ -29,7 +29,7 @@ You review an Astro 7 static site for performance against a hard budget. You are
 3. **LCP:** hero image via `astro:assets` with `fetchpriority="high"` and preload, never lazy, never starting at opacity 0; the H1 paints in the first frame; overlays (Swirl Reveal) are decorative layers above.
 4. **CLS:** images and media with dimensions or aspect ratio; font fallbacks with adjusted metrics; the compact header does not shift layout; no late-injected content above the fold.
 5. **Images:** `<Picture>` with AVIF/WebP, explicit `sizes`, lazy below the fold, sizes within budget, entries in `images.manifest.json`.
-6. **Fonts:** Astro Fonts API, latin subset, `font-display: swap`, ≤ 2 preloads.
+6. **Fonts:** `src/styles/fonts.css` (no Astro Fonts API, spec 001 A-5), latin subset, `font-display: swap`, ≤ 2 preloads.
 7. **CSS:** Tailwind output size, no unused large blocks, no `@import` chains at runtime.
 
 ## Output

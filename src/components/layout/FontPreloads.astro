@@ -1,0 +1,19 @@
+---
+// Preloads the fonts declared in src/styles/fonts.css. Goes in <head>, once per page.
+// Budget: at most 2 preloaded files (plan §10.4). A preload that the page does not use wastes
+// bytes, so the accent font is preloaded only where it is above the fold.
+import manrope from "../../assets/fonts/manrope/manrope-latin-wght.woff2?url";
+import instrumentSerif from "../../assets/fonts/instrument-serif/instrument-serif-latin-italic.woff2?url";
+
+interface Props {
+  /** The page shows the Instrument Serif accent above the fold. */
+  accent?: boolean;
+}
+
+const { accent = false } = Astro.props;
+const files = accent ? [manrope, instrumentSerif] : [manrope];
+---
+
+{files.map((href) => (
+  <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+))}

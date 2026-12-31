@@ -1,0 +1,63 @@
+/*
+ * Self-hosted fonts: the latin subsets of Google Fonts (OFL, licence next to each file).
+ * Budget: at most 90 KB in total and 2 preloaded files (plan §10.4, tests/e2e/fonts.spec.ts).
+ *
+ * Declared here and not with Astro's Fonts API: its <Font /> writes an inline <style> before the
+ * CSP meta, which breaks spec 001 AC-4 (assumption A-5). This sheet always loads after the policy.
+ *
+ * Each "Fallback" face makes a local font take the same space as the web font, so the swap does
+ * not move the page. size-adjust = web text width / local text width; the overrides are the web
+ * ascent and descent (per em) / size-adjust. Manrope is measured in the browser at 400 and 700,
+ * with sample copy: Capsize reads a variable font at its default weight (200), too narrow for
+ * headings. Instrument Serif uses the Capsize average widths. Recompute if a font file changes.
+ */
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../assets/fonts/manrope/manrope-latin-wght.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Manrope Fallback";
+  font-style: normal;
+  font-weight: 200 500;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 102.41%;
+  ascent-override: 104.09%;
+  descent-override: 29.29%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Manrope Fallback";
+  font-style: normal;
+  font-weight: 600 800;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 100.28%;
+  ascent-override: 106.31%;
+  descent-override: 29.92%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/instrument-serif/instrument-serif-latin-italic.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  font-style: italic;
+  font-weight: 400;
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+  size-adjust: 87.95%;
+  ascent-override: 112.57%;
+  descent-override: 35.25%;
+  line-gap-override: 0%;
+}

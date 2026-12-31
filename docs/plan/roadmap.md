@@ -68,7 +68,7 @@
 **SDD: no** (implementación directa de §4 y §6.1).
 
 - [ ] `tokens.css` según §6.1; el script anti-hex pasa
-- [ ] Manrope e Instrument Serif self-hosteadas con la Fonts API: ≤ 2 archivos precargados, ≤ 90 KB y fallback con métricas ajustadas
+- [ ] Manrope e Instrument Serif self-hosteadas, declaradas en `src/styles/fonts.css` (sin la Fonts API: rompe AC-4 de la spec 001): ≤ 2 archivos precargados, ≤ 90 KB y fallback con métricas ajustadas
 - [ ] Test unitario de pares de contraste en verde
 - [ ] Página `/dev/styleguide` (excluida del build de producción) con colores, tipos, botones y estados de foco
 

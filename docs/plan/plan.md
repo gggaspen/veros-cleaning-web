@@ -211,7 +211,7 @@ El logo es un **remolino**: aspas que giran y mueven aire. El concepto visual es
 | `brand-700`                      | `#1B4F86`                         | Hover y pressed                                                               | 8.4:1                                        |
 | `sky-300`                        | `#7DB8E8`                         | Acentos sobre navy                                                            | 7.3:1 sobre `ink-900`                        |
 | `silver-300`                     | `#B4BDC6`                         | Gris del logo. Bordes y decoración, **nunca texto**.                          | 1.9:1                                        |
-| `silver-600`                     | `#8A96A3`                         | Bordes de inputs y controles                                                  | 3.0:1                                        |
+| `silver-600`                     | `#8A96A3`                         | Bordes de inputs y controles, solo sobre `surface` (2.8:1 en `surface-2`)     | 3.0:1                                        |
 | `fresh-300`                      | `#7DD3C0`                         | Acento "fresh", con mucha moderación (badges, highlights)                     | Navy encima: 8.8:1                           |
 | `success-700`                    | `#0F7B6C`                         | Estados de éxito                                                              | 5.2:1                                        |
 | `surface` / `surface-2` / `mist` | `#FFFFFF` / `#F5F8FB` / `#E8F1F9` | Fondos y secciones alternadas                                                 | Navy sobre `mist`: 13.6:1                    |
@@ -222,7 +222,7 @@ El MVP es solo en modo claro, porque la marca es "blanco limpio". Los tokens son
 
 - **Manrope (variable, 200–800, OFL)** para títulos, texto y UI. Es geométrica y limpia, y armoniza con la sans bold del logo.
 - **Instrument Serif Italic (OFL)** como acento editorial en 1 o 2 palabras por título, por ejemplo: "A spotless home, _every single time_." Es el detalle que hace que se vea "premium" en vez de "template".
-- Las fuentes se self-hostean con la **Fonts API de Astro** (estable desde 6.0): subset latin, `font-display: swap` y fallback con métricas ajustadas para CLS ≈ 0. Máximo 2 archivos precargados y ≤ 90 KB en total.
+- Las fuentes se self-hostean y se declaran en `src/styles/fonts.css`, con los archivos en `src/assets/fonts/`. No se usa la Fonts API de Astro: escribe un `<style>` antes de la meta CSP y rompe AC-4 de la spec 001 (F1-01, 2026-12-31). Subset latin, `font-display: swap` y fallback con métricas ajustadas para CLS ≈ 0. Máximo 2 archivos precargados y ≤ 90 KB en total.
 - La escala es fluida con `clamp()`, ratio 1.2 en mobile y 1.25 en desktop. El texto base va de 16 a 18 px con interlineado 1.6. Los títulos llevan tracking −0.02em.
 
 ### 4.4 Lenguaje de motion
@@ -359,9 +359,11 @@ flowchart TD
   --color-surface-2: #f5f8fb;
   --color-mist: #e8f1f9;
 
-  /* Tipografía (las familias las inyecta la Fonts API de Astro como CSS vars) */
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-accent: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  /* Tipografía (las fuentes y sus fallbacks con métricas ajustadas se declaran en fonts.css) */
+  --font-sans:
+    "Manrope", "Manrope Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-accent:
+    "Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif;
   --text-step--1: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
   --text-step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
   --text-step-1: clamp(1.2rem, 1.13rem + 0.35vw, 1.4rem);

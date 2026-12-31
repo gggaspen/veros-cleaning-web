@@ -1,3 +1,53 @@
-@import "tailwindcss";
+/* `source` limits class detection to src/: docs and tests also mention utility names. */
+@import "tailwindcss" source("..");
+@import "./tokens.css";
+@import "./fonts.css";
+@import "./motion.css";
 
-/* Design tokens (@theme) arrive in F1-01: src/styles/tokens.css. */
+@layer base {
+  html {
+    background-color: var(--color-surface);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-size: var(--text-step-0);
+    line-height: var(--text-step-0--line-height);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Visible focus everywhere: 3:1 or more on every light surface and on ink-900. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-600);
+    color: var(--color-surface);
+  }
+}
+
+/* Editorial accent: one or two words per heading (plan §4.3). Only the 400 italic exists. */
+@utility accent {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: normal;
+}
