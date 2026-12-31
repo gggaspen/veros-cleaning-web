@@ -3,7 +3,7 @@
 > **Documento vivo.** Claude lo actualiza al cerrar cada tarea (§2).
 > **Fuente de verdad:** este archivo, `docs/plan/session-prompts.md`, desde F0-02 (2026-12-20). La versión original (`_veritoito/prompts-sesiones.md`, en OneDrive) quedó archivada.
 >
-> **Última actualización:** 2026-12-31 · **Próxima tarea:** F1-04 (F1-03 cerrada: layout, header, menú y footer). F0-01b sigue en espera hasta que Vero apruebe la demo.
+> **Última actualización:** 2026-12-31 · **Próxima tarea:** F1-05 (F1-04 cerrada: sistema de contacto). F0-01b sigue en espera hasta que Vero apruebe la demo.
 > **Rumbo actual:** el MVP es una **demo para el cliente** (sin dominio ni datos reales). Hito "Demo" = F1-12 desplegada a staging/demo en `*.workers.dev`.
 > **Modelo y esfuerzo:** ver [`model-guide.md`](model-guide.md). Tareas y AC: [`roadmap.md`](roadmap.md). Plan completo: [`plan.md`](plan.md).
 
@@ -78,7 +78,7 @@ Cierre parcial de <ID>:
 | F1-01  | Tokens, estilos base y tipografías          | 🟠 Estándar       | F0-02                           | ✅     | 2026-12-31 · PR #14                     |
 | F1-02  | Logo SVG, favicons, OG                      | 🟠 Estándar       | F1-01                           | ✅     | 2026-12-31 · PR #15                     |
 | F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ✅     | 2026-12-31 · PR #16                     |
-| F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ⬜     |                                         |
+| F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ✅     | 2026-12-31 · PR #17                     |
 | F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ⬜     |                                         |
 | F1-06  | Home sin motion                             | 🟠 Estándar       | F1-04, F1-05                    | ⬜     |                                         |
 | F1-07  | Sistema de motion y Swirl Reveal            | 🔴 Crítico        | F1-06                           | ⬜     |                                         |
@@ -318,35 +318,27 @@ Spec **aprobada** el 2026-12-22: `specs/001-security-baseline/spec.md` (`Status:
 - **WebKit de Playwright** no recorre links con Tab: el recorrido completo con teclado se prueba en Chromium.
 - **Teléfonos en el HTML:** llevan la clase `whitespace-nowrap`, o falla `pnpm validate:html`.
 
-### F1-04 · Sistema de contacto
+### F1-04 · Sistema de contacto — ✅ cerrada 2026-12-31
 
 **Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-03
 
-```text
-Tarea F1-04 — Sistema de contacto. Sin SDD.
-Leé CLAUDE.md, docs/plan/plan.md §5.4 (flujo de conversión), §6.2 (ContactSheet y StickyActionBar) y §7.1 (T7), y F1-04 en el roadmap.
+**Qué quedó:**
 
-1. src/lib/contact/ (ya tiene phone.ts, de F1-03, con formatPhone y telHref): funciones puras que arman links tel:, sms: (con body), wa.me (con text) y mailto (con subject), con el encoding correcto.
-   - Para sms:, resolvé la sintaxis que funciona en iOS y en Android y documentala.
-   - El mensaje precargado depende de la página (servicio o área) y vive en src/i18n/en.ts.
-2. ContactSheet con <dialog>: bottom sheet en mobile (@starting-style) y modal en desktop; foco, Escape y devolución del foco. Muestra todos los canales y el tiempo de respuesta. Tomá como modelo MobileNav.astro (F1-03): global.css ya bloquea el scroll con cualquier diálogo modal, y el foco se devuelve a mano porque Safari no enfoca los botones al hacer clic.
-   - "Get a free quote" (header y menú) es hoy un link a QUOTE_HREF (/contact/): que abra el sheet y siga siendo link sin JS. Desde el menú mobile, cerrá el menú antes de abrir el sheet.
-3. StickyActionBar solo en mobile: Call, Text y Quote (Quote abre el sheet).
-   - Targets de 48 px o más y safe-area-inset-bottom.
-   - No puede tapar contenido ni el footer (ni lo que recibe foco: global.css ya usa scroll-margin-top para el header).
-   - safe-area-inset-bottom solo vale algo con viewport-fit=cover en el meta viewport de BaseLayout: agregalo y revisá los bordes en horizontal.
-4. Desktop: número visible con botón "Copy" y aviso aria-live.
-5. Email anti-scraping: nunca en el HTML; se arma al hacer clic a partir de partes ofuscadas en data-attributes. Sumalo también al footer, que hoy no lo tiene. El test que busca el email en dist/ ya existe (tests/e2e/layout.spec.ts).
-6. Atributos data-event en cada CTA (contact_call, contact_sms, contact_whatsapp, contact_email, contact_sheet_open, social_click), para F1-14.
+- **Links:** `src/lib/contact/links.ts` (`smsHref`, `whatsappHref`, `mailtoHref`) y `phone.ts` (`telHref`, `formatPhone`). El SMS usa `sms:+1…?&body=…`, un solo link para iOS y Android; el porqué está comentado en el código.
+- **Mensajes:** `src/i18n/en.ts`. Dependen de la prop `topic={{ service, area }}` de `BaseLayout`; sin `topic`, el mensaje dice "house cleaning". `/dev/layout/` muestra un ejemplo con servicio y área.
+- **`ContactSheet.astro`:** un `<dialog>` que sube desde abajo en mobile y es un modal en desktop. Lo abre cualquier link o `Button` con `{...QUOTE_LINK}` (`src/config/navigation.ts`); sin JavaScript, ese link va a `/contact/`.
+- **`StickyActionBar.astro`:** Call, Text y Quote, hasta 64rem. Es `sticky` y va al final del `<body>`, así que no tapa el footer. Su alto está en `--action-bar-height`, que vale 0 en desktop.
+- **`CopyButton.astro`** (`src/components/ui/`): props `text`, `label` y `compact`, con aviso `aria-live`. En el header aparece desde 72rem.
+- **`EmailLink.astro`:** el único lugar del que sale el email. Guarda la dirección partida e invertida en data-attributes y arma el `mailto:` al hacer clic.
+- **Eventos:** `contact_call`, `contact_sms`, `contact_whatsapp`, `contact_email`, `contact_sheet_open` y `social_click`.
+- **Cambios sobre F1-03:** el botón de cotización del header aparece desde 64rem (antes, 40rem), porque abajo de eso está la barra; la página actual va subrayada en el menú mobile y en el footer, no solo con otro color.
+- **Tests:** `tests/unit/contact.test.ts` y `tests/e2e/contact.spec.ts`, con el proyecto `chromium-pixel`. axe corre también con el menú, el sheet y el modal abiertos.
 
-Tests:
-- unitarios de los builders;
-- e2e en Pixel (falta el proyecto en playwright.config.ts) y en iPhone: llamar o escribir a 1 toque desde 3 páginas distintas (F1-03 dejó páginas mínimas), y WhatsApp o email a 2 toques;
-- teclado y foco del sheet;
-- axe con el sheet abierto (sumalo a tests/e2e/a11y.spec.ts). El recorrido con Tab va solo en Chromium: el WebKit de Playwright no pasa por los links.
+**Para tener en cuenta:**
 
-Al terminar: /close-task F1-04.
-```
+- **Prueba en teléfono real:** llamada, SMS con el texto cargado, WhatsApp y email verificados en iOS el 2026-12-31. En Android real falta (F1-15).
+- **Avisos dentro de un diálogo:** la región `aria-live` va adentro del `<dialog>`, porque un modal deja inerte todo lo de afuera.
+- **Sin JavaScript**, "Email us" va a `/contact/`, que por ahora solo ofrece llamar (F1-09).
 
 ### F1-05 · Modelo de contenido y guard de placeholders
 
@@ -365,7 +357,7 @@ Leé CLAUDE.md, docs/plan/plan.md §0, §5.1, §5.3 y el Anexo A, y F1-05.
 3. Guard de placeholders: reemplazá el stub scripts/check-placeholders.mjs (de F0-02; `pnpm check:placeholders` ya lo llama y acepta --strict). Recorre el registro de P() (placeholders() en src/config/placeholders.ts, que se llena al importar business.ts) y las colecciones, lista archivo, campo y valor, y con --strict sale con código 1. Con tests.
    No hay @types/node en el repo. Si el guard tiene que importar módulos TS de src/ (P(), colecciones), preguntame si agregamos @types/node (y borrás types/node-globals.d.ts) o si lo resolvés de otra forma, por ejemplo corriéndolo con Vite o Vitest.
 4. Variable DEPLOY_ENV (development | preview | staging | production), seteada por el CI. Ojo (F0-03): deploy.yml compila una sola vez en ci.yml y despliega el mismo dist a staging y a production, así que una variable de build no distingue staging de production. Lo que sí se compila aparte es la preview de cada PR: F1-01 lo aprovecha para las páginas /dev/ con DEV_PAGES (ADR-0011), pero eso no separa staging de production. Proponeme una opción antes de implementarla (build aparte para production con el gate, o decidirlo en runtime) y actualizá ADR-0011 si cambia el pipeline. En production, los testimonios y credenciales con verified distinto de true no se renderizan (con test).
-5. DevPlaceholderBadge (en BaseLayout.astro): visible solo fuera de production, con el conteo y la lista de placeholders.
+5. DevPlaceholderBadge (en BaseLayout.astro): visible solo fuera de production, con el conteo y la lista de placeholders. En mobile no puede tapar la barra de contacto (F1-04): ubicalo por encima de --action-bar-height. Tampoco puede escribir el email en el HTML: es un placeholder más de la lista, y los tests que lo buscan en dist/ cortan el CI.
 
 Al terminar: /close-task F1-05.
 ```
@@ -378,7 +370,7 @@ Al terminar: /close-task F1-05.
 Tarea F1-06 — Home sin motion. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §4.1–4.3, §4.6 y §5.2, y F1-06.
 
-1. Las 11 secciones de §5.2 (el header y el footer ya están, F1-03) dentro de BaseLayout, como componentes en src/components/sections/, usando tokens, Button (src/components/ui/, de F1-01), business.ts y las colecciones. Sin animaciones todavía (eso es F1-07 y F1-11).
+1. Las 11 secciones de §5.2 (el header y el footer ya están, F1-03) dentro de BaseLayout, como componentes en src/components/sections/, usando tokens, Button (src/components/ui/, de F1-01), business.ts y las colecciones. Los CTAs de cotización llevan {...QUOTE_LINK} (src/config/navigation.ts), que abre el ContactSheet; el email sale solo de EmailLink.astro, y cada link de contacto lleva su data-event (F1-04). Sin animaciones todavía (eso es F1-07 y F1-11).
 2. Copy en inglés canadiense: tono cálido y premium, frases cortas, beneficios concretos. No inventes datos: cifras, años y certificaciones salen solo de business.ts. Registrá cada texto en docs/content/copy-review.md para que lo revise Vero.
 3. Imágenes: placeholders neutros (gradiente o SVG) con las proporciones finales hasta F1-12. La imagen del hero ya va con fetchpriority=high y preload.
 4. Reviews y TrustBadges quedan ocultos si no hay datos verificados.
@@ -440,7 +432,7 @@ Leé CLAUDE.md, docs/plan/plan.md §5.3, §4.5 (momento 5) y §9.2, y F1-08.
 1. /services/ (índice) y /services/[slug]/ desde la colección, con la plantilla de §5.3 y breadcrumbs. Reemplazan la página mínima src/pages/services/index.astro (F1-03): sacá también su noindex. Sumá el desplegable de servicios al header y al menú mobile (hoy "Services" es un link simple, en src/config/navigation.ts), usable con teclado.
 2. View Transitions cross-document nativas (@view-transition { navigation: auto }), con un view-transition-name único por servicio (tarjeta ↔ hero). Sin ClientRouter. Con reduced-motion, la transición no se anima. El view-transition-name no puede ir en un atributo style="": la CSP lo bloquea (spec 001, FR-2). Va en una regla CSS por servicio, dentro de un <style> que Astro hashea.
 3. JSON-LD Service y BreadcrumbList tipados con schema-dts (dependencia nueva: pedime permiso), referenciando el @id del negocio. Los builders van en src/lib/seo/json-ld.ts y se pasan por la prop jsonLd de BaseLayout.
-4. CTA con mensaje precargado que nombra el servicio (usa src/lib/contact).
+4. CTA con mensaje precargado que nombra el servicio: pasá topic={{ service }} a BaseLayout (la barra y el sheet ya lo usan, F1-04) y poné {...QUOTE_LINK} en los botones de cotización.
 
 Verificación: e2e del mensaje precargado; JSON-LD válido; prueba manual en Chrome, Safari y Firefox; Lighthouse sobre una página de servicio.
 Al terminar: /close-task F1-08.
@@ -456,7 +448,8 @@ Leé CLAUDE.md, docs/plan/plan.md §5.1, §5.2 (sección 8) y §9.2, y F1-09.
 
 1. /about: historia y valores con contenido de muestra (P()) y foto placeholder. Nada inventado presentado como real.
 2. /service-areas: mapa SVG estilizado de Langley y alrededores (sin tiles ni Google Maps), con una lista accesible equivalente que sale de la colección areas y enlaza a los servicios.
-3. /contact: todos los canales (reusá ContactSheet y src/lib/contact), horarios, tiempo de respuesta y redes.
+3. /contact: todos los canales, horarios, tiempo de respuesta y redes. Reusá las piezas de F1-04: src/lib/contact, quoteMessage (src/i18n/en.ts), CopyButton y EmailLink, con los mismos data-event.
+   - Es el destino de "Get a free quote" y de "Email us" cuando no hay JavaScript: los links de llamada, SMS y WhatsApp tienen que estar a la vista y funcionar sin JS. El email nunca va en el HTML.
 4. 404 con links útiles y tono de marca.
 
 /about, /service-areas y /contact ya existen como páginas mínimas (F1-03): reemplazalas y sacales el noindex. Si ya nadie usa src/components/sections/ComingSoon.astro, borralo.
@@ -500,7 +493,7 @@ Implementá:
 - giro del remolino del header con scroll(). En Header.astro el logo entero ya se achica con scroll() (keyframes header-logo): el giro va solo sobre el remolino, y en propiedades largas, no en el atajo animation (el minificador lo rompe, F1-03);
 - glint y press en los CTAs (en src/components/ui/Button.astro, que ya tiene los estados de color; mostralos en /dev/styleguide);
 - línea de "How it works" con stroke-dashoffset y view();
-- resorte del ContactSheet con linear().
+- resorte del ContactSheet con linear() (hoy entra con una transición simple y @starting-style, en ContactSheet.astro, F1-04).
 Todo CSS-first. Si algo necesita JS, usá Motion mini o inView (verificá la versión) y justificalo.
 
 Reglas: @supports y reduced-motion en todo; solo propiedades del compositor; nada de will-change permanente.
@@ -563,7 +556,7 @@ Tarea F1-14 — Analytics sin cookies y eventos. Sin SDD.
 Leé CLAUDE.md, docs/adr/0006, docs/plan/plan.md §9.4 y §7.2 (CSP), y F1-14.
 
 1. Verificá HOY en la documentación de Umami Cloud y de Cloudflare Web Analytics: el snippet, los dominios exactos para script-src y connect-src, y cómo se envían eventos.
-2. Integración en BaseLayout solo cuando DEPLOY_ENV=production, con carga diferida. Los eventos salen de los data-event de F1-04.
+2. Integración en BaseLayout solo cuando DEPLOY_ENV=production, con carga diferida. Los eventos salen de los data-event de F1-04 (contact_call, contact_sms, contact_whatsapp, contact_email, contact_sheet_open y social_click): alcanza con un solo listener de clics en el documento. CopyButton no tiene evento: preguntame si lo medimos.
 3. CSP actualizada y ADR-006 con los dominios finales. Los orígenes se cargan en la lista de orígenes permitidos de la spec 001 (FR-7) y en security.csp de astro.config (script-src y connect-src van en la meta, nunca en public/_headers). Los tests que corren contra preview o staging no pueden mandar los headers del service token de Access a esos orígenes (FR-9).
 4. /privacy actualizada con los dos proveedores.
 
@@ -582,7 +575,11 @@ Leé CLAUDE.md, docs/plan/plan.md §7.4 y §10, y F1-15.
 
 1. Corré /audit completo y los tres subagentes (security-reviewer, a11y-reviewer, perf-reviewer) sobre TODO el sitio, no solo sobre el último diff.
 2. Recorré el checklist de §7.4 punto por punto, con evidencia.
-3. Pasada manual: armame un guion paso a paso para teclado, NVDA (Windows) y VoiceOver (iOS), y para la prueba en un Android de gama media real. Yo lo ejecuto y vos registrás los hallazgos.
+3. Pasada manual: armame un guion paso a paso para teclado, NVDA (Windows) y VoiceOver (iOS), y para la prueba en un Android de gama media real. Yo lo ejecuto y vos registrás los hallazgos. Pendientes de F1-04 que tienen que estar en el guion:
+   - Android: que el botón Text abra los mensajes con el texto cargado (sms:…?&body=…; en iOS ya está verificado). Si falla, la alternativa es detectar el sistema con JavaScript;
+   - NVDA y VoiceOver: el aviso "Copied" y el link de email;
+   - contraste alto de Windows: el borde del menú mobile y el subrayado de la página actual en el header (de F1-03) no tienen estilos para forced-colors: corregilos;
+   - zoom al 400 %: el header sigue fijo; medí cuánto de la pantalla ocupa.
 4. Revisión de copy: consistencia, inglés canadiense y ningún dato inventado presentado como real.
 5. Clasificá los hallazgos en bloqueantes y no bloqueantes y corregí los bloqueantes. Si alguno es grande, creá una tarea F1-15x con su prompt.
 
@@ -899,3 +896,4 @@ Revisión trimestral del plan y los prompts. Leé docs/plan/plan.md, docs/plan/s
 | 2026-12-31 | F1-01  | **Tokens, tipografías y styleguide listos.** Cambios en prompts: F1-01 reemplazado por el resumen de cierre; F1-02 (dónde va `/dev/logo`, colores y `style=""` en los SVG); F1-03 (`global.css` y `FontPreloads` en BaseLayout, pedir `@axe-core/playwright`); F1-05 (la preview se compila aparte, staging y production no); F1-06 y F1-11 (usar `Button`); F1-07 (`motion.css` ya existe). Por qué: la Fonts API de Astro escribe un `<style>` antes de la meta CSP (A-5 refutado en parte), así que las fuentes se declaran en `fonts.css`; y las páginas `/dev/` existen solo en local y en la preview (`DEV_PAGES`, ADR-0011) para no romper el build único de staging y production. Roadmap F1-01 con sus AC tildados; plan §4.2, §4.3, §6.1 y §11.1, ADR-0003 y ADR-0011 actualizados.                                                                                                                                                                                                                                                          |
 | 2026-12-31 | F1-02  | **Logo en SVG, favicons y OG base listos.** Cambios en prompts: F1-02 reemplazado por el resumen de cierre; F1-03 (`Favicons`, `LogoSprite` y `Logo` en el layout, OG por defecto, tagline a `business.ts` sin `P()`); F1-07 (ids del remolino y de cada aspa); F1-13 (las variantes OG salen de `build-logo.mjs`). Por qué: el logo tiene una sola fuente de geometría y Vero lo aprobó, con el tagline incluido. Roadmap F1-02 con sus AC tildados; plan §0, §11.1, preguntas para Vero y Anexo A actualizados.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 2026-12-31 | F1-03  | **Layout listo**, aprobado por el desarrollador. Cambios en prompts: F1-03 reemplazado por el resumen de cierre; F1-04 (`phone.ts` y el test del email ya existen, el sheet hereda el bloqueo del scroll, CTA con `QUOTE_HREF`, email en el footer, `viewport-fit=cover`, proyecto Pixel); F1-05 (`placeholders()` y dónde va el badge); F1-06, F1-08, F1-09 y F1-10 (reemplazan páginas mínimas y sacan su `noindex`; F1-08 suma el desplegable de servicios); F1-07 y F1-11 (animaciones de scroll en propiedades largas); F1-13 (lo que `SeoHead` ya resuelve). Por qué: el menú apunta a páginas que todavía no existían y el CI corta con links rotos; y el minificador rompe el atajo `animation` con timeline. Dependencia nueva: `@axe-core/playwright` 4.14.1. CI: 5 minutos de límite para instalar los navegadores. Roadmap F1-03 con sus AC tildados; plan §4.4, §11.1 y Anexo A, y `CLAUDE.md`, actualizados.                                                                                                                             |
+| 2026-12-31 | F1-04  | **Sistema de contacto listo**, aprobado por el desarrollador y probado en iOS real. Cambios en prompts: F1-04 reemplazado por el resumen de cierre; F1-05 (el badge no tapa la barra ni escribe el email); F1-06 y F1-08 (`QUOTE_LINK`, `EmailLink` y la prop `topic`); F1-09 (`/contact/` tiene que servir sin JavaScript); F1-11 (el sheet ya tiene una entrada simple); F1-14 (lista de eventos; Copy no tiene); F1-15 (SMS en Android real, lectores de pantalla, contraste alto y zoom al 400 %). Por qué: los links de contacto quedaron centralizados y hay pruebas que solo se pueden hacer a mano. Roadmap F1-04 con sus AC tildados; plan §5.4 y `CLAUDE.md` actualizados.                                                                                                                                                                                                                                                                                                                                                                   |

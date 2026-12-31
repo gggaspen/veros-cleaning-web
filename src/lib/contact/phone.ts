@@ -2,7 +2,7 @@
 
 const E164 = /^\+[1-9]\d{6,14}$/;
 
-function assertE164(phone: string): void {
+export function assertE164(phone: string): void {
   // Fails the build: a bad number in the header would lose calls without anybody noticing.
   if (!E164.test(phone))
     throw new Error(`Not an E.164 phone number: "${phone}"`);

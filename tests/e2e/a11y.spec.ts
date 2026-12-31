@@ -40,21 +40,41 @@ for (let group = 0; group < GROUPS; group++) {
     }
   });
 
-  test(`axe finds nothing with the menu open (${name})`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    for (const path of pagesOf(group)) {
-      await page.goto(path);
-      const opener = page.getByRole("button", { name: "Open menu" });
-      // /dev/logo/ and /dev/styleguide/ do not use the layout.
-      if (path.startsWith("/dev/") && (await opener.count()) === 0) continue;
-      await opener.click();
-      const menu = page.getByRole("dialog", { name: "Menu" });
-      await expect(menu).toBeVisible();
-      // Contrast is only right once the panel has stopped moving.
-      await menu.evaluate((el) =>
-        Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
-      );
-      expect.soft(await violations(page), path).toEqual([]);
-    }
-  });
+  // The menu exists below 64rem; the sheet has a phone and a desktop shape, both on one page.
+  for (const { what, width, selector, dialogName } of [
+    { what: "menu", width: 390, selector: "#menu-open", dialogName: "Menu" },
+    {
+      what: "contact sheet",
+      width: 390,
+      selector: "[data-open-contact]",
+      dialogName: "Get a free quote",
+    },
+    {
+      what: "contact modal",
+      width: 1280,
+      selector: "[data-open-contact]",
+      dialogName: "Get a free quote",
+    },
+  ])
+    test(`axe finds nothing with the ${what} open (${name})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      for (const path of pagesOf(group)) {
+        await page.goto(path);
+        const opener = page.locator(selector).filter({ visible: true }).first();
+        // /dev/logo/ and /dev/styleguide/ do not use the layout.
+        if (path.startsWith("/dev/") && (await opener.count()) === 0) continue;
+        await opener.click();
+        const dialog = page.getByRole("dialog", { name: dialogName });
+        await expect(dialog).toBeVisible();
+        // Contrast is only right once the panel has stopped moving.
+        await dialog.evaluate((el) =>
+          Promise.all(
+            el.getAnimations({ subtree: true }).map((a) => a.finished),
+          ),
+        );
+        expect.soft(await violations(page), path).toEqual([]);
+      }
+    });
 }

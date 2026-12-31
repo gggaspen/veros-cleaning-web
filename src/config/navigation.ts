@@ -17,8 +17,16 @@ export const LEGAL_NAV: readonly NavItem[] = [
   { label: "Privacy", href: "/privacy/" },
 ];
 
-/** Where "Get a free quote" goes. F1-04 opens the ContactSheet on top of this link. */
+/** Where "Get a free quote" goes without JavaScript. */
 export const QUOTE_HREF = "/contact/";
+
+/** Spread it on every quote link or button: it opens the ContactSheet (ContactSheet.astro). */
+export const QUOTE_LINK = {
+  href: QUOTE_HREF,
+  "aria-haspopup": "dialog",
+  "data-open-contact": "",
+  "data-event": "contact_sheet_open",
+} as const;
 
 /** Value of aria-current: "page" on the page itself, "true" on the pages below it. */
 export function ariaCurrent(

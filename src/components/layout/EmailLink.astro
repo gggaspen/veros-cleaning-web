@@ -1,0 +1,48 @@
+---
+// Email link without the address in the HTML. The click writes the real mailto: just before the
+// browser follows it, and shows the address inside [data-email-text], if there is one: a computer
+// without an email app does nothing with the link. Without JavaScript it goes to the contact page.
+import type { HTMLAttributes } from "astro/types";
+import { business } from "../../config/business";
+import { QUOTE_HREF } from "../../config/navigation";
+import { quoteEmailSubject } from "../../i18n/en";
+import { hideEmail } from "../../lib/contact/email";
+
+interface Props extends Omit<HTMLAttributes<"a">, "href"> {
+  subject?: string;
+}
+
+const { subject = quoteEmailSubject(), ...rest } = Astro.props;
+const { user, domain } = hideEmail(business.email);
+---
+
+<a
+  {...rest}
+  href={QUOTE_HREF}
+  data-email-user={user}
+  data-email-domain={domain}
+  data-email-subject={subject}
+  data-event="contact_email"
+>
+  <slot />
+</a>
+
+<script>
+  import { showEmail } from "../../lib/contact/email";
+  import { mailtoHref } from "../../lib/contact/links";
+
+  document.addEventListener("click", ({ target }) => {
+    if (!(target instanceof Element)) return;
+    const link = target.closest<HTMLAnchorElement>("a[data-email-user]");
+    if (!link) return;
+    const {
+      emailUser = "",
+      emailDomain = "",
+      emailSubject = "",
+    } = link.dataset;
+    const address = showEmail({ user: emailUser, domain: emailDomain });
+    link.href = mailtoHref(address, emailSubject);
+    const text = link.querySelector("[data-email-text]");
+    if (text) text.textContent = address;
+  });
+</script>

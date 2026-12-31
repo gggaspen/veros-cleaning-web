@@ -3,7 +3,7 @@
 // (focus cannot reach it), closes with Escape and starts the focus on the close button.
 // global.css locks the page scroll while any modal is open.
 import { business } from "../../config/business";
-import { ariaCurrent, MAIN_NAV, QUOTE_HREF } from "../../config/navigation";
+import { ariaCurrent, MAIN_NAV, QUOTE_LINK } from "../../config/navigation";
 import { formatPhone, telHref } from "../../lib/contact/phone";
 import Logo from "../brand/Logo.astro";
 import Button from "../ui/Button.astro";
@@ -45,11 +45,12 @@ const { pathname } = Astro.url;
     </nav>
 
     <div class="actions">
-      <Button href={QUOTE_HREF}>Get a free quote</Button>
+      <Button {...QUOTE_LINK}>Get a free quote</Button>
       <Button
         class="whitespace-nowrap"
         variant="secondary"
         href={telHref(business.phoneE164)}
+        data-event="contact_call"
       >
         <Icon name="phone" />
         Call {formatPhone(business.phoneE164)}
@@ -189,6 +190,12 @@ const { pathname } = Astro.url;
   nav a:hover,
   nav a[aria-current] {
     color: var(--color-brand-600);
+  }
+  /* Colour alone would not say it to everybody (WCAG 1.4.1). */
+  nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
   }
 
   .actions {

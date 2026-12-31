@@ -1,0 +1,98 @@
+---
+// Call, text or quote in one tap, below 64rem (plan §5.4). Last in <body> and sticky, not fixed:
+// it has its own space after the footer, so it never covers the end of the page.
+// Its height is --action-bar-height (tokens.css), which global.css uses to keep focus above it.
+import { business } from "../../config/business";
+import { QUOTE_LINK } from "../../config/navigation";
+import { quoteMessage, type QuoteTopic } from "../../i18n/en";
+import { smsHref } from "../../lib/contact/links";
+import { telHref } from "../../lib/contact/phone";
+import Icon from "../ui/Icon.astro";
+
+interface Props {
+  topic?: QuoteTopic | undefined;
+}
+
+const { topic } = Astro.props;
+---
+
+<nav class="action-bar" aria-label="Quick contact">
+  <a href={telHref(business.phoneE164)} data-event="contact_call">
+    <Icon name="phone" />
+    Call
+  </a>
+  <a
+    href={smsHref(business.phoneE164, quoteMessage(topic))}
+    data-event="contact_sms"
+  >
+    <Icon name="message" />
+    Text
+  </a>
+  <a class="quote" {...QUOTE_LINK}>
+    Quote
+  </a>
+</nav>
+
+<style>
+  .action-bar {
+    position: sticky;
+    z-index: 10;
+    bottom: 0;
+    container-type: inline-size;
+    display: grid;
+    flex: none;
+    grid-template-columns: 1fr 1fr 1.25fr;
+    align-items: center;
+    gap: 0.5rem;
+    height: var(--action-bar-height);
+    padding-inline: var(--gutter);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--color-silver-300);
+    background-color: var(--color-surface);
+  }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    border: 1px solid var(--color-brand-600);
+    border-radius: var(--radius-md);
+    color: var(--color-brand-600);
+    font-weight: 600;
+    line-height: 1.25;
+    transition: background-color var(--duration-micro) var(--ease-out-expo);
+  }
+  a:active {
+    background-color: var(--color-mist);
+  }
+  .quote {
+    background-color: var(--color-brand-600);
+    color: var(--color-surface);
+  }
+  .quote:active {
+    background-color: var(--color-brand-700);
+  }
+  a :global(.icon) {
+    width: 1.25em;
+    height: 1.25em;
+  }
+  /* Zoomed in to 400 %, the page needs the space more: the bar waits at the end. */
+  @media (max-width: 30rem) and (max-height: 20rem) {
+    .action-bar {
+      position: static;
+    }
+  }
+  /* In em of the bar's own text, so large text counts too: the words matter more than the icons. */
+  @container (max-width: 15em) {
+    a :global(.icon) {
+      display: none;
+    }
+  }
+  /* Same breakpoint as the full header, which shows the number and the quote button. */
+  @media (min-width: 64rem) {
+    .action-bar {
+      display: none;
+    }
+  }
+</style>
