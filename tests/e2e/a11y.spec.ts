@@ -15,7 +15,7 @@ const TAGS = [
 ];
 
 /** axe takes seconds per page, so the pages are split between tests that run in parallel. */
-const GROUPS = 3;
+const GROUPS = 5;
 const pagesOf = (group: number) =>
   distPagePaths().filter((_, index) => index % GROUPS === group);
 
