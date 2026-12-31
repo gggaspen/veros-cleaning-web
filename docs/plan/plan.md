@@ -11,7 +11,7 @@
 | Tema                                                                                                       | Lo que dijiste                                                                 | Qué hago con eso                                                                                                                                                                                                                                                                               |
 | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Nombre                                                                                                     | `Vero's Cleaning`                                                              | Es el nombre comercial. La razón social queda como placeholder.                                                                                                                                                                                                                                |
-| Logo                                                                                                       | Solo el JPG de Instagram, recortado                                            | Lo recreo en SVG (ver F1-02). El tagline se lee cortado ("…VANCE CLEANING AND SANITIZA…"), así que hay que **confirmar el texto exacto**.                                                                                                                                                      |
+| Logo                                                                                                       | Solo el JPG de Instagram, recortado                                            | Lo recreo en SVG (ver F1-02). El tagline se lee cortado ("…VANCE CLEANING AND SANITIZA…"), y Vero no recuerda el texto: se completó como **"Advanced Cleaning and Sanitization"** (2026-12-31).                                                                                                |
 | Datos del negocio (años, equipo, diferenciales, credenciales, servicios, áreas, contacto, horarios, redes) | "Lo definimos después, rellená"                                                | Uso datos de muestra en `src/config/business.ts` y en las colecciones de contenido, marcados con `P()`. El build de producción **falla** si queda alguno.                                                                                                                                      |
 | Reseñas y credenciales                                                                                     | Ídem                                                                           | En preview muestro ejemplos. En producción solo se renderizan las marcadas `verified: true`. No se inventan.                                                                                                                                                                                   |
 | Precios                                                                                                    | No se muestran                                                                 | No hay precios ni calculadora.                                                                                                                                                                                                                                                                 |
@@ -739,17 +739,17 @@ veros-cleaning-web/
 │  └─ 002-quote-pipeline/        # Fase 2
 ├─ src/
 │  ├─ assets/{images,logo}/
-│  ├─ components/{ui,sections,layout,forms}/
+│  ├─ components/{ui,brand,sections,layout,forms}/
 │  ├─ config/{business.ts,site.ts,placeholders.ts}
 │  ├─ content/{services,areas,faqs,testimonials}/
 │  ├─ content.config.ts
 │  ├─ i18n/{en.ts,index.ts}
 │  ├─ layouts/BaseLayout.astro
-│  ├─ lib/{contact,schema,seo,motion,design}/
+│  ├─ lib/{contact,schema,seo,motion,design,brand}/
 │  ├─ pages/
 │  ├─ dev/                       # páginas internas /dev/*: solo en local y en la preview (ADR-0011)
 │  └─ styles/{tokens.css,global.css,motion.css,fonts.css}
-├─ public/{_headers,favicon.svg,.well-known/security.txt}
+├─ public/{_headers,favicon.svg,apple-touch-icon.png,site.webmanifest,og/,.well-known/security.txt}
 ├─ tests/{unit,e2e}/
 ├─ scripts/{check-placeholders,check-no-hex,run-gitleaks}.mjs   # .mjs: sin @types/node (F0-02)
 ├─ reports/                      # reportes mensuales (markdown) = historial más allá de los 6 meses de Umami
@@ -1148,7 +1148,7 @@ Precios verificados el 2026-12-19 (Anexo B). Montos en su moneda original; refer
 
 **Para Vero, antes de F1-16:**
 
-1. Tagline completo del logo (¿"Advance**d** Cleaning and Sanitization"?) y si tiene el logo original en buena resolución.
+1. ~~Tagline completo del logo y archivo original en buena resolución.~~ Resuelto en F1-02: "Advanced Cleaning and Sanitization"; no hay archivo mejor.
 2. Razón social y figura legal.
 3. Teléfono; si usa SMS y/o WhatsApp; email real; horarios; tiempo de respuesta que puede prometer.
 4. Lista real de servicios con qué incluye y qué no; cuál quiere vender más.
@@ -1171,7 +1171,7 @@ import { P } from "./placeholders";
 export const business = {
   name: "Vero's Cleaning",
   legalName: P("LEGAL_NAME", "Vero's Cleaning"),
-  tagline: P("TAGLINE", "Advanced cleaning and sanitization"), // cortado en el logo: confirmar
+  tagline: "Advanced Cleaning and Sanitization", // texto definido con Vero (F1-02)
   phoneE164: P("PHONE", "+16045550123"), // 555-01XX: rango reservado para ficción
   whatsappE164: P("WHATSAPP", "+16045550123"),
   email: P("EMAIL", "hello@veroscleaning.ca"),

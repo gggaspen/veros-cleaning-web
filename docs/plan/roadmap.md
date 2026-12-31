@@ -76,10 +76,10 @@
 
 **SDD: no**.
 
-- [ ] Remolino recreado en SVG con simetría rotacional de 8 aspas, como `<symbol>` reutilizable; logotipo completo ≤ 6 KB optimizado
-- [ ] Comparación lado a lado con el JPG original aprobada por vos y por Vero
-- [ ] `favicon.svg`, `apple-touch-icon.png`, `site.webmanifest` y plantilla OG 1200×630
-- [ ] Tagline marcado como PLACEHOLDER hasta confirmar el texto completo
+- [x] Remolino recreado en SVG con simetría rotacional de 8 aspas, como `<symbol>` reutilizable; logotipo completo ≤ 6 KB optimizado
+- [x] Comparación lado a lado con el JPG original aprobada por vos y por Vero (2026-12-31)
+- [x] `favicon.svg`, `apple-touch-icon.png`, `site.webmanifest` y plantilla OG 1200×630
+- [x] Tagline marcado como PLACEHOLDER hasta confirmar el texto completo (resuelto el 2026-12-31: Vero delegó la redacción y quedó "Advanced Cleaning and Sanitization")
 
 #### F1-03 · Layout: BaseLayout, SeoHead, Header, MobileNav, Footer (1.5 sesiones)
 
