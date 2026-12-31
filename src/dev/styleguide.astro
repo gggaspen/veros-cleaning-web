@@ -1,0 +1,458 @@
+---
+// Internal styleguide (F1-01). Only in `pnpm dev` and PR previews: scripts/lib/dev-pages.mjs.
+// Styles are scoped and read the tokens: global.css does not scan src/dev/, so nothing here
+// reaches the production CSS. The CSP blocks style="", hence the data-bg / data-fg rules.
+import "../styles/global.css";
+import tokensCss from "../styles/tokens.css?raw";
+import FontPreloads from "../components/layout/FontPreloads.astro";
+import Button from "../components/ui/Button.astro";
+import { contrastRatio, parseColourTokens } from "../lib/design/contrast";
+import { CONTRAST_PAIRS, MIN_RATIO } from "../lib/design/contrast-pairs";
+
+const tokens = parseColourTokens(tokensCss);
+const colours = [...tokens].map(([name, hex]) => ({ name, hex }));
+const pairs = CONTRAST_PAIRS.map((pair) => {
+  const ratio = contrastRatio(
+    tokens.get(pair.foreground) ?? "",
+    tokens.get(pair.background) ?? "",
+  );
+  // Rounded down: 4.49 must not read as 4.5.
+  return { ...pair, ratio: (Math.floor(ratio * 100) / 100).toFixed(2) };
+});
+const steps = ["6", "5", "4", "3", "2", "1", "0", "-1"];
+const variants = ["primary", "secondary", "ghost"] as const;
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Styleguide | Vero's Cleaning</title>
+    <FontPreloads accent />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="note">Internal page. Not part of the public site.</p>
+        <h1>
+          A spotless home, <em>every single time.</em>
+        </h1>
+      </header>
+
+      <section aria-labelledby="colours">
+        <h2 id="colours">Colours</h2>
+        <ul class="swatches">
+          {colours.map(({ name, hex }) => (
+            <li>
+              <span class="swatch" data-bg={name} />
+              <strong>{name}</strong>
+              <span class="note">{hex}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="contrast">
+        <h2 id="contrast">Contrast pairs</h2>
+        <ul class="pairs">
+          {pairs.map(({ foreground, background, use, ratio }) => (
+            <li>
+              <span class:list={["sample", use]} data-bg={background}>
+                {use === "ui" ? (
+                  <span class="dot" data-bg={foreground} />
+                ) : (
+                  <span data-fg={foreground}>Fresh air</span>
+                )}
+              </span>
+              <span>
+                {foreground} on {background}
+              </span>
+              <span class="note">
+                {use}: {ratio} (min {MIN_RATIO[use]})
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="type">
+        <h2 id="type">Type scale</h2>
+        <ul class="scale">
+          {steps.map((step) => (
+            <li>
+              <span class="note">step {step}</span>
+              <span class="specimen" data-step={step}>
+                Homes that feel fresh
+              </span>
+            </li>
+          ))}
+        </ul>
+        <h3>Body text</h3>
+        <p class="measure">
+          Body text is Manrope at step 0, from 16 to 18 px, with a line height
+          of 1.6. <a href="#type">Links look like this</a>, and secondary text
+          uses the muted colour.
+        </p>
+        <h3>Weights</h3>
+        <p class="weights">
+          <span class="w400">Regular 400</span>
+          <span class="w500">Medium 500</span>
+          <span class="w600">Semibold 600</span>
+          <span class="w700">Bold 700</span>
+        </p>
+      </section>
+
+      <section aria-labelledby="buttons">
+        <h2 id="buttons">Buttons</h2>
+        <p class="note">
+          Hover, active and focus are shown fixed. The default ones also react:
+          try them with the mouse and with Tab.
+        </p>
+        <ul class="buttons">
+          {variants.map((variant) => (
+            <li>
+              <h3>{variant}</h3>
+              <div class="states">
+                <Button variant={variant}>Default</Button>
+                <Button variant={variant} data-state="hover">
+                  Hover
+                </Button>
+                <Button variant={variant} data-state="active">
+                  Active
+                </Button>
+                <Button variant={variant} class="show-focus">
+                  Focus
+                </Button>
+                <Button variant={variant} disabled>
+                  Disabled
+                </Button>
+                <Button variant={variant} href="#buttons">
+                  Link
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="focus">
+        <h2 id="focus">Focus ring</h2>
+        <ul class="focus">
+          {["surface", "surface-2", "mist", "ink-900"].map((background) => (
+            <li data-bg={background}>
+              <a
+                class="show-focus"
+                href="#focus"
+                data-fg={background === "ink-900" ? "sky-300" : "brand-600"}
+              >
+                Link on {background}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="shape">
+        <h2 id="shape">Radius and shadow</h2>
+        <ul class="shapes">
+          <li class="r-sm">radius-sm</li>
+          <li class="r-md">radius-md</li>
+          <li class="r-lg">radius-lg</li>
+          <li class="r-xl">radius-xl</li>
+          <li class="r-md soft">shadow-soft</li>
+          <li class="r-md lift">shadow-lift</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  main {
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: var(--section-space) var(--gutter);
+  }
+  section {
+    margin-top: var(--section-space);
+  }
+  h1 {
+    max-width: 14ch;
+    font-size: var(--text-step-6);
+    line-height: var(--text-step-6--line-height);
+  }
+  h1 em {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+  h2 {
+    margin-bottom: 1.5rem;
+    font-size: var(--text-step-4);
+    line-height: var(--text-step-4--line-height);
+  }
+  h3 {
+    margin-block: 1.5rem 0.75rem;
+    font-size: var(--text-step-1);
+  }
+  main a:not([class]) {
+    color: var(--color-brand-600);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .note {
+    color: var(--color-muted);
+    font-size: var(--text-step--1);
+  }
+  .measure {
+    max-width: 60ch;
+  }
+
+  .swatches,
+  .pairs,
+  .shapes,
+  .focus {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: 1.5rem 1rem;
+  }
+  .pairs {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  }
+  .swatches li,
+  .pairs li {
+    display: grid;
+  }
+  .swatch,
+  .sample {
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--color-silver-300);
+    border-radius: var(--radius-md);
+  }
+  .swatch {
+    height: 5rem;
+  }
+  .sample {
+    display: grid;
+    min-height: 4.5rem;
+    place-items: center;
+  }
+  .sample.large-text {
+    font-size: 1.5rem;
+  }
+  .dot {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+  }
+
+  .scale li {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--color-silver-300);
+  }
+  .specimen {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  /* Heading steps look like headings: bold, tight tracking (global.css). */
+  .specimen:is(
+    [data-step="6"],
+    [data-step="5"],
+    [data-step="4"],
+    [data-step="3"],
+    [data-step="2"]
+  ) {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  [data-step="6"] {
+    font-size: var(--text-step-6);
+    line-height: var(--text-step-6--line-height);
+  }
+  [data-step="5"] {
+    font-size: var(--text-step-5);
+    line-height: var(--text-step-5--line-height);
+  }
+  [data-step="4"] {
+    font-size: var(--text-step-4);
+    line-height: var(--text-step-4--line-height);
+  }
+  [data-step="3"] {
+    font-size: var(--text-step-3);
+    line-height: var(--text-step-3--line-height);
+  }
+  [data-step="2"] {
+    font-size: var(--text-step-2);
+    line-height: var(--text-step-2--line-height);
+  }
+  [data-step="1"] {
+    font-size: var(--text-step-1);
+    line-height: var(--text-step-1--line-height);
+  }
+  [data-step="0"] {
+    font-size: var(--text-step-0);
+    line-height: var(--text-step-0--line-height);
+  }
+  [data-step="-1"] {
+    font-size: var(--text-step--1);
+    line-height: var(--text-step--1--line-height);
+  }
+  .weights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+  .w400 {
+    font-weight: 400;
+  }
+  .w500 {
+    font-weight: 500;
+  }
+  .w600 {
+    font-weight: 600;
+  }
+  .w700 {
+    font-weight: 700;
+  }
+
+  .buttons h3 {
+    text-transform: capitalize;
+  }
+  .states {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  /* Same ring as :focus-visible in global.css. Global: it also reaches inside Button. */
+  main :global(.show-focus) {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  .focus li {
+    padding: 1.5rem;
+    border: 1px solid var(--color-silver-300);
+    border-radius: var(--radius-md);
+  }
+  .focus a {
+    display: inline-block;
+  }
+  .shapes li {
+    display: grid;
+    min-height: 6rem;
+    place-items: center;
+    border: 1px solid var(--color-silver-300);
+    background-color: var(--color-surface);
+  }
+  .r-sm {
+    border-radius: var(--radius-sm);
+  }
+  .r-md {
+    border-radius: var(--radius-md);
+  }
+  .r-lg {
+    border-radius: var(--radius-lg);
+  }
+  .r-xl {
+    border-radius: var(--radius-xl);
+  }
+  .shapes .soft,
+  .shapes .lift {
+    border-color: transparent;
+  }
+  .soft {
+    box-shadow: var(--shadow-soft);
+  }
+  .lift {
+    box-shadow: var(--shadow-lift);
+  }
+
+  /* One rule per colour token; tests/unit/dev-pages.test.ts fails if one is missing. */
+  [data-bg="ink-900"] {
+    background-color: var(--color-ink-900);
+  }
+  [data-fg="ink-900"] {
+    color: var(--color-ink-900);
+  }
+  [data-bg="ink-700"] {
+    background-color: var(--color-ink-700);
+  }
+  [data-fg="ink-700"] {
+    color: var(--color-ink-700);
+  }
+  [data-bg="muted"] {
+    background-color: var(--color-muted);
+  }
+  [data-fg="muted"] {
+    color: var(--color-muted);
+  }
+  [data-bg="brand-500"] {
+    background-color: var(--color-brand-500);
+  }
+  [data-fg="brand-500"] {
+    color: var(--color-brand-500);
+  }
+  [data-bg="brand-600"] {
+    background-color: var(--color-brand-600);
+  }
+  [data-fg="brand-600"] {
+    color: var(--color-brand-600);
+  }
+  [data-bg="brand-700"] {
+    background-color: var(--color-brand-700);
+  }
+  [data-fg="brand-700"] {
+    color: var(--color-brand-700);
+  }
+  [data-bg="sky-300"] {
+    background-color: var(--color-sky-300);
+  }
+  [data-fg="sky-300"] {
+    color: var(--color-sky-300);
+  }
+  [data-bg="silver-300"] {
+    background-color: var(--color-silver-300);
+  }
+  [data-fg="silver-300"] {
+    color: var(--color-silver-300);
+  }
+  [data-bg="silver-600"] {
+    background-color: var(--color-silver-600);
+  }
+  [data-fg="silver-600"] {
+    color: var(--color-silver-600);
+  }
+  [data-bg="fresh-300"] {
+    background-color: var(--color-fresh-300);
+  }
+  [data-fg="fresh-300"] {
+    color: var(--color-fresh-300);
+  }
+  [data-bg="success-700"] {
+    background-color: var(--color-success-700);
+  }
+  [data-fg="success-700"] {
+    color: var(--color-success-700);
+  }
+  [data-bg="surface"] {
+    background-color: var(--color-surface);
+  }
+  [data-fg="surface"] {
+    color: var(--color-surface);
+  }
+  [data-bg="surface-2"] {
+    background-color: var(--color-surface-2);
+  }
+  [data-fg="surface-2"] {
+    color: var(--color-surface-2);
+  }
+  [data-bg="mist"] {
+    background-color: var(--color-mist);
+  }
+  [data-fg="mist"] {
+    color: var(--color-mist);
+  }
+</style>

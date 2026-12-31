@@ -28,3 +28,20 @@ test("home loads through Access with both policies and 0 violations", async ({
   // G3 with both policies active.
   expect(await injectCanary(page)).toBe(false);
 });
+
+// F1-01: previews also have the internal styleguide (DEV_PAGES in deploy.yml).
+test("the styleguide loads on the preview with 0 violations", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await authorizeAccess(context, baseURL ?? "");
+  const consoleErrors = await watchCsp(page);
+  const response = await page.goto("/dev/styleguide/", {
+    waitUntil: "networkidle",
+  });
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("h1")).toBeVisible();
+  expect(await page.evaluate(() => window.__cspViolations)).toEqual([]);
+  expect(consoleErrors).toEqual([]);
+});

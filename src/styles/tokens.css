@@ -4,7 +4,8 @@
  * Contrast of the pairs in use is tested from src/lib/design/contrast-pairs.ts.
  */
 
-@theme {
+/* `static`: every token is a CSS variable, also when only a scoped <style> uses it. */
+@theme static {
   /*
    * Drop Tailwind's default palette and type scale. `bg-red-500` or `text-4xl` generate nothing,
    * so off-brand values cannot slip in.

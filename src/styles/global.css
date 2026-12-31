@@ -1,5 +1,6 @@
 /* `source` limits class detection to src/: docs and tests also mention utility names. */
 @import "tailwindcss" source("..");
+@source not "../dev";
 @import "./tokens.css";
 @import "./fonts.css";
 @import "./motion.css";

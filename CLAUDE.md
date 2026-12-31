@@ -20,15 +20,18 @@ Static-first: Astro 7 (SSG) on Cloudflare Workers static assets. No server code 
 - `pnpm validate:html` — html-validate on dist/ · `pnpm smoke <url> <access|public>` — post-deploy check
 - Deploys only from GitHub Actions (`deploy.yml`, ADR-0011). Locally, `wrangler` is for rollback only (`docs/runbook/incident.md`).
 
-Stubs that pass until their task lands: `check:placeholders` (F1-05), the no-hex script (F1-01), `lhci` (F1-06).
+Stubs that pass until their task lands: `check:placeholders` (F1-05), `lhci` (F1-06).
 
 ## Map
 
 - `src/config/business.ts` — single source of truth for name, phone, email, hours, areas, socials. Unknown values use `P()`. (F1-03)
 - `src/content/` + `src/content.config.ts` — services, areas, faqs, testimonials (Zod schemas) (F1-05)
 - `src/components/{ui,sections,layout,forms}` — primitives / page sections / chrome / forms (Phase 2)
+- `src/dev/` — internal pages (`/dev/styleguide/`), only in `pnpm dev` and PR previews. Register them in
+  `scripts/lib/dev-pages.mjs`; test them with `DEV_PAGES=true` (ADR-0011).
 - `src/lib/` — pure TS: contact links, schema.org builders, SEO, motion helpers
-- `src/styles/tokens.css` — design tokens (Tailwind 4 `@theme`). The only place raw colours may appear. (F1-01)
+- `src/styles/tokens.css` — design tokens (Tailwind 4 `@theme`). The only place raw colours may appear
+  (`scripts/check-no-hex.mjs`). `fonts.css` declares the fonts: no Astro Fonts API (spec 001 A-5). (F1-01)
 - `wrangler.jsonc` — Workers: production, `env.staging`, `env.preview` (ADR-0011). `.github/workflows/` — ci, deploy, scheduled.
 - `public/_headers` — noindex on workers.dev (F0-03) + security headers. CSP hashes come from Astro `security.csp` (meta tag). (F0-04)
 - `scripts/lib/security-policy.mjs` — expected headers, meta CSP directives, HSTS stage, origin allow-list. Used by
