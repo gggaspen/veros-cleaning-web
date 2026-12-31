@@ -1,0 +1,71 @@
+---
+// Every page of the site uses this: <head>, skip link, header, <main> and footer.
+import "../../styles/global.css";
+import type { SeoProps } from "../../lib/seo/meta";
+import LogoSprite from "../brand/LogoSprite.astro";
+import Favicons from "./Favicons.astro";
+import Footer from "./Footer.astro";
+import FontPreloads from "./FontPreloads.astro";
+import Header from "./Header.astro";
+import SeoHead from "./SeoHead.astro";
+
+interface Props extends SeoProps {
+  /** The page shows the serif accent above the fold, so its font is preloaded. */
+  accent?: boolean;
+}
+
+const { accent = false, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SeoHead {...seo} />
+    <Favicons />
+    <FontPreloads accent={accent} />
+  </head>
+  <body>
+    <LogoSprite />
+    <a class="skip-link" href="#main">
+      Skip to main content
+    </a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+  main {
+    flex: 1 0 auto;
+  }
+  /* Focused only by the skip link: a ring around the whole page would say nothing. */
+  main:focus {
+    outline: none;
+  }
+
+  .skip-link {
+    position: fixed;
+    z-index: 20;
+    top: 0.75rem;
+    left: var(--gutter);
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-ink-900);
+    color: var(--color-surface);
+    font-weight: 600;
+  }
+  /* Off screen, not hidden: it must stay in the tab order. */
+  .skip-link:not(:focus) {
+    transform: translateY(-200%);
+  }
+</style>

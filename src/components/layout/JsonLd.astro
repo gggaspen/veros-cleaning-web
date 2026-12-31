@@ -1,0 +1,16 @@
+---
+// The only component allowed to use set:html (CLAUDE.md non-negotiable 2). serializeJsonLd escapes
+// "<", and the data is constant: business.ts and the content collections, never user input.
+// A data block is not executable, so the CSP needs no hash for it.
+import { serializeJsonLd, type JsonLd } from "../../lib/seo/json-ld";
+
+interface Props {
+  data: JsonLd | JsonLd[];
+}
+
+const { data } = Astro.props;
+const json = serializeJsonLd(data);
+---
+
+{/* eslint-disable-next-line astro/no-set-html-directive */}
+<script is:inline type="application/ld+json" set:html={json} />

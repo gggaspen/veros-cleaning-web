@@ -69,7 +69,16 @@
 }
 
 :root {
+  /* Fixed: the compact header is drawn with transforms. The page scrolls below it. */
+  --header-height: 4.5rem;
   --container-max: 76rem;
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
   --section-space: clamp(4rem, 2.5rem + 6vw, 8rem);
+}
+
+/* Desktop header. Same breakpoint in Header.astro and MobileNav.astro. */
+@media (min-width: 64rem) {
+  :root {
+    --header-height: 5.5rem;
+  }
 }

@@ -1,0 +1,41 @@
+---
+// Line icons, 24x24, in the colour of the text. Always decorative: the control that holds one
+// needs its own text or aria-label.
+import type { HTMLAttributes } from "astro/types";
+
+const PATHS = {
+  menu: "M4 8h16M4 16h16",
+  close: "M6 6l12 12M18 6L6 18",
+  phone:
+    "M8.6 4H5.2A1.2 1.2 0 0 0 4 5.3C4.5 13.2 10.8 19.5 18.7 20a1.2 1.2 0 0 0 1.3-1.2v-3.400l-4.300-1.700-1.900 1.900a12.5 12.5 0 0 1-5.400-5.400l1.900-1.900z",
+} as const;
+
+interface Props extends Omit<HTMLAttributes<"svg">, "viewBox"> {
+  name: keyof typeof PATHS;
+}
+
+const { name, class: className, ...rest } = Astro.props;
+---
+
+<svg
+  {...rest}
+  class:list={["icon", className]}
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={PATHS[name]}></path>
+</svg>
+
+<style>
+  .icon {
+    flex: none;
+    width: 1.5em;
+    height: 1.5em;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

@@ -1,4 +1,12 @@
 {
   "$schema": "https://html-validate.org/schemas/config.json",
-  "extends": ["html-validate:recommended"]
+  "extends": ["html-validate:recommended"],
+  "rules": {
+    "tel-non-breaking": [
+      "error",
+      {
+        "ignoreClasses": ["whitespace-nowrap"]
+      }
+    ]
+  }
 }

@@ -1,26 +1,17 @@
 ---
-import "../styles/global.css";
-import Favicons from "../components/layout/Favicons.astro";
-import FontPreloads from "../components/layout/FontPreloads.astro";
-import { pageTitle } from "../lib/example";
-
-const title = pageTitle();
+// Provisional home: F1-06 writes the real one.
+import BaseLayout from "../components/layout/BaseLayout.astro";
+import { websiteJsonLd } from "../lib/seo/json-ld";
 ---
 
-<!doctype html>
-<html lang="en-CA">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>{title}</title>
-    <Favicons />
-    <FontPreloads />
-  </head>
-  <body>
-    <main class="mx-auto max-w-2xl px-6 py-24">
-      <h1 class="text-step-5">{title}</h1>
-      <p class="mt-4 text-step-1 text-muted">Our new website is coming soon.</p>
-    </main>
-  </body>
-</html>
+<BaseLayout
+  title="House Cleaning in Langley, BC"
+  description="Vero's Cleaning is a house-cleaning business in Langley, BC."
+  jsonLd={websiteJsonLd(new URL("/", Astro.site))}
+  noindex
+>
+  <div class="mx-auto max-w-(--container-max) px-(--gutter) py-24">
+    <h1 class="text-step-5">Vero's Cleaning</h1>
+    <p class="mt-4 text-step-1 text-muted">Our new website is coming soon.</p>
+  </div>
+</BaseLayout>
