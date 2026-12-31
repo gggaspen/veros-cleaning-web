@@ -31,6 +31,14 @@ allowBuilds:
 #   domutils ^4. Overriding css-select keeps a set its author released together,
 #   instead of putting domutils 4 under css-select 6. Build-time only (svgo's <style>
 #   inlining). Drop it when svgo depends on css-select >= 7.
+# - minimatch (2026-12-30, F0-04b): eslint and typescript-eslint ask for ^11, locked at
+#   11.0.13 (GHSA-p9q2-3w37-w9wr, medium DoS), fixed in 11.0.25. Lint only.
+#   Drop it when their ranges start at 11.0.25 or later.
+# - ws (2026-12-30, F0-04b): wrangler > miniflare pins 8.23.1 (GHSA-rx28-c24h-x234 and
+#   GHSA-w7p6-25gg-jppr, high DoS), fixed in 8.23.2. Local wrangler dev only.
+#   Drop it when miniflare depends on ws >= 8.23.2.
 overrides:
   css-select@6: 7.0.0
   css-what@7: 8.1.0
+  minimatch@11: 11.0.25
+  ws@8: 8.23.2
