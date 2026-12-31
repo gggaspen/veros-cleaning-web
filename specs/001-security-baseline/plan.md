@@ -1,6 +1,6 @@
 # 001 — Security baseline: plan
 
-Spec: [spec.md](spec.md) (`Status: approved`, 2026-12-22) · Related: F0-04b (this plan), F0-01b, F1-14, F1-16
+Spec: [spec.md](spec.md) (`Status: done`, 2026-12-31) · Related: F0-04b (this plan), F0-01b, F1-14, F1-16
 
 ## Approach
 
@@ -24,7 +24,7 @@ Option A of the spec: Astro writes the fetch directives and the hashes into a `<
 
 **Behind Access (FR-9).** The developer creates the service token and the Service Auth policies in the dashboard and stores the two secrets in the GitHub environments `preview` and `staging`. `deploy.yml` passes them only to the steps that need them.
 
-**Observatory (FR-10).** `pnpm dlx @mdn/mdn-http-observatory@1.7.2` (latest on 2026-12-22, published 2026-10-26: outside the 3-day quarantine), run once from the developer's machine against staging with the service token, after checking A-4 in its source. The JSON goes to `docs/runbook/log.md`.
+**Observatory (FR-10).** `@mdn/mdn-http-observatory@1.7.2` (latest on 2026-12-22, published 2026-10-26: outside the 3-day quarantine), installed with npm in an isolated folder outside the repo (not `pnpm dlx`, which skips the `postinstall` script that downloads `conf/hsts-preload.json`) and run once from the developer's machine against staging with the service token, after checking A-4 in its source. The JSON goes to `docs/runbook/log.md`.
 
 **Docs.** `docs/runbook/cloudflare-settings.md` (new: H1 to H8 with value, date and evidence; Z1 to Z14 pending F0-01b), `CLAUDE.md` non-negotiable 2 (FR-2), HSTS stage 0 entry in `docs/runbook/log.md` (FR-5).
 
@@ -84,9 +84,9 @@ Option A of the spec: Astro writes the fetch directives and the hashes into a `<
 | AC-13 (supply-chain and config contract)                                     | unit                    | `tests/unit/repo-contract.test.ts`                                                            |
 | AC-14 (secrets only in `preview`/`staging`; never printed)                   | manual + unit           | `gh secret list` (with and without `--env`); `tests/unit/check-headers.test.ts`               |
 | AC-15 (H1–H8 with evidence; Z1–Z14 pending)                                  | manual                  | `docs/runbook/cloudflare-settings.md`, reviewed in `/close-task F0-04b`                       |
-| AC-16 (Observatory A+ on staging through Access)                             | manual                  | `pnpm dlx @mdn/mdn-http-observatory@1.7.2`; JSON in `docs/runbook/log.md`                     |
+| AC-16 (Observatory A+ on staging through Access)                             | manual                  | `@mdn/mdn-http-observatory@1.7.2`, npm in an isolated folder; JSON in `docs/runbook/log.md`   |
 
-Assumptions: A-1 when the token is created (T6). A-2 on the first preview with the headers (T8). A-3 and A-4 with the scan (T9). A-5 has no page with fonts yet: it stays open and is handed to F1-01's prompt.
+Assumptions: A-1 when the token is created (T6). A-2 on the first preview with the headers (T8). A-3 and A-4 with the scan (T10). A-5 has no page with fonts yet: it stays open and is handed to F1-01's prompt.
 
 ## Rollout and rollback
 
