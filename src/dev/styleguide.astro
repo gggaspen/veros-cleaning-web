@@ -4,6 +4,7 @@
 // reaches the production CSS. The CSP blocks style="", hence the data-bg / data-fg rules.
 import "../styles/global.css";
 import tokensCss from "../styles/tokens.css?raw";
+import Favicons from "../components/layout/Favicons.astro";
 import FontPreloads from "../components/layout/FontPreloads.astro";
 import Button from "../components/ui/Button.astro";
 import { contrastRatio, parseColourTokens } from "../lib/design/contrast";
@@ -30,6 +31,7 @@ const variants = ["primary", "secondary", "ghost"] as const;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Styleguide | Vero's Cleaning</title>
+    <Favicons />
     <FontPreloads accent />
   </head>
   <body>

@@ -1,0 +1,62 @@
+---
+// The logo, inline. Needs <LogoSprite /> in the page. Size it with a height from CSS.
+import type { HTMLAttributes } from "astro/types";
+import { LAYOUTS, wordTransform, type LogoLayout } from "../../lib/brand/logo";
+
+interface Props extends Omit<HTMLAttributes<"svg">, "viewBox" | "role"> {
+  layout?: LogoLayout;
+  /** `navy` and `white` are the one-colour versions; `white` is for dark backgrounds. */
+  tone?: "colour" | "navy" | "white";
+  /** Accessible name. Use "" when a parent link or nearby text already says it. */
+  label?: string;
+}
+
+const {
+  layout = "horizontal",
+  tone = "colour",
+  label = "Vero's Cleaning",
+  class: className,
+  ...rest
+} = Astro.props;
+const { viewBox, scale, words } = LAYOUTS[layout];
+const naming = label
+  ? ({ role: "img", "aria-label": label } as const)
+  : ({ "aria-hidden": "true" } as const);
+---
+
+<svg
+  {...rest}
+  {...naming}
+  class:list={["logo", tone, className]}
+  viewBox={viewBox}
+  focusable="false"
+>
+  <use href="#logo-swirl" x="-50" y="-50" width="100" height="100"></use>
+  {words.map((placement) => (
+    <use
+      class="word"
+      href={`#logo-${placement.word}`}
+      transform={wordTransform(placement, scale)}
+    />
+  ))}
+</svg>
+
+<style>
+  .logo {
+    display: block;
+    width: auto;
+    max-width: 100%;
+  }
+  .word {
+    fill: var(--logo-ink, var(--color-ink-900));
+  }
+  .navy {
+    --logo-brand: var(--color-ink-900);
+    --logo-silver: var(--color-ink-900);
+  }
+  .white {
+    --logo-ink: var(--color-surface);
+    --logo-brand: var(--color-surface);
+    --logo-silver: var(--color-surface);
+  }
+</style>

@@ -6,6 +6,7 @@
 
 /** To add a page: create src/dev/<name>.astro and list it here. */
 export const DEV_PAGES = [
+  { pattern: "/dev/logo", entrypoint: "./src/dev/logo.astro" },
   { pattern: "/dev/styleguide", entrypoint: "./src/dev/styleguide.astro" },
 ];
 

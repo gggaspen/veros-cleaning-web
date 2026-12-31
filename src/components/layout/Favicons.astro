@@ -1,0 +1,9 @@
+---
+// Icons and web manifest, in <head>. The files come from scripts/build-logo.mjs.
+// use-credentials: the manifest is fetched without cookies by default, and Cloudflare Access would
+// answer with a redirect to its login (preview and staging).
+---
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials" />
