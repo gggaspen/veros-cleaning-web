@@ -8,10 +8,12 @@ const enabled = process.env["DEV_PAGES"] === "true";
 
 test("dist/ has /dev/ pages only when DEV_PAGES is on", () => {
   const found = distPagePaths().filter((path) => path.startsWith("/dev"));
-  expect(found).toEqual(enabled ? ["/dev/logo/", "/dev/styleguide/"] : []);
+  expect(found).toEqual(
+    enabled ? ["/dev/layout/", "/dev/logo/", "/dev/styleguide/"] : [],
+  );
 });
 
-for (const path of ["/dev/logo/", "/dev/styleguide/"]) {
+for (const path of ["/dev/layout/", "/dev/logo/", "/dev/styleguide/"]) {
   test(`${path} is only served when DEV_PAGES is on`, async ({ request }) => {
     const response = await request.get(path);
     expect(response.status()).toBe(enabled ? 200 : 404);

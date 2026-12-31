@@ -1,0 +1,24 @@
+---
+// Body of a page that is not written yet, so that no navigation link is broken.
+// Delete it with the last page that uses it (F1-08, F1-09 and F1-10 replace them).
+import { business } from "../../config/business";
+import { formatPhone, telHref } from "../../lib/contact/phone";
+import Button from "../ui/Button.astro";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="mx-auto max-w-(--container-max) px-(--gutter) py-24">
+  <h1 class="text-step-5">{title}</h1>
+  <p class="mt-4 max-w-prose text-step-1 text-muted">
+    This page is coming soon. In the meantime, give us a call and we will be
+    happy to help.
+  </p>
+  <Button class="mt-8 whitespace-nowrap" href={telHref(business.phoneE164)}>
+    Call {formatPhone(business.phoneE164)}
+  </Button>
+</div>

@@ -14,7 +14,14 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [
-    { name: "chromium-desktop", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "chromium-desktop",
+      use: {
+        ...devices["Desktop Chrome"],
+        // Headless hides the scrollbars, and with them the jump that a scroll lock can cause.
+        launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] },
+      },
+    },
     { name: "webkit-iphone", use: { ...devices["iPhone 15"] } },
     // Spec 001 FR-8 b: the CSP specs also run on Gecko. Only those, to keep CI time down.
     {

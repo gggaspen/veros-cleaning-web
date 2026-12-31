@@ -1,0 +1,33 @@
+---
+// Title, description, canonical, Open Graph and JSON-LD, in <head>. BaseLayout passes the props.
+import { DEFAULT_OG_IMAGE, pageTitle, type SeoProps } from "../../lib/seo/meta";
+import { business } from "../../config/business";
+import JsonLd from "./JsonLd.astro";
+
+type Props = SeoProps;
+
+const { title, description, canonical, og, jsonLd, noindex } = Astro.props;
+// `site` in astro.config.ts. Without it this throws, and the build stops.
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const url = absolute(canonical ?? Astro.url.pathname);
+const image = absolute(og?.image ?? DEFAULT_OG_IMAGE.src);
+// A custom image without its own text gets none: the default text would be wrong.
+const imageAlt = og?.image ? og.imageAlt : DEFAULT_OG_IMAGE.alt;
+---
+
+<title>{pageTitle(title)}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={url} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta property="og:site_name" content={business.name} />
+<meta property="og:locale" content="en_CA" />
+<meta property="og:type" content={og?.type ?? "website"} />
+<meta property="og:url" content={url} />
+<meta property="og:title" content={og?.title ?? title} />
+<meta property="og:description" content={og?.description ?? description} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+{imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+<meta name="twitter:card" content="summary_large_image" />
+{jsonLd && <JsonLd data={jsonLd} />}

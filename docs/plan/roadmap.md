@@ -85,11 +85,11 @@
 
 **SDD: no**.
 
-- [ ] `src/config/placeholders.ts` (`P()`) y `business.ts` (Anexo A) creados; Header y Footer los consumen
-- [ ] Recorrido completo con teclado: skip link, nav, menú mobile (foco atrapado, Escape, retorno del foco)
-- [ ] El header compacto no genera CLS; el frosted glass tiene fallback sólido
-- [ ] axe: 0 violaciones con el menú abierto y cerrado
-- [ ] `SeoHead` recibe title, description, canonical, OG y JSON-LD por props
+- [x] `src/config/placeholders.ts` (`P()`) y `business.ts` (Anexo A) creados; Header y Footer los consumen
+- [x] Recorrido completo con teclado: skip link, nav, menú mobile (foco atrapado, Escape, retorno del foco)
+- [x] El header compacto no genera CLS; el frosted glass tiene fallback sólido
+- [x] axe: 0 violaciones con el menú abierto y cerrado
+- [x] `SeoHead` recibe title, description, canonical, OG y JSON-LD por props
 
 #### F1-04 · Sistema de contacto: business config, ContactSheet, StickyActionBar, mensajes precargados (1.5 sesiones)
 

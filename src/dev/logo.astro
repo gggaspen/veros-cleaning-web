@@ -8,7 +8,7 @@ import Logo from "../components/brand/Logo.astro";
 import LogoSprite from "../components/brand/LogoSprite.astro";
 import Favicons from "../components/layout/Favicons.astro";
 import FontPreloads from "../components/layout/FontPreloads.astro";
-import { TAGLINE } from "../lib/brand/tagline";
+import { business } from "../config/business";
 
 const layouts = ["horizontal", "stacked", "icon"] as const;
 const tones = ["colour", "navy", "white"] as const;
@@ -60,7 +60,7 @@ const iconSizes = ["64", "48", "32", "16"];
 
       <section aria-labelledby="tagline">
         <h2 id="tagline">Tagline</h2>
-        <p class="tagline">{TAGLINE}</p>
+        <p class="tagline">{business.tagline}</p>
         <p class="note">
           Cut off in the original, completed with Vero's approval. It is text on
           the page, not part of the logo files.

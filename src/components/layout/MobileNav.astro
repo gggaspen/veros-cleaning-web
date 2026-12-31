@@ -1,0 +1,204 @@
+---
+// Menu button and its panel, below 64rem. The native modal <dialog> makes the page behind inert
+// (focus cannot reach it), closes with Escape and starts the focus on the close button.
+// global.css locks the page scroll while any modal is open.
+import { business } from "../../config/business";
+import { ariaCurrent, MAIN_NAV, QUOTE_HREF } from "../../config/navigation";
+import { formatPhone, telHref } from "../../lib/contact/phone";
+import Logo from "../brand/Logo.astro";
+import Button from "../ui/Button.astro";
+import Icon from "../ui/Icon.astro";
+
+const { pathname } = Astro.url;
+---
+
+<button
+  type="button"
+  class="toggle"
+  id="menu-open"
+  aria-label="Open menu"
+  aria-haspopup="dialog"
+  aria-controls="menu"
+>
+  <Icon name="menu" />
+</button>
+
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="panel">
+    <div class="top">
+      <Logo class="menu-logo" label="" />
+      <button type="button" class="toggle" data-close aria-label="Close menu">
+        <Icon name="close" />
+      </button>
+    </div>
+
+    <nav aria-label="Menu">
+      <ul>
+        {[{ label: "Home", href: "/" }, ...MAIN_NAV].map(({ label, href }) => (
+          <li>
+            <a href={href} aria-current={ariaCurrent(href, pathname)}>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <Button href={QUOTE_HREF}>Get a free quote</Button>
+      <Button
+        class="whitespace-nowrap"
+        variant="secondary"
+        href={telHref(business.phoneE164)}
+      >
+        <Icon name="phone" />
+        Call {formatPhone(business.phoneE164)}
+      </Button>
+      <p>{business.responseTime}</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>("#menu");
+  const opener = document.querySelector<HTMLButtonElement>("#menu-open");
+
+  if (menu && opener) {
+    opener.addEventListener("click", () => {
+      menu.showModal();
+    });
+    // The panel fills the dialog, so a click on the dialog itself is a click on the backdrop.
+    // Links close it too: the Back button can restore the page exactly as it was left.
+    menu.addEventListener("click", ({ target }) => {
+      if (
+        target === menu ||
+        (target instanceof Element && target.closest("a, [data-close]"))
+      )
+        menu.close();
+    });
+    // Safari does not focus a button on click, so its own focus return has nowhere to go.
+    menu.addEventListener("close", () => {
+      opener.focus({ preventScroll: true });
+    });
+    // The button disappears at this width (tablet rotation, window resize).
+    window.matchMedia("(min-width: 64rem)").addEventListener("change", () => {
+      menu.close();
+    });
+  }
+</script>
+
+<style>
+  .toggle {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    margin-inline-end: -0.75rem; /* the icon, not its touch area, meets the gutter */
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    place-items: center;
+  }
+  .toggle:hover {
+    background-color: var(--color-mist);
+  }
+  @media (min-width: 64rem) {
+    #menu-open {
+      display: none;
+    }
+  }
+  /* Without JavaScript the button does nothing; the footer has the same links. */
+  @media (scripting: none) {
+    #menu-open {
+      display: none;
+    }
+  }
+
+  .menu {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(100%, 26rem);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: var(--color-surface);
+    color: var(--color-ink-900);
+    overscroll-behavior: contain;
+    transform: translateX(100%);
+    transition:
+      transform var(--duration-medium) var(--ease-out-expo),
+      overlay var(--duration-medium) allow-discrete,
+      display var(--duration-medium) allow-discrete;
+  }
+  .menu::backdrop {
+    background-color: color-mix(in srgb, var(--color-ink-900) 45%, transparent);
+    opacity: 0;
+    transition:
+      opacity var(--duration-medium) var(--ease-out-expo),
+      overlay var(--duration-medium) allow-discrete,
+      display var(--duration-medium) allow-discrete;
+  }
+  .menu[open] {
+    transform: none;
+  }
+  .menu[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .menu[open] {
+      transform: translateX(100%);
+    }
+    .menu[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding-inline: var(--gutter);
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-height);
+  }
+  .top :global(.menu-logo) {
+    height: 1.875rem;
+  }
+
+  nav {
+    margin-block: 1rem 2rem;
+  }
+  li {
+    border-bottom: 1px solid var(--color-mist);
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 3.75rem;
+    font-size: var(--text-step-2);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: var(--text-step-2--line-height);
+  }
+  nav a:hover,
+  nav a[aria-current] {
+    color: var(--color-brand-600);
+  }
+
+  .actions {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: auto;
+  }
+  .actions p {
+    color: var(--color-muted);
+    font-size: var(--text-step--1);
+    text-align: center;
+  }
+</style>

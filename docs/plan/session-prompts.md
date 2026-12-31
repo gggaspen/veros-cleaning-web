@@ -3,7 +3,7 @@
 > **Documento vivo.** Claude lo actualiza al cerrar cada tarea (§2).
 > **Fuente de verdad:** este archivo, `docs/plan/session-prompts.md`, desde F0-02 (2026-12-20). La versión original (`_veritoito/prompts-sesiones.md`, en OneDrive) quedó archivada.
 >
-> **Última actualización:** 2026-12-31 · **Próxima tarea:** F1-03 (F1-02 cerrada: logo, favicons y OG base). F0-01b sigue en espera hasta que Vero apruebe la demo.
+> **Última actualización:** 2026-12-31 · **Próxima tarea:** F1-04 (F1-03 cerrada: layout, header, menú y footer). F0-01b sigue en espera hasta que Vero apruebe la demo.
 > **Rumbo actual:** el MVP es una **demo para el cliente** (sin dominio ni datos reales). Hito "Demo" = F1-12 desplegada a staging/demo en `*.workers.dev`.
 > **Modelo y esfuerzo:** ver [`model-guide.md`](model-guide.md). Tareas y AC: [`roadmap.md`](roadmap.md). Plan completo: [`plan.md`](plan.md).
 
@@ -77,7 +77,7 @@ Cierre parcial de <ID>:
 | F0-04b | Seguridad: implementación                   | 🟠 Estándar       | F0-04a aprobada                 | ✅     | 2026-12-31 · PRs #8 y #13               |
 | F1-01  | Tokens, estilos base y tipografías          | 🟠 Estándar       | F0-02                           | ✅     | 2026-12-31 · PR #14                     |
 | F1-02  | Logo SVG, favicons, OG                      | 🟠 Estándar       | F1-01                           | ✅     | 2026-12-31 · PR #15                     |
-| F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ⬜     |                                         |
+| F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ✅     | 2026-12-31 · PR #16                     |
 | F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ⬜     |                                         |
 | F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ⬜     |                                         |
 | F1-06  | Home sin motion                             | 🟠 Estándar       | F1-04, F1-05                    | ⬜     |                                         |
@@ -297,24 +297,26 @@ Spec **aprobada** el 2026-12-22: `specs/001-security-baseline/spec.md` (`Status:
 - **Aprobaciones:** el desarrollador y Vero, el 2026-12-31. No hay un archivo del logo en mejor calidad.
 - **Tagline:** Vero no recuerda el texto completo y delegó la redacción: "Advanced Cleaning and Sanitization" (`src/lib/brand/tagline.ts`). Es texto de la página, no parte de los SVG.
 
-### F1-03 · Layout: BaseLayout, SeoHead, Header, MobileNav, Footer
+### F1-03 · Layout: BaseLayout, SeoHead, Header, MobileNav, Footer — ✅ cerrada 2026-12-31
 
 **Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-02
 
-```text
-Tarea F1-03 — Layout del sitio. Sin SDD.
-Leé CLAUDE.md, docs/plan/plan.md §5.1–5.2 (header y footer), §6.2 y el Anexo A, y F1-03.
+**Qué quedó:**
 
-1. src/config/placeholders.ts con el helper P(key, sample), que devuelve el valor de muestra y lo registra. Después src/config/business.ts según el Anexo A, usando P(). (Esta tarea adelanta lo que el plan ubicaba en F1-04, porque Header y Footer lo necesitan.) El tagline no usa P(): es "Advanced Cleaning and Sanitization", texto definido con Vero; pasalo de src/lib/brand/tagline.ts (que se borra; lo importa src/dev/logo.astro) a business.ts.
-2. BaseLayout: lang en-CA, landmarks y skip link. Importa src/styles/global.css y pone <FontPreloads /> en el <head> (con accent si el acento serif está arriba del pliegue). Pone también <Favicons /> en el <head> y <LogoSprite /> al principio del <body> (F1-02). Pasá src/pages/index.astro a BaseLayout.
-3. SeoHead: recibe title, description, canonical, og y jsonLd por props. La imagen OG por defecto es /og/default.png (1200×630, de F1-02), con URL absoluta.
-4. Header sticky: usa <Logo> (F1-02; con label="" si el link ya tiene nombre accesible); se compacta con scroll-timeline; frosted glass con fallback sólido y respeto de prefers-reduced-transparency; teléfono visible en desktop.
-5. MobileNav con <dialog>: foco inicial, Escape, devolución del foco y bloqueo del scroll sin saltos de layout.
-6. Footer con los datos de business.ts, el logo y el tagline (brand-600 o más oscuro sobre claro: brand-500 no sirve para texto chico).
+- **Datos:** `src/config/business.ts` y `placeholders.ts` (`P(key, sample)` y `placeholders()`, que lista lo registrado). El link de Instagram de muestra es la home de Instagram, porque un usuario inventado podría ser de alguien. `src/config/navigation.ts` tiene los links del menú, `ariaCurrent()` y `QUOTE_HREF`. El tagline pasó a `business.ts`.
+- **`BaseLayout.astro`** (`src/components/layout/`): lo usan todas las páginas. Props: `title` (sin el nombre del sitio), `description`, `canonical`, `og`, `jsonLd`, `noindex` y `accent`. `SeoHead` agrega el nombre del sitio al title, el canonical absoluto y la imagen OG por defecto. `JsonLd.astro` es el único con `set:html`.
+- **Header:** su caja nunca cambia de alto; al scrollear se mueven capas con `transform`. Vidrio al 88 %, con fondo sólido si no hay `backdrop-filter` o si se pide menos transparencia. La navegación completa aparece desde 64rem.
+- **MobileNav:** `<dialog>` modal. `global.css` bloquea el scroll con cualquier `dialog:modal` abierto, así que ContactSheet ya lo hereda.
+- **Páginas mínimas** `/services/`, `/service-areas/`, `/about/`, `/contact/` y `/privacy/`, con `ComingSoon.astro` y `noindex`, para no tener links rotos. Las reemplazan F1-08, F1-09 y F1-10.
+- **`/dev/layout/`:** página interna con contenido largo sobre cada fondo.
+- **Tests:** `tests/e2e/a11y.spec.ts` corre axe sobre todas las páginas de `dist/`, con el menú abierto y cerrado, y suma solo las páginas nuevas. `layout.spec.ts` cubre teclado, menú, CLS, links internos y que el email no esté en `dist/`.
 
-Tests: @axe-core/playwright todavía no está instalado: pedime permiso para agregarlo (respetando la cuarentena de 3 días) y corré axe sobre todas las páginas de dist/. E2e del recorrido completo con teclado; axe con el menú abierto y cerrado; sin CLS al compactarse el header.
-Al terminar: /close-task F1-03.
-```
+**Para tener en cuenta:**
+
+- **Animaciones de scroll:** escribir las propiedades largas (`animation-name`, `animation-timeline`…). El minificador mete `animation-timeline` dentro del atajo `animation` y el navegador descarta la regla. Solo se nota en el build.
+- **Foco debajo del header:** se resuelve con `scroll-margin-top` en `global.css`. Con `scroll-padding` en `<html>`, abrir un diálogo scrollea la página.
+- **WebKit de Playwright** no recorre links con Tab: el recorrido completo con teclado se prueba en Chromium.
+- **Teléfonos en el HTML:** llevan la clase `whitespace-nowrap`, o falla `pnpm validate:html`.
 
 ### F1-04 · Sistema de contacto
 
@@ -324,22 +326,24 @@ Al terminar: /close-task F1-03.
 Tarea F1-04 — Sistema de contacto. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §5.4 (flujo de conversión), §6.2 (ContactSheet y StickyActionBar) y §7.1 (T7), y F1-04 en el roadmap.
 
-1. src/lib/contact/: funciones puras que arman links tel:, sms: (con body), wa.me (con text) y mailto (con subject), con el encoding correcto.
+1. src/lib/contact/ (ya tiene phone.ts, de F1-03, con formatPhone y telHref): funciones puras que arman links tel:, sms: (con body), wa.me (con text) y mailto (con subject), con el encoding correcto.
    - Para sms:, resolvé la sintaxis que funciona en iOS y en Android y documentala.
    - El mensaje precargado depende de la página (servicio o área) y vive en src/i18n/en.ts.
-2. ContactSheet con <dialog>: bottom sheet en mobile (@starting-style) y modal en desktop; foco, Escape y devolución del foco. Muestra todos los canales y el tiempo de respuesta.
+2. ContactSheet con <dialog>: bottom sheet en mobile (@starting-style) y modal en desktop; foco, Escape y devolución del foco. Muestra todos los canales y el tiempo de respuesta. Tomá como modelo MobileNav.astro (F1-03): global.css ya bloquea el scroll con cualquier diálogo modal, y el foco se devuelve a mano porque Safari no enfoca los botones al hacer clic.
+   - "Get a free quote" (header y menú) es hoy un link a QUOTE_HREF (/contact/): que abra el sheet y siga siendo link sin JS. Desde el menú mobile, cerrá el menú antes de abrir el sheet.
 3. StickyActionBar solo en mobile: Call, Text y Quote (Quote abre el sheet).
    - Targets de 48 px o más y safe-area-inset-bottom.
-   - No puede tapar contenido ni el footer.
+   - No puede tapar contenido ni el footer (ni lo que recibe foco: global.css ya usa scroll-margin-top para el header).
+   - safe-area-inset-bottom solo vale algo con viewport-fit=cover en el meta viewport de BaseLayout: agregalo y revisá los bordes en horizontal.
 4. Desktop: número visible con botón "Copy" y aviso aria-live.
-5. Email anti-scraping: nunca en el HTML; se arma al hacer clic a partir de partes ofuscadas en data-attributes. Agregá un test que busque el email en dist/.
+5. Email anti-scraping: nunca en el HTML; se arma al hacer clic a partir de partes ofuscadas en data-attributes. Sumalo también al footer, que hoy no lo tiene. El test que busca el email en dist/ ya existe (tests/e2e/layout.spec.ts).
 6. Atributos data-event en cada CTA (contact_call, contact_sms, contact_whatsapp, contact_email, contact_sheet_open, social_click), para F1-14.
 
 Tests:
 - unitarios de los builders;
-- e2e en Pixel y en iPhone: llamar o escribir a 1 toque desde 3 páginas distintas, y WhatsApp o email a 2 toques;
+- e2e en Pixel (falta el proyecto en playwright.config.ts) y en iPhone: llamar o escribir a 1 toque desde 3 páginas distintas (F1-03 dejó páginas mínimas), y WhatsApp o email a 2 toques;
 - teclado y foco del sheet;
-- axe con el sheet abierto.
+- axe con el sheet abierto (sumalo a tests/e2e/a11y.spec.ts). El recorrido con Tab va solo en Chromium: el WebKit de Playwright no pasa por los links.
 
 Al terminar: /close-task F1-04.
 ```
@@ -358,10 +362,10 @@ Leé CLAUDE.md, docs/plan/plan.md §0, §5.1, §5.3 y el Anexo A, y F1-05.
    - faqs;
    - testimonials: quote, author, area, source, verified.
 2. Contenido de muestra: los 6 servicios de §5.1, las 7 áreas del Anexo A y 6 FAQs, todo con P() o placeholder: true. Copy en inglés canadiense, realista pero claramente de muestra.
-3. Guard de placeholders: reemplazá el stub scripts/check-placeholders.mjs (de F0-02; `pnpm check:placeholders` ya lo llama y acepta --strict). Recorre el registro de P() y las colecciones, lista archivo, campo y valor, y con --strict sale con código 1. Con tests.
+3. Guard de placeholders: reemplazá el stub scripts/check-placeholders.mjs (de F0-02; `pnpm check:placeholders` ya lo llama y acepta --strict). Recorre el registro de P() (placeholders() en src/config/placeholders.ts, que se llena al importar business.ts) y las colecciones, lista archivo, campo y valor, y con --strict sale con código 1. Con tests.
    No hay @types/node en el repo. Si el guard tiene que importar módulos TS de src/ (P(), colecciones), preguntame si agregamos @types/node (y borrás types/node-globals.d.ts) o si lo resolvés de otra forma, por ejemplo corriéndolo con Vite o Vitest.
 4. Variable DEPLOY_ENV (development | preview | staging | production), seteada por el CI. Ojo (F0-03): deploy.yml compila una sola vez en ci.yml y despliega el mismo dist a staging y a production, así que una variable de build no distingue staging de production. Lo que sí se compila aparte es la preview de cada PR: F1-01 lo aprovecha para las páginas /dev/ con DEV_PAGES (ADR-0011), pero eso no separa staging de production. Proponeme una opción antes de implementarla (build aparte para production con el gate, o decidirlo en runtime) y actualizá ADR-0011 si cambia el pipeline. En production, los testimonios y credenciales con verified distinto de true no se renderizan (con test).
-5. DevPlaceholderBadge: visible solo fuera de production, con el conteo y la lista de placeholders.
+5. DevPlaceholderBadge (en BaseLayout.astro): visible solo fuera de production, con el conteo y la lista de placeholders.
 
 Al terminar: /close-task F1-05.
 ```
@@ -374,11 +378,13 @@ Al terminar: /close-task F1-05.
 Tarea F1-06 — Home sin motion. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §4.1–4.3, §4.6 y §5.2, y F1-06.
 
-1. Las 11 secciones de §5.2, como componentes en src/components/sections/, usando tokens, Button (src/components/ui/, de F1-01), business.ts y las colecciones. Sin animaciones todavía (eso es F1-07 y F1-11).
+1. Las 11 secciones de §5.2 (el header y el footer ya están, F1-03) dentro de BaseLayout, como componentes en src/components/sections/, usando tokens, Button (src/components/ui/, de F1-01), business.ts y las colecciones. Sin animaciones todavía (eso es F1-07 y F1-11).
 2. Copy en inglés canadiense: tono cálido y premium, frases cortas, beneficios concretos. No inventes datos: cifras, años y certificaciones salen solo de business.ts. Registrá cada texto en docs/content/copy-review.md para que lo revise Vero.
 3. Imágenes: placeholders neutros (gradiente o SVG) con las proporciones finales hasta F1-12. La imagen del hero ya va con fetchpriority=high y preload.
 4. Reviews y TrustBadges quedan ocultos si no hay datos verificados.
 5. Mobile-first: revisá en 360, 390, 768, 1024 y 1440 px.
+
+Sacale el noindex a src/pages/index.astro: con la meta, Lighthouse no da SEO 100. La demo sigue fuera de los buscadores por el header de *.workers.dev.
 
 Antes de medir: `pnpm lhci` es un stub desde F0-02 (scripts/lhci.mjs). Pedime permiso para agregar @lhci/cli 0.18 (respetando la cuarentena de 3 días), creá lighthouserc.json según plan §10.3 y reemplazá el stub. Creá también docs/quality/budgets.md con el presupuesto de §10.4.
 
@@ -405,7 +411,7 @@ Empezá en plan mode y proponeme el diseño técnico antes de tocar código:
 - cómo lo vas a medir.
 
 Después implementá:
-1. motion.css (ya existe desde F1-01 con las duraciones y su reduced-motion; los easings están en tokens.css): agregá las utilidades .reveal-up y .wipe-in, dentro de @supports (animation-timeline: view()) y con ruta para reduced-motion.
+1. motion.css (ya existe desde F1-01 con las duraciones y su reduced-motion; los easings están en tokens.css): agregá las utilidades .reveal-up y .wipe-in, dentro de @supports (animation-timeline: view()) y con ruta para reduced-motion. Usá las propiedades largas (animation-name, animation-timeline…) y nunca el atajo animation: el minificador mete ahí el timeline y el navegador descarta la regla (F1-03; ver Header.astro). Probalo siempre sobre el build.
 2. Swirl Reveal:
    - las aspas salen de LogoSprite.astro (F1-02): el <symbol> #logo-swirl es el remolino entero; para mover cada aspa por separado, usá #logo-blade con <use>. Van en una capa aria-hidden sobre la imagen ya pintada;
    - solo transform y opacity, ≤ 1.1 s, con el easing de los tokens;
@@ -431,9 +437,9 @@ Al terminar: /close-task F1-07.
 Tarea F1-08 — Páginas de servicios con view transitions. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §5.3, §4.5 (momento 5) y §9.2, y F1-08.
 
-1. /services/ (índice) y /services/[slug]/ desde la colección, con la plantilla de §5.3 y breadcrumbs.
+1. /services/ (índice) y /services/[slug]/ desde la colección, con la plantilla de §5.3 y breadcrumbs. Reemplazan la página mínima src/pages/services/index.astro (F1-03): sacá también su noindex. Sumá el desplegable de servicios al header y al menú mobile (hoy "Services" es un link simple, en src/config/navigation.ts), usable con teclado.
 2. View Transitions cross-document nativas (@view-transition { navigation: auto }), con un view-transition-name único por servicio (tarjeta ↔ hero). Sin ClientRouter. Con reduced-motion, la transición no se anima. El view-transition-name no puede ir en un atributo style="": la CSP lo bloquea (spec 001, FR-2). Va en una regla CSS por servicio, dentro de un <style> que Astro hashea.
-3. JSON-LD Service y BreadcrumbList tipados con schema-dts, referenciando el @id del negocio.
+3. JSON-LD Service y BreadcrumbList tipados con schema-dts (dependencia nueva: pedime permiso), referenciando el @id del negocio. Los builders van en src/lib/seo/json-ld.ts y se pasan por la prop jsonLd de BaseLayout.
 4. CTA con mensaje precargado que nombra el servicio (usa src/lib/contact).
 
 Verificación: e2e del mensaje precargado; JSON-LD válido; prueba manual en Chrome, Safari y Firefox; Lighthouse sobre una página de servicio.
@@ -453,6 +459,7 @@ Leé CLAUDE.md, docs/plan/plan.md §5.1, §5.2 (sección 8) y §9.2, y F1-09.
 3. /contact: todos los canales (reusá ContactSheet y src/lib/contact), horarios, tiempo de respuesta y redes.
 4. 404 con links útiles y tono de marca.
 
+/about, /service-areas y /contact ya existen como páginas mínimas (F1-03): reemplazalas y sacales el noindex. Si ya nadie usa src/components/sections/ComingSoon.astro, borralo.
 Reusá los componentes existentes; no crees variantes nuevas si no hacen falta.
 Verificación: axe 0 y Lighthouse en verde en las 4 páginas.
 Al terminar: /close-task F1-09.
@@ -474,7 +481,7 @@ Leé CLAUDE.md, docs/plan/plan.md §8 completo y docs/adr/0006, y F1-10.
    - dónde quejarse (OIPC BC y OPC);
    - fecha de vigencia.
 2. Dejá preparada una sección "Quote requests", oculta hasta la Fase 2.
-3. Footer: link a Privacy y © con la razón social (P()).
+3. Footer: el link a Privacy y el © con la razón social ya están (F1-03); verificalos. Reemplazá la página mínima src/pages/privacy/index.astro, sin su noindex, y borrá src/components/sections/ComingSoon.astro si ya nadie lo usa.
 4. Al final, listame qué afirmaciones dependen de datos sin confirmar y cuáles convendría que revise un profesional.
 
 Al terminar: /close-task F1-10.
@@ -490,7 +497,7 @@ Leé CLAUDE.md, docs/plan/plan.md §4.4–4.5 (momentos 2, 3, 4, 6 y 7) y F1-11.
 
 Implementá:
 - squeegee wipe en las imágenes de sección (clip-path con view());
-- giro del remolino del header con scroll();
+- giro del remolino del header con scroll(). En Header.astro el logo entero ya se achica con scroll() (keyframes header-logo): el giro va solo sobre el remolino, y en propiedades largas, no en el atajo animation (el minificador lo rompe, F1-03);
 - glint y press en los CTAs (en src/components/ui/Button.astro, que ya tiene los estados de color; mostralos en /dev/styleguide);
 - línea de "How it works" con stroke-dashoffset y view();
 - resorte del ContactSheet con linear().
@@ -535,13 +542,13 @@ Al terminar: /close-task F1-12.
 Tarea F1-13 — SEO técnico local. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §9.1–9.2 y F1-13.
 
-1. Title y description únicos por página (patrón de §9.1), con un test que recorra dist/ y verifique unicidad y largo.
-2. @astrojs/sitemap, robots.txt, canonical absoluto, og:locale e imágenes OG por tipo de página. La base es /og/default.png, un PNG commiteado que dibuja scripts/build-logo.mjs con Playwright (F1-02): sumá ahí las variantes antes de agregar una dependencia.
+1. SeoHead (F1-03) ya pone title con el nombre del sitio, description, canonical absoluto, og:* y og:locale; falta completar y verificar. Title y description únicos por página (patrón de §9.1), con un test que recorra dist/ y verifique unicidad y largo.
+2. @astrojs/sitemap (dependencia nueva: pedime permiso), robots.txt e imágenes OG por tipo de página. La base es /og/default.png, un PNG commiteado que dibuja scripts/build-logo.mjs con Playwright (F1-02): sumá ahí las variantes antes de agregar una dependencia.
 3. JSON-LD:
    - HomeAndConstructionBusiness: @id estable, address sin calle, areaServed y horarios desde business.ts;
-   - WebSite;
+   - WebSite (ya está en la home: websiteJsonLd en src/lib/seo/json-ld.ts);
    - revisá Service y BreadcrumbList de F1-08.
-4. noindex por header solo en preview y staging; verificá que production no lo tenga. Desde F0-03, public/_headers lo pone en todo *.workers.dev; con dominio (F0-01b), staging.<dominio> necesita su propia regla.
+4. noindex por header solo en preview y staging; verificá que production no lo tenga, y que ninguna página pública conserve la prop noindex de BaseLayout. Desde F0-03, public/_headers lo pone en todo *.workers.dev; con dominio (F0-01b), staging.<dominio> necesita su propia regla.
 
 Verificación: Rich Results Test o validador de schema.org sobre el HTML (si no tenés acceso, pegame el JSON-LD y lo valido yo); Lighthouse SEO 100.
 Al terminar: /close-task F1-13.
@@ -891,3 +898,4 @@ Revisión trimestral del plan y los prompts. Leé docs/plan/plan.md, docs/plan/s
 | 2026-12-31 | F0-04b | **Línea base de seguridad lista** (spec 001 en `done`; AC-10 diferido a F1-16). Cambios en prompts: F0-04b reemplazado por el resumen de cierre; F0-04a (nota: el escáner se corrió con npm, no con `pnpm dlx`); F1-01 (resolver A-5 con las primeras fuentes y no usar `style=""` en la styleguide); F1-16 (en producción se esperan unos 130 puntos de Observatory, no 145); OP-M (revisar los vencimientos de credenciales). Por qué: el token de deploy ahora vence el 2027-06-23, y parte del puntaje de staging es mérito de `workers.dev`. Roadmap F0-04 con sus AC tildados; plan §7.2 sin `preload` en la rampa de HSTS, como decidió la spec.                                                                                                                                                                                                                                                                                                                                                                                                |
 | 2026-12-31 | F1-01  | **Tokens, tipografías y styleguide listos.** Cambios en prompts: F1-01 reemplazado por el resumen de cierre; F1-02 (dónde va `/dev/logo`, colores y `style=""` en los SVG); F1-03 (`global.css` y `FontPreloads` en BaseLayout, pedir `@axe-core/playwright`); F1-05 (la preview se compila aparte, staging y production no); F1-06 y F1-11 (usar `Button`); F1-07 (`motion.css` ya existe). Por qué: la Fonts API de Astro escribe un `<style>` antes de la meta CSP (A-5 refutado en parte), así que las fuentes se declaran en `fonts.css`; y las páginas `/dev/` existen solo en local y en la preview (`DEV_PAGES`, ADR-0011) para no romper el build único de staging y production. Roadmap F1-01 con sus AC tildados; plan §4.2, §4.3, §6.1 y §11.1, ADR-0003 y ADR-0011 actualizados.                                                                                                                                                                                                                                                          |
 | 2026-12-31 | F1-02  | **Logo en SVG, favicons y OG base listos.** Cambios en prompts: F1-02 reemplazado por el resumen de cierre; F1-03 (`Favicons`, `LogoSprite` y `Logo` en el layout, OG por defecto, tagline a `business.ts` sin `P()`); F1-07 (ids del remolino y de cada aspa); F1-13 (las variantes OG salen de `build-logo.mjs`). Por qué: el logo tiene una sola fuente de geometría y Vero lo aprobó, con el tagline incluido. Roadmap F1-02 con sus AC tildados; plan §0, §11.1, preguntas para Vero y Anexo A actualizados.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 2026-12-31 | F1-03  | **Layout listo**, aprobado por el desarrollador. Cambios en prompts: F1-03 reemplazado por el resumen de cierre; F1-04 (`phone.ts` y el test del email ya existen, el sheet hereda el bloqueo del scroll, CTA con `QUOTE_HREF`, email en el footer, `viewport-fit=cover`, proyecto Pixel); F1-05 (`placeholders()` y dónde va el badge); F1-06, F1-08, F1-09 y F1-10 (reemplazan páginas mínimas y sacan su `noindex`; F1-08 suma el desplegable de servicios); F1-07 y F1-11 (animaciones de scroll en propiedades largas); F1-13 (lo que `SeoHead` ya resuelve). Por qué: el menú apunta a páginas que todavía no existían y el CI corta con links rotos; y el minificador rompe el atajo `animation` con timeline. Dependencia nueva: `@axe-core/playwright` 4.14.1. CI: 5 minutos de límite para instalar los navegadores. Roadmap F1-03 con sus AC tildados; plan §4.4, §11.1 y Anexo A, y `CLAUDE.md`, actualizados.                                                                                                                             |

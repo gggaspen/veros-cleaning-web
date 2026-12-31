@@ -1,0 +1,65 @@
+---
+// Internal layout page (F1-03): long content on every background, to see the sticky header, its
+// glass and the menu at work. Only in `pnpm dev` and PR previews: scripts/lib/dev-pages.mjs.
+import BaseLayout from "../components/layout/BaseLayout.astro";
+
+const bands = ["surface", "mist", "ink-900", "brand-600", "surface-2"];
+---
+
+<BaseLayout
+  title="Layout"
+  description="Internal page. Not part of the public site."
+  noindex
+>
+  <div class="band surface">
+    <h1>Layout</h1>
+    <p>
+      Internal page. Scroll to see the header get compact over each background.
+    </p>
+  </div>
+  {bands.map((band) => (
+    <section class:list={["band", band]}>
+      <h2>Header over {band}</h2>
+      {[1, 2, 3].map(() => (
+        <p>
+          Sample text, so there is something to read through the glass. It says
+          nothing about the business and never reaches the public site.
+        </p>
+      ))}
+    </section>
+  ))}
+</BaseLayout>
+
+<style>
+  .band {
+    display: grid;
+    gap: 1.5rem;
+    padding: var(--section-space)
+      calc(var(--gutter) + max(0px, (100% - var(--container-max)) / 2));
+  }
+  h1 {
+    font-size: var(--text-step-5);
+    line-height: var(--text-step-5--line-height);
+  }
+  h2 {
+    font-size: var(--text-step-3);
+    line-height: var(--text-step-3--line-height);
+  }
+  p {
+    max-width: 65ch;
+  }
+  .mist {
+    background-color: var(--color-mist);
+  }
+  .surface-2 {
+    background-color: var(--color-surface-2);
+  }
+  .ink-900 {
+    background-color: var(--color-ink-900);
+    color: var(--color-surface);
+  }
+  .brand-600 {
+    background-color: var(--color-brand-600);
+    color: var(--color-surface);
+  }
+</style>
