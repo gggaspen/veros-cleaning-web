@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import type { AstroUserConfig } from "astro";
+import { deployEnv } from "./scripts/lib/deploy-env.mjs";
 import { devPages } from "./scripts/lib/dev-pages.mjs";
 import { metaCspDirectiveList } from "./scripts/lib/security-policy.mjs";
 
@@ -15,7 +16,7 @@ export default defineConfig({
   site: "https://veros-cleaning-web-staging.gggaspen.workers.dev",
   output: "static",
   trailingSlash: "always",
-  integrations: [devPages(process.env["DEV_PAGES"])],
+  integrations: [deployEnv(), devPages(process.env["DEV_PAGES"])],
   security: {
     // Meta CSP with hashes of every bundled script and style (spec 001 FR-1). The other half of
     // the policy (frame-ancestors, base-uri, ...) is a header in public/_headers (FR-3).

@@ -1,0 +1,11 @@
+{
+  "placeholder": true,
+  "order": 3,
+  "quote": "Sample review 3. Not a real opinion.",
+  "author": "Sample client 3",
+  "area": "Sample area",
+  "source": {
+    "name": "Sample source"
+  },
+  "verified": false
+}

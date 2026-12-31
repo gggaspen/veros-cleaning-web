@@ -65,6 +65,31 @@ describe("GitHub Actions workflows", () => {
   });
 });
 
+// ADR-0011: the build hides unverified data only if it is told that it is for production.
+describe("DEPLOY_ENV", () => {
+  const read = (name: string) =>
+    (workflows[`/.github/workflows/${name}`] ?? "").replace(/\s+/g, " ");
+  const main = "github.event_name == 'push' && github.ref == 'refs/heads/main'";
+
+  it("is staging only in the run that deploys staging, and production in the rest", () => {
+    const deploy = read("deploy.yml");
+    expect(deploy).toContain(
+      `deploy_env: \${{ ${main} && 'staging' || 'production' }}`,
+    );
+    expect(deploy).toContain(`name: staging needs: ci if: ${main} runs-on`);
+  });
+
+  it("reaches the build of ci.yml, without a default that could hide a mistake", () => {
+    const ci = read("ci.yml");
+    expect(ci).toMatch(
+      /deploy_env: description: .+? type: string required: true/,
+    );
+    expect(ci).toContain(
+      "DEPLOY_ENV: ${{ github.event_name == 'pull_request' && 'staging' || inputs.deploy_env }}",
+    );
+  });
+});
+
 describe("pnpm-workspace.yaml", () => {
   it("keeps the quarantine of at least 3 days", () => {
     const minutes = Number(/^minimumReleaseAge:\s*(\d+)/m.exec(workspace)?.[1]);

@@ -1,0 +1,33 @@
+{
+  "placeholder": true,
+  "order": 6,
+  "title": "Office Cleaning",
+  "summary": "A clean, welcoming workplace for your team and your clients.",
+  "included": [
+    "Desks and shared surfaces wiped down",
+    "Washrooms cleaned and sanitized",
+    "Kitchen or break room cleaned",
+    "Floors vacuumed and mopped",
+    "Garbage and recycling taken out"
+  ],
+  "notIncluded": [
+    "Exterior windows",
+    "Carpet shampooing",
+    "Industrial or medical cleaning"
+  ],
+  "idealFor": ["Small offices", "Studios and front desks", "Retail spaces"],
+  "faqs": [
+    {
+      "question": "Can you come outside business hours?",
+      "answer": "Tell us when your office is quiet, and we will look for a time that works for your team."
+    },
+    {
+      "question": "Does someone need to be there to let you in?",
+      "answer": "We will agree on access with you before the first visit."
+    }
+  ],
+  "seo": {
+    "title": "Office Cleaning in Langley",
+    "description": "Cleaning for small offices, studios and shops in Langley, BC and nearby. Ask Vero's Cleaning for a free quote."
+  }
+}

@@ -3,6 +3,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { distPagePaths } from "../../scripts/lib/dist-pages.mjs";
+import { settled } from "../support/settled";
 
 const TAGS = [
   "wcag2a",
@@ -69,11 +70,7 @@ for (let group = 0; group < GROUPS; group++) {
         const dialog = page.getByRole("dialog", { name: dialogName });
         await expect(dialog).toBeVisible();
         // Contrast is only right once the panel has stopped moving.
-        await dialog.evaluate((el) =>
-          Promise.all(
-            el.getAnimations({ subtree: true }).map((a) => a.finished),
-          ),
-        );
+        await settled(dialog);
         expect.soft(await violations(page), path).toEqual([]);
       }
     });

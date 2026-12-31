@@ -6,6 +6,7 @@ import { business } from "../../src/config/business";
 import { quoteMessage } from "../../src/i18n/en";
 import { smsHref, whatsappHref } from "../../src/lib/contact/links";
 import { telHref } from "../../src/lib/contact/phone";
+import { settled } from "../support/settled";
 
 const DESKTOP = { width: 1280, height: 800 };
 const PATHS = ["/", "/services/", "/about/"];
@@ -15,11 +16,6 @@ const bar = (page: Page) =>
 const sheet = (page: Page) =>
   page.getByRole("dialog", { name: "Get a free quote" });
 const banner = (page: Page) => page.getByRole("banner");
-
-const settled = (dialog: Locator) =>
-  dialog.evaluate((el) =>
-    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
-  );
 
 /**
  * Where the clicks on tel:, sms:, mailto: and wa.me links would go. The navigation is cancelled:

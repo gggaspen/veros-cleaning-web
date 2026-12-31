@@ -1,10 +1,12 @@
 ---
 // Every page of the site uses this: <head>, skip link, header, <main> and footer.
 import "../../styles/global.css";
+import { isProduction } from "../../config/deploy-env";
 import type { QuoteTopic } from "../../i18n/en";
 import type { SeoProps } from "../../lib/seo/meta";
 import LogoSprite from "../brand/LogoSprite.astro";
 import ContactSheet from "./ContactSheet.astro";
+import DevPlaceholderBadge from "./DevPlaceholderBadge.astro";
 import Favicons from "./Favicons.astro";
 import Footer from "./Footer.astro";
 import FontPreloads from "./FontPreloads.astro";
@@ -45,6 +47,7 @@ const { accent = false, topic, ...seo } = Astro.props;
       <slot />
     </main>
     <Footer />
+    {!isProduction && <DevPlaceholderBadge />}
     <StickyActionBar topic={topic} />
     <ContactSheet topic={topic} />
   </body>

@@ -1,6 +1,6 @@
 // Sample data that Vero has not confirmed yet (plan §0, Annex A). Wrap every such value in P():
 // the site shows the sample, and the registry lets `pnpm check:placeholders --strict` stop a
-// production deploy while any is left (F1-05).
+// production deploy while any is left. Entries of src/content/ use `placeholder: true` instead.
 
 export interface Placeholder {
   key: string;

@@ -1,6 +1,7 @@
 // Single source of truth for the business data. Never invent a fact here: anything Vero has not
 // confirmed goes through P(). To confirm one, replace the P() call with the real value.
-import { P } from "./placeholders";
+// The extension lets Node run this file as it is (scripts/check-placeholders.mjs).
+import { P } from "./placeholders.ts";
 
 export type Weekday = "Mo" | "Tu" | "We" | "Th" | "Fr" | "Sa" | "Su";
 
@@ -20,7 +21,7 @@ export interface Socials {
 
 export interface Credential {
   name: string;
-  /** Renders in production only when true, with proof on file. */
+  /** Renders in production only when true, with proof on file: getCredentials(). */
   verified: boolean;
 }
 
@@ -41,15 +42,7 @@ export const business = {
   ]),
   // Service-area business: no street address anywhere on the site.
   address: { locality: "Langley", region: "BC", country: "CA" },
-  areaServed: P("AREAS", [
-    "Langley City",
-    "Township of Langley",
-    "Surrey",
-    "Cloverdale",
-    "White Rock",
-    "Abbotsford",
-    "Maple Ridge",
-  ]),
+  // The areas we serve are a collection: src/content/areas/.
   // The sample is Instagram's home page: a made-up handle could be somebody's account.
   socials: P<Socials>("SOCIALS", {
     instagram: "https://www.instagram.com/",

@@ -27,7 +27,6 @@ describe("business", () => {
         "EMAIL",
         "RESPONSE_TIME",
         "HOURS",
-        "AREAS",
         "SOCIALS",
       ]),
     );

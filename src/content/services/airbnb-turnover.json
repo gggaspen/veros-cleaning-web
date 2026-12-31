@@ -1,0 +1,33 @@
+{
+  "placeholder": true,
+  "order": 5,
+  "title": "Airbnb Turnover Cleaning",
+  "summary": "Quick, consistent cleaning between guests, so every check-in starts fresh.",
+  "included": [
+    "Kitchen and bathrooms cleaned and sanitized",
+    "Beds made with fresh linens",
+    "Towels and basics set out",
+    "Floors vacuumed and mopped",
+    "Garbage and recycling taken out"
+  ],
+  "notIncluded": [
+    "Guest communication",
+    "Buying supplies for guests",
+    "Repairs"
+  ],
+  "idealFor": ["Short-term rental hosts", "Property managers", "Guest suites"],
+  "faqs": [
+    {
+      "question": "Can you clean between a check-out and a check-in on the same day?",
+      "answer": "Send us your calendar and your check-in times, and we will tell you which turnovers we can cover."
+    },
+    {
+      "question": "Do you wash the linens?",
+      "answer": "Tell us how you handle linens today, and we will include it in your quote."
+    }
+  ],
+  "seo": {
+    "title": "Airbnb Turnover Cleaning in Langley",
+    "description": "Turnover cleaning for Airbnb and short-term rentals in Langley, BC and nearby. Fresh for every guest. Ask for a free quote."
+  }
+}
