@@ -23,6 +23,12 @@ export default defineConfig({
       },
     },
     { name: "webkit-iphone", use: { ...devices["iPhone 15"] } },
+    // The contact links are what the site is for: also on an Android phone (F1-04).
+    {
+      name: "chromium-pixel",
+      use: { ...devices["Pixel 7"] },
+      testMatch: /contact\.spec\.ts$/,
+    },
     // Spec 001 FR-8 b: the CSP specs also run on Gecko. Only those, to keep CI time down.
     {
       name: "firefox-security",

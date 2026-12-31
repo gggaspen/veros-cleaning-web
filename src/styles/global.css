@@ -23,12 +23,14 @@
   }
 
   /*
-   * Focus and in-page links never end up under the sticky header. Not scroll-padding on <html>:
-   * focusing the header or an open dialog, which are in that area, would scroll the page.
+   * Focus and in-page links never end up under the sticky header or the action bar. Not
+   * scroll-padding on <html>: focusing the header or an open dialog, which are in that area,
+   * would scroll the page.
    */
   main,
   :is(main, footer) :is(a, button, input, select, textarea, summary, [id]) {
-    scroll-margin-top: calc(var(--header-height) + 1rem);
+    scroll-margin-block: calc(var(--header-height) + 1rem)
+      calc(var(--action-bar-height) + 1rem);
   }
 
   body {

@@ -1,27 +1,36 @@
 ---
 // Every page of the site uses this: <head>, skip link, header, <main> and footer.
 import "../../styles/global.css";
+import type { QuoteTopic } from "../../i18n/en";
 import type { SeoProps } from "../../lib/seo/meta";
 import LogoSprite from "../brand/LogoSprite.astro";
+import ContactSheet from "./ContactSheet.astro";
 import Favicons from "./Favicons.astro";
 import Footer from "./Footer.astro";
 import FontPreloads from "./FontPreloads.astro";
 import Header from "./Header.astro";
 import SeoHead from "./SeoHead.astro";
+import StickyActionBar from "./StickyActionBar.astro";
 
 interface Props extends SeoProps {
   /** The page shows the serif accent above the fold, so its font is preloaded. */
   accent?: boolean;
+  /** Service or area of the page: it goes in the messages that visitors send from it. */
+  topic?: QuoteTopic | undefined;
 }
 
-const { accent = false, ...seo } = Astro.props;
+const { accent = false, topic, ...seo } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en-CA">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- viewport-fit: the page reaches the screen edges, and env(safe-area-inset-*) has a value. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <SeoHead {...seo} />
     <Favicons />
     <FontPreloads accent={accent} />
@@ -36,6 +45,8 @@ const { accent = false, ...seo } = Astro.props;
       <slot />
     </main>
     <Footer />
+    <StickyActionBar topic={topic} />
+    <ContactSheet topic={topic} />
   </body>
 </html>
 

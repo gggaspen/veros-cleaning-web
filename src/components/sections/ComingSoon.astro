@@ -18,7 +18,11 @@ const { title } = Astro.props;
     This page is coming soon. In the meantime, give us a call and we will be
     happy to help.
   </p>
-  <Button class="mt-8 whitespace-nowrap" href={telHref(business.phoneE164)}>
+  <Button
+    class="mt-8 whitespace-nowrap"
+    href={telHref(business.phoneE164)}
+    data-event="contact_call"
+  >
     Call {formatPhone(business.phoneE164)}
   </Button>
 </div>

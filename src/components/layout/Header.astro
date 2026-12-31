@@ -3,10 +3,11 @@
 // logo move with transforms only, so nothing below can shift. The strip that the compact bar
 // leaves free lets clicks through.
 import { business } from "../../config/business";
-import { ariaCurrent, MAIN_NAV, QUOTE_HREF } from "../../config/navigation";
+import { ariaCurrent, MAIN_NAV, QUOTE_LINK } from "../../config/navigation";
 import { formatPhone, telHref } from "../../lib/contact/phone";
 import Logo from "../brand/Logo.astro";
 import Button from "../ui/Button.astro";
+import CopyButton from "../ui/CopyButton.astro";
 import Icon from "../ui/Icon.astro";
 import MobileNav from "./MobileNav.astro";
 
@@ -36,12 +37,22 @@ const { pathname } = Astro.url;
       </ul>
     </nav>
 
-    <a class="phone whitespace-nowrap" href={telHref(business.phoneE164)}>
+    <a
+      class="phone whitespace-nowrap"
+      href={telHref(business.phoneE164)}
+      data-event="contact_call"
+    >
       <Icon name="phone" />
       <span class="sr-only">Call </span>
       {formatPhone(business.phoneE164)}
     </a>
-    <Button class="header-quote whitespace-nowrap" href={QUOTE_HREF}>
+    <CopyButton
+      class="header-copy"
+      text={formatPhone(business.phoneE164)}
+      label="Copy phone number"
+      compact
+    />
+    <Button class="header-quote whitespace-nowrap" {...QUOTE_LINK}>
       Get a free quote
     </Button>
     <MobileNav />
@@ -120,6 +131,7 @@ const { pathname } = Astro.url;
 
   .nav,
   .phone,
+  .bar > :global(.header-copy),
   .bar > :global(.header-quote) {
     display: none;
   }
@@ -173,12 +185,15 @@ const { pathname } = Astro.url;
     color: var(--color-brand-700);
   }
 
-  @media (min-width: 40rem) {
-    .bar > :global(.header-quote) {
-      display: inline-flex;
-    }
+  /* Next to the number, not to the next control. */
+  .bar > :global(.header-copy) {
+    margin-inline: -0.75rem 0.25rem;
   }
-  /* Same breakpoint in MobileNav.astro and tokens.css (--header-height). */
+
+  /*
+   * Same breakpoint in MobileNav.astro, StickyActionBar.astro and tokens.css. Below it, the
+   * action bar has the phone and the quote button.
+   */
   @media (min-width: 64rem) {
     .header {
       --shift: 1rem;
@@ -191,6 +206,15 @@ const { pathname } = Astro.url;
     }
     .phone {
       display: flex;
+    }
+    .bar > :global(.header-quote) {
+      display: inline-flex;
+    }
+  }
+  /* It does not fit before; the contact sheet has it too. */
+  @media (min-width: 72rem) and (scripting: enabled) {
+    .bar > :global(.header-copy) {
+      display: inline-flex;
     }
   }
   @media (min-width: 72rem) {

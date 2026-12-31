@@ -1,0 +1,337 @@
+---
+// Every way to reach the business (plan §5.4). Bottom sheet on phones, centred modal from 40rem.
+// Any link with {...QUOTE_LINK} opens it; without JavaScript that link goes to the contact page.
+// Same dialog rules as MobileNav.astro.
+import { business } from "../../config/business";
+import {
+  quoteEmailSubject,
+  quoteMessage,
+  type QuoteTopic,
+} from "../../i18n/en";
+import { smsHref, whatsappHref } from "../../lib/contact/links";
+import { formatPhone, telHref } from "../../lib/contact/phone";
+import CopyButton from "../ui/CopyButton.astro";
+import Icon from "../ui/Icon.astro";
+import EmailLink from "./EmailLink.astro";
+
+interface Props {
+  topic?: QuoteTopic | undefined;
+}
+
+const { topic } = Astro.props;
+const message = quoteMessage(topic);
+const phone = formatPhone(business.phoneE164);
+const { instagram, facebook } = business.socials;
+---
+
+<dialog
+  class="sheet"
+  id="contact-sheet"
+  aria-labelledby="contact-sheet-title"
+  aria-describedby="contact-sheet-intro"
+>
+  <div class="panel">
+    <div class="top">
+      <h2 id="contact-sheet-title">Get a free quote</h2>
+      <button type="button" class="close" data-close aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </div>
+    <div class="intro" id="contact-sheet-intro">
+      <p>Reach us whichever way is easiest for you.</p>
+      <p class="reply">{business.responseTime}</p>
+    </div>
+
+    <ul>
+      <li>
+        <a
+          class="channel whitespace-nowrap"
+          href={telHref(business.phoneE164)}
+          data-event="contact_call"
+        >
+          <Icon name="phone" />
+          <span>
+            <strong>Call</strong>
+            <span class="detail">{phone}</span>
+          </span>
+        </a>
+        <CopyButton class="sheet-copy" text={phone} label="Copy phone number" />
+      </li>
+      <li>
+        <a
+          class="channel"
+          href={smsHref(business.phoneE164, message)}
+          data-event="contact_sms"
+        >
+          <Icon name="message" />
+          <span>
+            <strong>Text</strong>
+            <span class="detail">We start the message for you</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a
+          class="channel"
+          href={whatsappHref(business.whatsappE164, message)}
+          rel="noopener"
+          data-event="contact_whatsapp"
+        >
+          <Icon name="whatsapp" />
+          <span>
+            <strong>WhatsApp</strong>
+            <span class="detail">We start the message for you</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <EmailLink class="channel" subject={quoteEmailSubject(topic)}>
+          <Icon name="mail" />
+          <span>
+            <strong>Email</strong>
+            <span class="detail" data-email-text>
+              Opens your email app
+            </span>
+          </span>
+        </EmailLink>
+      </li>
+      {instagram && (
+        <li>
+          <a
+            class="channel"
+            href={instagram}
+            rel="noopener"
+            data-event="social_click"
+          >
+            <Icon name="instagram" />
+            <span>
+              <strong>Instagram</strong>
+              <span class="detail">Send us a direct message</span>
+            </span>
+          </a>
+        </li>
+      )}
+      {facebook && (
+        <li>
+          <a
+            class="channel"
+            href={facebook}
+            rel="noopener"
+            data-event="social_click"
+          >
+            <Icon name="facebook" />
+            <span>
+              <strong>Facebook</strong>
+              <span class="detail">Send us a direct message</span>
+            </span>
+          </a>
+        </li>
+      )}
+    </ul>
+  </div>
+</dialog>
+
+<script>
+  const sheet = document.querySelector<HTMLDialogElement>("#contact-sheet");
+
+  if (sheet) {
+    let returnTo: HTMLElement | null = null;
+
+    // On the document, so the links that later pages add work without more code.
+    document.addEventListener("click", (event) => {
+      const { target, button, metaKey, ctrlKey, shiftKey, altKey } = event;
+      // "Open in a new tab" and the like stay with the browser.
+      if (button !== 0 || metaKey || ctrlKey || shiftKey || altKey) return;
+      if (!(target instanceof Element)) return;
+      const link = target.closest<HTMLElement>("[data-open-contact]");
+      if (!link) return;
+      event.preventDefault();
+
+      // From the mobile menu: close it first, and give the focus back to the menu's button,
+      // because the link will not be on screen.
+      const menu = link.closest("dialog");
+      menu?.close();
+      returnTo = menu
+        ? document.querySelector<HTMLElement>(`[aria-controls="${menu.id}"]`)
+        : link;
+      sheet.showModal();
+    });
+
+    // The panel fills the dialog, so a click on the dialog itself is a click on the backdrop.
+    // The channels leave it open: the visitor may come back from the other app to try another.
+    sheet.addEventListener("click", ({ target }) => {
+      if (
+        target === sheet ||
+        (target instanceof Element && target.closest("[data-close]"))
+      )
+        sheet.close();
+    });
+    // Safari does not focus links or buttons on click, so its own focus return has nowhere to go.
+    sheet.addEventListener("close", () => {
+      // A rotated tablet can hide the link that opened it: then, the start of the content.
+      const next = returnTo?.checkVisibility()
+        ? returnTo
+        : document.querySelector<HTMLElement>("main");
+      next?.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  .sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background-color: var(--color-surface);
+    color: var(--color-ink-900);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateY(100%);
+    transition:
+      transform var(--duration-medium) var(--ease-out-expo),
+      opacity var(--duration-medium) var(--ease-out-expo),
+      overlay var(--duration-medium) allow-discrete,
+      display var(--duration-medium) allow-discrete;
+  }
+  /* Windows high contrast drops the backdrop and the shadow: draw the edge. */
+  @media (forced-colors: active) {
+    .sheet {
+      border: 1px solid CanvasText;
+    }
+  }
+  .sheet::backdrop {
+    background-color: color-mix(in srgb, var(--color-ink-900) 45%, transparent);
+    opacity: 0;
+    transition:
+      opacity var(--duration-medium) var(--ease-out-expo),
+      overlay var(--duration-medium) allow-discrete,
+      display var(--duration-medium) allow-discrete;
+  }
+  @media (min-width: 40rem) {
+    .sheet {
+      inset: 0;
+      width: 30rem;
+      height: fit-content;
+      margin: auto;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lift);
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+  .sheet[open] {
+    opacity: 1;
+    transform: none;
+  }
+  .sheet[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .sheet[open] {
+      transform: translateY(100%);
+    }
+    .sheet[open]::backdrop {
+      opacity: 0;
+    }
+    @media (min-width: 40rem) {
+      .sheet[open] {
+        opacity: 0;
+        transform: translateY(1rem);
+      }
+    }
+  }
+
+  .panel {
+    padding: 1.25rem var(--gutter) calc(1rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 40rem) {
+    .panel {
+      padding: 1.5rem 1.75rem 1.25rem;
+    }
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  h2 {
+    font-size: var(--text-step-3);
+    line-height: var(--text-step-3--line-height);
+  }
+  .close {
+    display: grid;
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    margin-inline-end: -0.75rem; /* the icon, not its touch area, meets the gutter */
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    place-items: center;
+  }
+  .close:hover {
+    background-color: var(--color-mist);
+  }
+  .intro {
+    margin-block: 0.25rem 1rem;
+    color: var(--color-muted);
+  }
+  .reply {
+    margin-top: 0.25rem;
+    color: var(--color-success-700);
+    font-size: var(--text-step--1);
+    font-weight: 600;
+    line-height: var(--text-step--1--line-height);
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-top: 1px solid var(--color-mist);
+  }
+  /* The email row is the <a> of another component. */
+  li :global(.channel) {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    min-height: 4rem;
+    padding-block: 0.5rem;
+    border-radius: var(--radius-sm);
+    line-height: 1.4;
+    transition: color var(--duration-micro) var(--ease-out-expo);
+  }
+  li :global(.channel:hover) {
+    color: var(--color-brand-700);
+  }
+  li :global(.channel .icon) {
+    color: var(--color-brand-500);
+  }
+  strong {
+    display: block;
+    font-weight: 700;
+  }
+  .detail {
+    display: block;
+    color: var(--color-muted);
+    font-size: var(--text-step--1);
+    overflow-wrap: anywhere;
+  }
+
+  /* Phones call the number; computers rarely can. */
+  li :global(.sheet-copy) {
+    display: none;
+  }
+  @media (min-width: 64rem) and (scripting: enabled) {
+    li :global(.sheet-copy) {
+      display: inline-flex;
+    }
+  }
+</style>

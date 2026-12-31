@@ -71,14 +71,29 @@
 :root {
   /* Fixed: the compact header is drawn with transforms. The page scrolls below it. */
   --header-height: 4.5rem;
+  /* Call, Text and Quote at the bottom of small screens: StickyActionBar.astro. */
+  --action-bar-height: calc(4.25rem + env(safe-area-inset-bottom));
   --container-max: 76rem;
-  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+  /* Never narrower than the notch of a phone held sideways (viewport-fit=cover). */
+  --gutter: max(
+    clamp(1rem, 0.5rem + 2.5vw, 2rem),
+    env(safe-area-inset-left),
+    env(safe-area-inset-right)
+  );
   --section-space: clamp(4rem, 2.5rem + 6vw, 8rem);
 }
 
-/* Desktop header. Same breakpoint in Header.astro and MobileNav.astro. */
+/* A phone held sideways has little height to spare. */
+@media (max-height: 30rem) {
+  :root {
+    --action-bar-height: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Desktop. Same breakpoint in Header.astro, MobileNav.astro and StickyActionBar.astro. */
 @media (min-width: 64rem) {
   :root {
+    --action-bar-height: 0px;
     --header-height: 5.5rem;
   }
 }

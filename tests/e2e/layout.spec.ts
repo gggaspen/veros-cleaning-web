@@ -139,7 +139,7 @@ test.describe("keyboard", () => {
       await step("Tab");
       if (await last.evaluate((el) => el === document.activeElement)) break;
     }
-    expect(names.slice(0, 8)).toEqual([
+    expect(names.slice(0, 9)).toEqual([
       "Skip to main content",
       "Vero's Cleaning, home",
       "Services",
@@ -147,6 +147,7 @@ test.describe("keyboard", () => {
       "About",
       "Contact",
       "Call (604) 555-0123",
+      "Copy phone number",
       "Get a free quote",
     ]);
     expect(names.at(-1)).toBe("Privacy");
@@ -166,6 +167,13 @@ test.describe("keyboard", () => {
       .locator("[aria-current]");
     await expect(current).toHaveText("Services");
     await expect(current).toHaveAttribute("aria-current", "page");
+
+    // Not only by its colour, also in the menu and the footer.
+    for (const place of ["#menu", "footer"])
+      await expect(page.locator(`${place} [aria-current="page"]`)).toHaveCSS(
+        "text-decoration-line",
+        "underline",
+      );
   });
 });
 
@@ -378,7 +386,7 @@ test.describe("sticky header", () => {
     page,
   }) => {
     await page.goto("/");
-    for (const width of [320, 390, 640, 768, 1024, 1280]) {
+    for (const width of [320, 390, 640, 768, 1024, 1152, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       const overflow = await page.evaluate(
         () =>
@@ -395,6 +403,13 @@ test.describe("sticky header", () => {
       expect(Math.max(...heights), `${String(width)} px`).toBeLessThanOrEqual(
         48,
       );
+      // Too much in the bar pushes the logo out on the left, where nothing scrolls.
+      const { logo, heading } = await page.evaluate(() => {
+        const left = (selector: string) =>
+          document.querySelector(selector)?.getBoundingClientRect().left ?? -1;
+        return { logo: left("header a[href='/']"), heading: left("h1") };
+      });
+      expect(logo, `${String(width)} px`).toBeCloseTo(heading, 0);
     }
   });
 });
