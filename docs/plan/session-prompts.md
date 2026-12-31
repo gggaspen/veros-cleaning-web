@@ -3,7 +3,7 @@
 > **Documento vivo.** Claude lo actualiza al cerrar cada tarea (§2).
 > **Fuente de verdad:** este archivo, `docs/plan/session-prompts.md`, desde F0-02 (2026-12-20). La versión original (`_veritoito/prompts-sesiones.md`, en OneDrive) quedó archivada.
 >
-> **Última actualización:** 2026-12-31 · **Próxima tarea:** F1-02 (F1-01 cerrada: tokens, tipografías y styleguide). F0-01b sigue en espera hasta que Vero apruebe la demo.
+> **Última actualización:** 2026-12-31 · **Próxima tarea:** F1-03 (F1-02 cerrada: logo, favicons y OG base). F0-01b sigue en espera hasta que Vero apruebe la demo.
 > **Rumbo actual:** el MVP es una **demo para el cliente** (sin dominio ni datos reales). Hito "Demo" = F1-12 desplegada a staging/demo en `*.workers.dev`.
 > **Modelo y esfuerzo:** ver [`model-guide.md`](model-guide.md). Tareas y AC: [`roadmap.md`](roadmap.md). Plan completo: [`plan.md`](plan.md).
 
@@ -76,7 +76,7 @@ Cierre parcial de <ID>:
 | F0-04a | Seguridad: spec                             | 🔴 Crítico        | F0-03                           | ✅     | 2026-12-22 · PR #7                      |
 | F0-04b | Seguridad: implementación                   | 🟠 Estándar       | F0-04a aprobada                 | ✅     | 2026-12-31 · PRs #8 y #13               |
 | F1-01  | Tokens, estilos base y tipografías          | 🟠 Estándar       | F0-02                           | ✅     | 2026-12-31 · PR #14                     |
-| F1-02  | Logo SVG, favicons, OG                      | 🟠 Estándar       | F1-01                           | ⬜     |                                         |
+| F1-02  | Logo SVG, favicons, OG                      | 🟠 Estándar       | F1-01                           | ✅     | 2026-12-31 · PR #15                     |
 | F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ⬜     |                                         |
 | F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ⬜     |                                         |
 | F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ⬜     |                                         |
@@ -282,25 +282,20 @@ Spec **aprobada** el 2026-12-22: `specs/001-security-baseline/spec.md` (`Status:
 
 **Pendiente en otras tareas:** `@axe-core/playwright` no está instalado (se pide en F1-03); acá la accesibilidad se midió con Lighthouse (100).
 
-### F1-02 · Logo SVG, favicons y OG base
+### F1-02 · Logo SVG, favicons y OG base — ✅ cerrada 2026-12-31
 
 **Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-01
 
-```text
-Tarea F1-02 — Logo en SVG, favicons y OG base. Sin SDD.
-Leé CLAUDE.md, docs/plan/plan.md §0 (fila del logo) y §4.1, y F1-02. Mirá src/assets/logo/logo-instagram.jpg.
+**Qué quedó:**
 
-1. Recreá el remolino en SVG: 8 aspas con simetría rotacional, con los colores de los tokens (ink-900, brand-500, silver-300) en el mismo orden que el original. Dibujá una aspa como path y rotala con <use>, con un viewBox limpio. Dejalo también como <symbol> reutilizable (lo usan el header y el Swirl Reveal).
-2. Wordmark "VERO'S CLEANING": proponeme 2 o 3 fuentes OFL parecidas a la del original con una comparación visual, y convertí la elegida a paths. El tagline va separado y marcado como PLACEHOLDER.
-3. Variantes: logo completo (horizontal y apilado), solo el ícono, monocromo navy y monocromo blanco. Optimizá con SVGO; el logo completo tiene que pesar ≤ 6 KB.
-4. favicon.svg, apple-touch-icon de 180 px, site.webmanifest y la plantilla OG de 1200×630 (decidí si es estática o se genera en el build, y justificalo).
-5. Página /dev/logo con el SVG y el JPG lado a lado: src/dev/logo.astro, registrada en scripts/lib/dev-pages.mjs, con estilos en un <style> propio (Tailwind no lee src/dev/). Solo se ve en pnpm dev y en la preview del PR (ADR-0011), así que Vero la aprueba con screenshots o si sumás su email a la política de Access de la preview. Actualizá la lista esperada en tests/e2e/dev-pages.spec.ts y corré los e2e también con DEV_PAGES=true.
-
-Ojo (F1-01): el check anti-hex no mira los .svg, pero sí los .astro. En el SVG inline usá var(--color-*) o currentColor desde CSS; en los archivos sueltos (favicon.svg) van los hex de tokens.css. Un atributo style="" dentro del SVG inline lo bloquea la CSP: revisá la salida de SVGO.
-
-Pedime aprobación visual antes de cerrar y anotá en el PR que Vero también tiene que aprobarlo.
-Al terminar: /close-task F1-02.
-```
+- **Geometría:** `src/lib/brand/logo.ts` es la única fuente: una aspa ajustada a la forma promedio de las ocho del JPG, repetida cada 45°, y el wordmark en Rubik SemiBold (la tipografía del original) pasado a paths. El sitio no carga Rubik.
+- **En las páginas:** `<LogoSprite />` va una vez, al principio del `<body>`, y después `<Logo layout tone label />` (`src/components/brand/`). `layout`: `horizontal`, `stacked` o `icon`; `tone`: `colour`, `navy` o `white`. El tamaño se da con `height` desde CSS. Con `label=""` es decorativo.
+- **Para animar:** `#logo-swirl` es el `<symbol>` del remolino entero y `#logo-blade` es una aspa suelta. Los colores se cambian con `--logo-ink`, `--logo-brand` y `--logo-silver`.
+- **Archivos sueltos:** 9 SVG en `src/assets/logo/` (el más pesado, 4,7 KB), `public/favicon.svg` (las aspas navy pasan a blanco en modo oscuro), `apple-touch-icon.png` y `og/default.png`. Los escribe `node scripts/build-logo.mjs`; un test unitario falla si los SVG no coinciden con la fuente. Los PNG los dibuja el Chromium de Playwright, sin dependencias nuevas.
+- **OG estática:** un PNG commiteado, no generado en el build, porque casi no cambia y rasterizar en el build pide otra dependencia.
+- **`Favicons.astro`:** links del `<head>`. El manifest lleva `crossorigin="use-credentials"` porque, sin cookies, Access lo redirige a su login.
+- **Aprobaciones:** el desarrollador y Vero, el 2026-12-31. No hay un archivo del logo en mejor calidad.
+- **Tagline:** Vero no recuerda el texto completo y delegó la redacción: "Advanced Cleaning and Sanitization" (`src/lib/brand/tagline.ts`). Es texto de la página, no parte de los SVG.
 
 ### F1-03 · Layout: BaseLayout, SeoHead, Header, MobileNav, Footer
 
@@ -310,12 +305,12 @@ Al terminar: /close-task F1-02.
 Tarea F1-03 — Layout del sitio. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §5.1–5.2 (header y footer), §6.2 y el Anexo A, y F1-03.
 
-1. src/config/placeholders.ts con el helper P(key, sample), que devuelve el valor de muestra y lo registra. Después src/config/business.ts según el Anexo A, usando P(). (Esta tarea adelanta lo que el plan ubicaba en F1-04, porque Header y Footer lo necesitan.)
-2. BaseLayout: lang en-CA, landmarks y skip link. Importa src/styles/global.css y pone <FontPreloads /> en el <head> (con accent si el acento serif está arriba del pliegue). Pasá src/pages/index.astro a BaseLayout.
-3. SeoHead: recibe title, description, canonical, og y jsonLd por props.
-4. Header sticky: se compacta con scroll-timeline; frosted glass con fallback sólido y respeto de prefers-reduced-transparency; teléfono visible en desktop.
+1. src/config/placeholders.ts con el helper P(key, sample), que devuelve el valor de muestra y lo registra. Después src/config/business.ts según el Anexo A, usando P(). (Esta tarea adelanta lo que el plan ubicaba en F1-04, porque Header y Footer lo necesitan.) El tagline no usa P(): es "Advanced Cleaning and Sanitization", texto definido con Vero; pasalo de src/lib/brand/tagline.ts (que se borra; lo importa src/dev/logo.astro) a business.ts.
+2. BaseLayout: lang en-CA, landmarks y skip link. Importa src/styles/global.css y pone <FontPreloads /> en el <head> (con accent si el acento serif está arriba del pliegue). Pone también <Favicons /> en el <head> y <LogoSprite /> al principio del <body> (F1-02). Pasá src/pages/index.astro a BaseLayout.
+3. SeoHead: recibe title, description, canonical, og y jsonLd por props. La imagen OG por defecto es /og/default.png (1200×630, de F1-02), con URL absoluta.
+4. Header sticky: usa <Logo> (F1-02; con label="" si el link ya tiene nombre accesible); se compacta con scroll-timeline; frosted glass con fallback sólido y respeto de prefers-reduced-transparency; teléfono visible en desktop.
 5. MobileNav con <dialog>: foco inicial, Escape, devolución del foco y bloqueo del scroll sin saltos de layout.
-6. Footer con los datos de business.ts.
+6. Footer con los datos de business.ts, el logo y el tagline (brand-600 o más oscuro sobre claro: brand-500 no sirve para texto chico).
 
 Tests: @axe-core/playwright todavía no está instalado: pedime permiso para agregarlo (respetando la cuarentena de 3 días) y corré axe sobre todas las páginas de dist/. E2e del recorrido completo con teclado; axe con el menú abierto y cerrado; sin CLS al compactarse el header.
 Al terminar: /close-task F1-03.
@@ -412,7 +407,7 @@ Empezá en plan mode y proponeme el diseño técnico antes de tocar código:
 Después implementá:
 1. motion.css (ya existe desde F1-01 con las duraciones y su reduced-motion; los easings están en tokens.css): agregá las utilidades .reveal-up y .wipe-in, dentro de @supports (animation-timeline: view()) y con ruta para reduced-motion.
 2. Swirl Reveal:
-   - las aspas son el <symbol> de F1-02, en una capa aria-hidden sobre la imagen ya pintada;
+   - las aspas salen de LogoSprite.astro (F1-02): el <symbol> #logo-swirl es el remolino entero; para mover cada aspa por separado, usá #logo-blade con <use>. Van en una capa aria-hidden sobre la imagen ya pintada;
    - solo transform y opacity, ≤ 1.1 s, con el easing de los tokens;
    - se muestra una vez por sesión, con un script mínimo. Astro no hashea los `is:inline` y la CSP bloquea lo que no tenga hash (spec 001, FR-2): o es un `<script>` procesado por Astro, o es un `is:inline` al principio del `<body>` (nunca en el `<head>`) con su hash cargado a mano en `security.csp.scriptDirective.hashes`. El test de 0 violaciones de CSP tiene que seguir en verde;
    - no hay intro con prefers-reduced-motion ni con Save-Data.
@@ -541,7 +536,7 @@ Tarea F1-13 — SEO técnico local. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §9.1–9.2 y F1-13.
 
 1. Title y description únicos por página (patrón de §9.1), con un test que recorra dist/ y verifique unicidad y largo.
-2. @astrojs/sitemap, robots.txt, canonical absoluto, og:locale e imágenes OG por tipo de página.
+2. @astrojs/sitemap, robots.txt, canonical absoluto, og:locale e imágenes OG por tipo de página. La base es /og/default.png, un PNG commiteado que dibuja scripts/build-logo.mjs con Playwright (F1-02): sumá ahí las variantes antes de agregar una dependencia.
 3. JSON-LD:
    - HomeAndConstructionBusiness: @id estable, address sin calle, areaServed y horarios desde business.ts;
    - WebSite;
@@ -895,3 +890,4 @@ Revisión trimestral del plan y los prompts. Leé docs/plan/plan.md, docs/plan/s
 | 2026-12-22 | F0-04a | **Spec 001 aprobada** con las seis recomendaciones (`Status: approved`); F0-04a pasa a ✅. Cambios en prompts: F0-04a (decisiones en lugar del prompt de aprobación); F0-04b (Observatory por el escáner local ya autorizado, contacto de `security.txt` por el reporte privado de GitHub, Firefox en los tests de CSP). Roadmap F0-04: primer AC tildado y último AC sin el contacto de muestra.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 2026-12-31 | F0-04b | **Línea base de seguridad lista** (spec 001 en `done`; AC-10 diferido a F1-16). Cambios en prompts: F0-04b reemplazado por el resumen de cierre; F0-04a (nota: el escáner se corrió con npm, no con `pnpm dlx`); F1-01 (resolver A-5 con las primeras fuentes y no usar `style=""` en la styleguide); F1-16 (en producción se esperan unos 130 puntos de Observatory, no 145); OP-M (revisar los vencimientos de credenciales). Por qué: el token de deploy ahora vence el 2027-06-23, y parte del puntaje de staging es mérito de `workers.dev`. Roadmap F0-04 con sus AC tildados; plan §7.2 sin `preload` en la rampa de HSTS, como decidió la spec.                                                                                                                                                                                                                                                                                                                                                                                                |
 | 2026-12-31 | F1-01  | **Tokens, tipografías y styleguide listos.** Cambios en prompts: F1-01 reemplazado por el resumen de cierre; F1-02 (dónde va `/dev/logo`, colores y `style=""` en los SVG); F1-03 (`global.css` y `FontPreloads` en BaseLayout, pedir `@axe-core/playwright`); F1-05 (la preview se compila aparte, staging y production no); F1-06 y F1-11 (usar `Button`); F1-07 (`motion.css` ya existe). Por qué: la Fonts API de Astro escribe un `<style>` antes de la meta CSP (A-5 refutado en parte), así que las fuentes se declaran en `fonts.css`; y las páginas `/dev/` existen solo en local y en la preview (`DEV_PAGES`, ADR-0011) para no romper el build único de staging y production. Roadmap F1-01 con sus AC tildados; plan §4.2, §4.3, §6.1 y §11.1, ADR-0003 y ADR-0011 actualizados.                                                                                                                                                                                                                                                          |
+| 2026-12-31 | F1-02  | **Logo en SVG, favicons y OG base listos.** Cambios en prompts: F1-02 reemplazado por el resumen de cierre; F1-03 (`Favicons`, `LogoSprite` y `Logo` en el layout, OG por defecto, tagline a `business.ts` sin `P()`); F1-07 (ids del remolino y de cada aspa); F1-13 (las variantes OG salen de `build-logo.mjs`). Por qué: el logo tiene una sola fuente de geometría y Vero lo aprobó, con el tagline incluido. Roadmap F1-02 con sus AC tildados; plan §0, §11.1, preguntas para Vero y Anexo A actualizados.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |

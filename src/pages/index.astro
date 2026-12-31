@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Favicons from "../components/layout/Favicons.astro";
 import FontPreloads from "../components/layout/FontPreloads.astro";
 import { pageTitle } from "../lib/example";
 
@@ -13,6 +14,7 @@ const title = pageTitle();
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
+    <Favicons />
     <FontPreloads />
   </head>
   <body>

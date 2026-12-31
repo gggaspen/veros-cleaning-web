@@ -27,7 +27,9 @@ Stubs that pass until their task lands: `check:placeholders` (F1-05), `lhci` (F1
 - `src/config/business.ts` — single source of truth for name, phone, email, hours, areas, socials. Unknown values use `P()`. (F1-03)
 - `src/content/` + `src/content.config.ts` — services, areas, faqs, testimonials (Zod schemas) (F1-05)
 - `src/components/{ui,sections,layout,forms}` — primitives / page sections / chrome / forms (Phase 2)
-- `src/dev/` — internal pages (`/dev/styleguide/`), only in `pnpm dev` and PR previews. Register them in
+- `src/lib/brand/logo.ts` — logo geometry, single source. Pages use `LogoSprite` + `Logo` (`src/components/brand/`). After
+  changing it, run `node scripts/build-logo.mjs`: it rewrites the logo SVGs, favicon and PNGs. (F1-02)
+- `src/dev/` — internal pages (`/dev/styleguide/`, `/dev/logo/`), only in `pnpm dev` and PR previews. Register them in
   `scripts/lib/dev-pages.mjs`; test them with `DEV_PAGES=true` (ADR-0011).
 - `src/lib/` — pure TS: contact links, schema.org builders, SEO, motion helpers
 - `src/styles/tokens.css` — design tokens (Tailwind 4 `@theme`). The only place raw colours may appear

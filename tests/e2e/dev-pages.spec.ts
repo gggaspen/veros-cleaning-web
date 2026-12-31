@@ -8,14 +8,45 @@ const enabled = process.env["DEV_PAGES"] === "true";
 
 test("dist/ has /dev/ pages only when DEV_PAGES is on", () => {
   const found = distPagePaths().filter((path) => path.startsWith("/dev"));
-  expect(found).toEqual(enabled ? ["/dev/styleguide/"] : []);
+  expect(found).toEqual(enabled ? ["/dev/logo/", "/dev/styleguide/"] : []);
 });
 
-test("the styleguide is only served when DEV_PAGES is on", async ({
-  request,
+for (const path of ["/dev/logo/", "/dev/styleguide/"]) {
+  test(`${path} is only served when DEV_PAGES is on`, async ({ request }) => {
+    const response = await request.get(path);
+    expect(response.status()).toBe(enabled ? 200 : 404);
+  });
+}
+
+test("the logo page draws every version in its colours, without horizontal scroll", async ({
+  page,
 }) => {
-  const response = await request.get("/dev/styleguide/");
-  expect(response.status()).toBe(enabled ? 200 : 404);
+  test.skip(!enabled, "needs DEV_PAGES=true");
+  await page.goto("/dev/logo/");
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  const logos = page.getByRole("img", { name: /^(New logo|Logo|Icon)/ });
+  await expect(logos).toHaveCount(17);
+  for (const logo of await logos.all()) {
+    const box = await logo.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(16);
+    expect(box?.height).toBeGreaterThanOrEqual(16);
+  }
+  const word = (name: string) =>
+    page.getByRole("img", { name, exact: true }).locator(".word").first();
+  await expect(word("Logo, stacked, navy")).toHaveCSS(
+    "fill",
+    "rgb(19, 37, 59)",
+  );
+  await expect(word("Logo, stacked, white")).toHaveCSS(
+    "fill",
+    "rgb(255, 255, 255)",
+  );
 });
 
 test("the styleguide has no horizontal scroll, and keyboard focus is visible", async ({

@@ -1,0 +1,48 @@
+---
+// Shapes that Logo.astro (and the Swirl Reveal, F1-07) draw with <use>. Goes once per page, first
+// in <body>. Reusable ids: #logo-swirl (symbol), #logo-blade, #logo-veros and #logo-cleaning.
+// Colours are custom properties, so each use can repaint them: --logo-ink, --logo-brand, --logo-silver.
+import {
+  BLADE,
+  BLADE_ANGLE,
+  BLADES,
+  LAYOUTS,
+  WORDS,
+} from "../../lib/brand/logo";
+---
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="logo-blade" d={BLADE}></path>
+    <path id="logo-veros" d={WORDS.veros}></path>
+    <path id="logo-cleaning" d={WORDS.cleaning}></path>
+  </defs>
+  <symbol id="logo-swirl" viewBox={LAYOUTS.icon.viewBox}>
+    {BLADES.map((colour, index) => (
+      <use
+        class={colour}
+        href="#logo-blade"
+        transform={`rotate(${String(index * BLADE_ANGLE)})`}
+      />
+    ))}
+  </symbol>
+</svg>
+
+<style>
+  /* Not display: none, which would also hide the shapes in some engines. */
+  .sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+  .ink {
+    fill: var(--logo-ink, var(--color-ink-900));
+  }
+  .brand {
+    fill: var(--logo-brand, var(--color-brand-500));
+  }
+  .silver {
+    fill: var(--logo-silver, var(--color-silver-300));
+  }
+</style>
