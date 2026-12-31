@@ -29,7 +29,8 @@ Checked in the official docs on 2026-12-20:
 
 3. **Access protects the preview and staging Workers** (whole Worker, "All traffic", a policy that admits only the developer; enabled 2026-12-21 on preview and 2026-12-22 on staging). Every `workers.dev` hostname also sends `X-Robots-Tag: noindex, nofollow` (`public/_headers`), and the staging deploy fails if an anonymous request is not redirected to `*.cloudflareaccess.com` (`pnpm smoke <url> access`).
 4. **What CI tested is what gets deployed:** `deploy.yml` calls `ci.yml` and deploys its `dist` artifact to staging and production. Production also runs `check:placeholders --strict`.
-5. One API token (Account › Workers Scripts › Edit, this account only, with an expiry date) stored as `CLOUDFLARE_API_TOKEN` in the GitHub environments `preview`, `staging` and `production`. The account ID is a repository variable.
+5. **Internal pages (`/dev/*`) exist only in `astro dev` and PR previews** (F1-01, 2026-12-31). They live in `src/dev/`, outside `src/pages/`, and `scripts/lib/dev-pages.mjs` gives them a route only in dev or when the build has `DEV_PAGES=true`. Only the `preview` job sets it, and that job already builds its own `dist/`, so point 4 holds. If the variable is forgotten the pages are missing, not public. `tests/unit/dev-pages.test.ts` and `tests/e2e/dev-pages.spec.ts` guard it.
+6. One API token (Account › Workers Scripts › Edit, this account only, with an expiry date) stored as `CLOUDFLARE_API_TOKEN` in the GitHub environments `preview`, `staging` and `production`. The account ID is a repository variable.
 
 ## Consequences
 

@@ -3,7 +3,7 @@
 > **Documento vivo.** Claude lo actualiza al cerrar cada tarea (§2).
 > **Fuente de verdad:** este archivo, `docs/plan/session-prompts.md`, desde F0-02 (2026-12-20). La versión original (`_veritoito/prompts-sesiones.md`, en OneDrive) quedó archivada.
 >
-> **Última actualización:** 2026-12-31 · **Próxima tarea:** F1-01 (F0-04b cerrada: spec 001 en `done`). F0-01b sigue en espera hasta que Vero apruebe la demo.
+> **Última actualización:** 2026-12-31 · **Próxima tarea:** F1-02 (F1-01 cerrada: tokens, tipografías y styleguide). F0-01b sigue en espera hasta que Vero apruebe la demo.
 > **Rumbo actual:** el MVP es una **demo para el cliente** (sin dominio ni datos reales). Hito "Demo" = F1-12 desplegada a staging/demo en `*.workers.dev`.
 > **Modelo y esfuerzo:** ver [`model-guide.md`](model-guide.md). Tareas y AC: [`roadmap.md`](roadmap.md). Plan completo: [`plan.md`](plan.md).
 
@@ -74,8 +74,8 @@ Cierre parcial de <ID>:
 | F0-02  | Scaffold y harness de Claude Code           | 🟠 Estándar       | —                               | ✅     | 2026-12-20 · en `main` vía PR #1        |
 | F0-03  | CI/CD y entornos (demo en workers.dev)      | 🟠 Estándar       | F0-01, F0-02                    | ✅     | 2026-12-22 · PRs #1, #4, #5, #6         |
 | F0-04a | Seguridad: spec                             | 🔴 Crítico        | F0-03                           | ✅     | 2026-12-22 · PR #7                      |
-| F0-04b | Seguridad: implementación                   | 🟠 Estándar       | F0-04a aprobada                 | ✅     | 2026-12-31 · PR #8 y PR de cierre       |
-| F1-01  | Tokens, estilos base y tipografías          | 🟠 Estándar       | F0-02                           | ⬜     |                                         |
+| F0-04b | Seguridad: implementación                   | 🟠 Estándar       | F0-04a aprobada                 | ✅     | 2026-12-31 · PRs #8 y #13               |
+| F1-01  | Tokens, estilos base y tipografías          | 🟠 Estándar       | F0-02                           | ✅     | 2026-12-31 · PR #14                     |
 | F1-02  | Logo SVG, favicons, OG                      | 🟠 Estándar       | F1-01                           | ⬜     |                                         |
 | F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ⬜     |                                         |
 | F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ⬜     |                                         |
@@ -188,7 +188,7 @@ Repo en `C:\dev\veros-cleaning-web`, clonado del remoto vacío de F0-01. `main` 
 - **TypeScript 6.0.3**, no 7.x: `@astrojs/check` y `typescript-eslint` todavía no soportan TS 7.
 - `allowBuilds`: `sharp: true` y `lefthook: false` (el `prepare` ya corre `lefthook install`); `esbuild` se sacó porque Astro 7.5 no lo usa.
 - **Sin `@types/node`:** los scripts de tooling son `.mjs` y `types/node-globals.d.ts` es un shim temporal de `process` para `playwright.config.ts`. Agregar `@types/node` se decide con el usuario (ver F1-05).
-- Stubs que pasan: `check:placeholders` (F1-05), `scripts/check-no-hex.mjs` (F1-01) y `lhci` (F1-06).
+- Stubs que pasan: `check:placeholders` (F1-05), `scripts/check-no-hex.mjs` (real desde F1-01) y `lhci` (F1-06).
 - El pre-commit de lefthook es `piped`: gitleaks corre primero y, si encuentra algo, lint-staged no corre. gitleaks 8.30.1 se instaló con winget y Node 26.15.1 con nvm-windows.
 
 **Prueba en vivo de los hooks** con `claude -p` en el repo (logs en `C:\dev\f0-02-evidence\`):
@@ -261,29 +261,26 @@ Spec **aprobada** el 2026-12-22: `specs/001-security-baseline/spec.md` (`Status:
 - **Observatory en staging:** A+, 145 puntos (`docs/runbook/log.md`). Se corrió con npm en una carpeta aislada y no con `pnpm dlx`, porque el escáner necesita un archivo que baja su `postinstall`. En producción se esperan 130.
 - **Límite conocido:** Observatory no ve las directivas de la meta, así que no detectaría un `'unsafe-inline'` ahí. Eso lo cubren los tests propios.
 
-**Pendiente en otras tareas:** AC-10 (headers en producción) en F1-16, Z1–Z14 en F0-01b y el supuesto A-5 (hashes de la Fonts API) en F1-01.
+**Pendiente en otras tareas:** AC-10 (headers en producción) en F1-16, Z1–Z14 en F0-01b. El supuesto A-5 se resolvió en F1-01: no se usa la Fonts API.
 
 ---
 
 ## 6. Fase 1: MVP estático
 
-### F1-01 · Design tokens, estilos base y tipografías
+### F1-01 · Design tokens, estilos base y tipografías — ✅ cerrada 2026-12-31
 
 **Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F0-02
 
-```text
-Tarea F1-01 — Design tokens, estilos base y tipografías. Sin SDD.
-Leé CLAUDE.md, docs/plan/plan.md §4.2–4.4 y §6.1, y F1-01 en el roadmap.
+**Qué quedó:**
 
-1. src/styles/tokens.css y motion.css según §6.1, y completá global.css (ya existe desde F0-02 con `@import "tailwindcss"` y lo importa src/pages/index.astro). Los valores de la escala fluida son iniciales: ajustalos si la styleguide lo pide y documentá el cambio.
-2. Fonts API de Astro (verificá la sintaxis vigente en Astro 7): Manrope variable e Instrument Serif italic, subset latin, como máximo 2 archivos precargados y fallbacks con métricas ajustadas. Es la primera página con fuentes, así que acá se resuelve el supuesto A-5 de la spec 001: los estilos que genera la Fonts API tienen que quedar cubiertos por los hashes de la CSP y después de la meta. Lo verifica pnpm test:e2e (tests/e2e/security.spec.ts); si falla, frená y avisame, sin aflojar la CSP. Anotá el resultado en A-5 de specs/001-security-baseline/spec.md.
-3. Implementá el check anti-hex en scripts/check-no-hex.mjs (hoy es un stub que pasa y ya está en `pnpm lint`). Es .mjs porque no hay @types/node. Si preferís .ts, preguntame antes de agregar @types/node.
-4. src/lib/design/contrast-pairs.ts con su test unitario (≥ 4.5:1 para texto, ≥ 3:1 para UI y texto grande).
-5. /dev/styleguide, excluida de producción: paleta, escala tipográfica, botones con estados hover, focus, active y disabled, y foco visible. La CSP bloquea los atributos style="": las muestras de color van con clases o con un bloque <style>.
+- **Tokens:** `src/styles/tokens.css` (`@theme static`: todos los tokens existen como variables CSS) y `motion.css` (duraciones y reduced-motion). La paleta y la escala de Tailwind están anuladas: `bg-red-500` o `text-4xl` no generan nada; se usan `text-step-*` y los colores propios. La escala fluida quedó con los valores del plan.
+- **Fuentes:** `src/styles/fonts.css` con los archivos en `src/assets/fonts/` (46,7 KB en total) y fallbacks con métricas ajustadas. `FontPreloads.astro` precarga Manrope y, con `accent`, también Instrument Serif. La utilidad `accent` da el estilo del acento serif.
+- **Sin Fonts API de Astro:** escribe un `<style>` antes de la meta CSP y rompe AC-4 de la spec 001 (A-5).
+- **Checks:** anti-hex real en `pnpm lint` (no mira los SVG) y pares de contraste en `src/lib/design/contrast-pairs.ts`. Un par de colores nuevo se agrega ahí primero. `silver-600` solo cumple 3:1 sobre `surface`.
+- **`src/components/ui/Button.astro`:** primary, secondary y ghost; con `href` es un link. Sin glint ni press (F1-11).
+- **Páginas internas:** viven en `src/dev/` y se registran en `scripts/lib/dev-pages.mjs`. Solo existen en `pnpm dev` y en la preview de cada PR (`DEV_PAGES=true`, ADR-0011). Sus estilos van en un `<style>` propio, porque Tailwind no lee `src/dev/`.
 
-Verificación: AC de F1-01 más screenshots de la styleguide en desktop y mobile para que los revise.
-Al terminar: /close-task F1-01.
-```
+**Pendiente en otras tareas:** `@axe-core/playwright` no está instalado (se pide en F1-03); acá la accesibilidad se midió con Lighthouse (100).
 
 ### F1-02 · Logo SVG, favicons y OG base
 
@@ -297,7 +294,9 @@ Leé CLAUDE.md, docs/plan/plan.md §0 (fila del logo) y §4.1, y F1-02. Mirá sr
 2. Wordmark "VERO'S CLEANING": proponeme 2 o 3 fuentes OFL parecidas a la del original con una comparación visual, y convertí la elegida a paths. El tagline va separado y marcado como PLACEHOLDER.
 3. Variantes: logo completo (horizontal y apilado), solo el ícono, monocromo navy y monocromo blanco. Optimizá con SVGO; el logo completo tiene que pesar ≤ 6 KB.
 4. favicon.svg, apple-touch-icon de 180 px, site.webmanifest y la plantilla OG de 1200×630 (decidí si es estática o se genera en el build, y justificalo).
-5. Página /dev/logo con el SVG y el JPG lado a lado.
+5. Página /dev/logo con el SVG y el JPG lado a lado: src/dev/logo.astro, registrada en scripts/lib/dev-pages.mjs, con estilos en un <style> propio (Tailwind no lee src/dev/). Solo se ve en pnpm dev y en la preview del PR (ADR-0011), así que Vero la aprueba con screenshots o si sumás su email a la política de Access de la preview. Actualizá la lista esperada en tests/e2e/dev-pages.spec.ts y corré los e2e también con DEV_PAGES=true.
+
+Ojo (F1-01): el check anti-hex no mira los .svg, pero sí los .astro. En el SVG inline usá var(--color-*) o currentColor desde CSS; en los archivos sueltos (favicon.svg) van los hex de tokens.css. Un atributo style="" dentro del SVG inline lo bloquea la CSP: revisá la salida de SVGO.
 
 Pedime aprobación visual antes de cerrar y anotá en el PR que Vero también tiene que aprobarlo.
 Al terminar: /close-task F1-02.
@@ -312,13 +311,13 @@ Tarea F1-03 — Layout del sitio. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §5.1–5.2 (header y footer), §6.2 y el Anexo A, y F1-03.
 
 1. src/config/placeholders.ts con el helper P(key, sample), que devuelve el valor de muestra y lo registra. Después src/config/business.ts según el Anexo A, usando P(). (Esta tarea adelanta lo que el plan ubicaba en F1-04, porque Header y Footer lo necesitan.)
-2. BaseLayout: lang en-CA, landmarks y skip link.
+2. BaseLayout: lang en-CA, landmarks y skip link. Importa src/styles/global.css y pone <FontPreloads /> en el <head> (con accent si el acento serif está arriba del pliegue). Pasá src/pages/index.astro a BaseLayout.
 3. SeoHead: recibe title, description, canonical, og y jsonLd por props.
 4. Header sticky: se compacta con scroll-timeline; frosted glass con fallback sólido y respeto de prefers-reduced-transparency; teléfono visible en desktop.
 5. MobileNav con <dialog>: foco inicial, Escape, devolución del foco y bloqueo del scroll sin saltos de layout.
 6. Footer con los datos de business.ts.
 
-Tests: e2e del recorrido completo con teclado; axe con el menú abierto y cerrado; sin CLS al compactarse el header.
+Tests: @axe-core/playwright todavía no está instalado: pedime permiso para agregarlo (respetando la cuarentena de 3 días) y corré axe sobre todas las páginas de dist/. E2e del recorrido completo con teclado; axe con el menú abierto y cerrado; sin CLS al compactarse el header.
 Al terminar: /close-task F1-03.
 ```
 
@@ -366,7 +365,7 @@ Leé CLAUDE.md, docs/plan/plan.md §0, §5.1, §5.3 y el Anexo A, y F1-05.
 2. Contenido de muestra: los 6 servicios de §5.1, las 7 áreas del Anexo A y 6 FAQs, todo con P() o placeholder: true. Copy en inglés canadiense, realista pero claramente de muestra.
 3. Guard de placeholders: reemplazá el stub scripts/check-placeholders.mjs (de F0-02; `pnpm check:placeholders` ya lo llama y acepta --strict). Recorre el registro de P() y las colecciones, lista archivo, campo y valor, y con --strict sale con código 1. Con tests.
    No hay @types/node en el repo. Si el guard tiene que importar módulos TS de src/ (P(), colecciones), preguntame si agregamos @types/node (y borrás types/node-globals.d.ts) o si lo resolvés de otra forma, por ejemplo corriéndolo con Vite o Vitest.
-4. Variable DEPLOY_ENV (development | preview | staging | production), seteada por el CI. Ojo (F0-03): deploy.yml compila una sola vez en ci.yml y despliega el mismo dist a staging y a production, así que una variable de build no distingue staging de production. Proponeme una opción antes de implementarla (build aparte para production con el gate, o decidirlo en runtime) y actualizá ADR-0011 si cambia el pipeline. En production, los testimonios y credenciales con verified distinto de true no se renderizan (con test).
+4. Variable DEPLOY_ENV (development | preview | staging | production), seteada por el CI. Ojo (F0-03): deploy.yml compila una sola vez en ci.yml y despliega el mismo dist a staging y a production, así que una variable de build no distingue staging de production. Lo que sí se compila aparte es la preview de cada PR: F1-01 lo aprovecha para las páginas /dev/ con DEV_PAGES (ADR-0011), pero eso no separa staging de production. Proponeme una opción antes de implementarla (build aparte para production con el gate, o decidirlo en runtime) y actualizá ADR-0011 si cambia el pipeline. En production, los testimonios y credenciales con verified distinto de true no se renderizan (con test).
 5. DevPlaceholderBadge: visible solo fuera de production, con el conteo y la lista de placeholders.
 
 Al terminar: /close-task F1-05.
@@ -380,7 +379,7 @@ Al terminar: /close-task F1-05.
 Tarea F1-06 — Home sin motion. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §4.1–4.3, §4.6 y §5.2, y F1-06.
 
-1. Las 11 secciones de §5.2, como componentes en src/components/sections/, usando tokens, business.ts y las colecciones. Sin animaciones todavía (eso es F1-07 y F1-11).
+1. Las 11 secciones de §5.2, como componentes en src/components/sections/, usando tokens, Button (src/components/ui/, de F1-01), business.ts y las colecciones. Sin animaciones todavía (eso es F1-07 y F1-11).
 2. Copy en inglés canadiense: tono cálido y premium, frases cortas, beneficios concretos. No inventes datos: cifras, años y certificaciones salen solo de business.ts. Registrá cada texto en docs/content/copy-review.md para que lo revise Vero.
 3. Imágenes: placeholders neutros (gradiente o SVG) con las proporciones finales hasta F1-12. La imagen del hero ya va con fetchpriority=high y preload.
 4. Reviews y TrustBadges quedan ocultos si no hay datos verificados.
@@ -411,7 +410,7 @@ Empezá en plan mode y proponeme el diseño técnico antes de tocar código:
 - cómo lo vas a medir.
 
 Después implementá:
-1. motion.css: utilidades .reveal-up y .wipe-in y las variables de motion, todo dentro de @supports (animation-timeline: view()) y con ruta para reduced-motion.
+1. motion.css (ya existe desde F1-01 con las duraciones y su reduced-motion; los easings están en tokens.css): agregá las utilidades .reveal-up y .wipe-in, dentro de @supports (animation-timeline: view()) y con ruta para reduced-motion.
 2. Swirl Reveal:
    - las aspas son el <symbol> de F1-02, en una capa aria-hidden sobre la imagen ya pintada;
    - solo transform y opacity, ≤ 1.1 s, con el easing de los tokens;
@@ -497,7 +496,7 @@ Leé CLAUDE.md, docs/plan/plan.md §4.4–4.5 (momentos 2, 3, 4, 6 y 7) y F1-11.
 Implementá:
 - squeegee wipe en las imágenes de sección (clip-path con view());
 - giro del remolino del header con scroll();
-- glint y press en los CTAs;
+- glint y press en los CTAs (en src/components/ui/Button.astro, que ya tiene los estados de color; mostralos en /dev/styleguide);
 - línea de "How it works" con stroke-dashoffset y view();
 - resorte del ContactSheet con linear().
 Todo CSS-first. Si algo necesita JS, usá Motion mini o inView (verificá la versión) y justificalo.
@@ -895,3 +894,4 @@ Revisión trimestral del plan y los prompts. Leé docs/plan/plan.md, docs/plan/s
 | 2026-12-22 | F0-04a | **Spec de seguridad lista** (`specs/001-security-baseline/spec.md`, `draft`): falta aprobarla, por eso F0-04a queda 🟡. La estrategia CSP del plan (meta + header estático) se confirmó con un sitio de prueba en Chromium, WebKit y Firefox. Cambios en prompts: F0-04a reemplazado por el resumen y el prompt de aprobación; F0-04b reescrito con los FR de la spec (service token de Access, tests remotos, Observatory por el escáner local, `security.txt`, checklist H1–H8); F0-01b (checklist de zona Z1–Z14, regla noindex de `staging.<dominio>`, `Canonical`); F1-07 (Astro no hashea los `is:inline`); F1-08 (`view-transition-name` no puede ir en `style=""`); F1-14 (orígenes en la lista de la spec, los headers de Access no van a terceros); F1-16 (escalón 1 de HSTS, Observatory público y headers contra producción). Por qué: Astro pone la meta al final del `<head>` y no hashea `is:inline`, la CSP bloquea los atributos `style`, y Access impide los chequeos anónimos. Plan §7.2 y roadmap F0-04 con la nota de validación. |
 | 2026-12-22 | F0-04a | **Spec 001 aprobada** con las seis recomendaciones (`Status: approved`); F0-04a pasa a ✅. Cambios en prompts: F0-04a (decisiones en lugar del prompt de aprobación); F0-04b (Observatory por el escáner local ya autorizado, contacto de `security.txt` por el reporte privado de GitHub, Firefox en los tests de CSP). Roadmap F0-04: primer AC tildado y último AC sin el contacto de muestra.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 2026-12-31 | F0-04b | **Línea base de seguridad lista** (spec 001 en `done`; AC-10 diferido a F1-16). Cambios en prompts: F0-04b reemplazado por el resumen de cierre; F0-04a (nota: el escáner se corrió con npm, no con `pnpm dlx`); F1-01 (resolver A-5 con las primeras fuentes y no usar `style=""` en la styleguide); F1-16 (en producción se esperan unos 130 puntos de Observatory, no 145); OP-M (revisar los vencimientos de credenciales). Por qué: el token de deploy ahora vence el 2027-06-23, y parte del puntaje de staging es mérito de `workers.dev`. Roadmap F0-04 con sus AC tildados; plan §7.2 sin `preload` en la rampa de HSTS, como decidió la spec.                                                                                                                                                                                                                                                                                                                                                                                                |
+| 2026-12-31 | F1-01  | **Tokens, tipografías y styleguide listos.** Cambios en prompts: F1-01 reemplazado por el resumen de cierre; F1-02 (dónde va `/dev/logo`, colores y `style=""` en los SVG); F1-03 (`global.css` y `FontPreloads` en BaseLayout, pedir `@axe-core/playwright`); F1-05 (la preview se compila aparte, staging y production no); F1-06 y F1-11 (usar `Button`); F1-07 (`motion.css` ya existe). Por qué: la Fonts API de Astro escribe un `<style>` antes de la meta CSP (A-5 refutado en parte), así que las fuentes se declaran en `fonts.css`; y las páginas `/dev/` existen solo en local y en la preview (`DEV_PAGES`, ADR-0011) para no romper el build único de staging y production. Roadmap F1-01 con sus AC tildados; plan §4.2, §4.3, §6.1 y §11.1, ADR-0003 y ADR-0011 actualizados.                                                                                                                                                                                                                                                          |

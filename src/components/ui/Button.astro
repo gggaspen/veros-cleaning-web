@@ -1,0 +1,98 @@
+---
+// Button or, with `href`, a link that looks like one (plan §6.2).
+// The glint and the press effect arrive with the motion tasks.
+import type { HTMLAttributes } from "astro/types";
+
+interface BaseProps {
+  variant?: "primary" | "secondary" | "ghost";
+  /** Styleguide only: shows the hover or active colours without interaction. */
+  "data-state"?: "hover" | "active";
+}
+
+type Props =
+  | (BaseProps & { href: string } & Omit<HTMLAttributes<"a">, "href">)
+  | (BaseProps & { href?: undefined } & HTMLAttributes<"button">);
+
+const { variant = "primary", class: className, ...rest } = Astro.props;
+const classes = ["button", variant, className];
+---
+
+{rest.href === undefined ? (
+  <button type="button" {...rest} class:list={classes}>
+    <slot />
+  </button>
+) : (
+  <a {...rest} class:list={classes}>
+    <slot />
+  </a>
+)}
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem; /* 48 px touch target (plan §6.2) */
+    padding: 0.625rem 1.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-micro) var(--ease-out-expo),
+      border-color var(--duration-micro) var(--ease-out-expo),
+      color var(--duration-micro) var(--ease-out-expo);
+  }
+
+  .primary {
+    background-color: var(--color-brand-600);
+    color: var(--color-surface);
+  }
+  .primary:is(:hover, [data-state="hover"]) {
+    background-color: var(--color-brand-700);
+  }
+  .primary:is(:active, [data-state="active"]) {
+    background-color: var(--color-ink-900);
+  }
+
+  .secondary {
+    border-color: var(--color-brand-600);
+    background-color: var(--color-surface);
+    color: var(--color-brand-600);
+  }
+  .secondary:is(:hover, [data-state="hover"]) {
+    border-color: var(--color-brand-700);
+    background-color: var(--color-surface-2);
+    color: var(--color-brand-700);
+  }
+  .secondary:is(:active, [data-state="active"]) {
+    border-color: var(--color-ink-900);
+    background-color: var(--color-mist);
+    color: var(--color-ink-900);
+  }
+
+  .ghost {
+    background-color: transparent;
+    color: var(--color-brand-600);
+  }
+  .ghost:is(:hover, [data-state="hover"]) {
+    background-color: var(--color-surface-2);
+    color: var(--color-brand-700);
+  }
+  .ghost:is(:active, [data-state="active"]) {
+    background-color: var(--color-mist);
+    color: var(--color-ink-900);
+  }
+
+  /* Last, so it wins over hover and active. Muted on mist is 6.2:1: still readable. */
+  .button:disabled {
+    border-color: transparent;
+    background-color: var(--color-mist);
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+</style>

@@ -1,0 +1,25 @@
+/*
+ * Motion tokens (plan §4.4, §6.1). Easings live in tokens.css so Tailwind gets `ease-*` utilities.
+ * The scroll utilities (.reveal-up, .wipe-in) arrive in F1-07.
+ */
+
+:root {
+  --duration-micro: 120ms;
+  --duration-short: 200ms;
+  --duration-medium: 320ms;
+  --duration-long: 600ms;
+  --duration-signature: 1000ms;
+}
+
+/*
+ * Reduced motion: every movement is instant. --duration-micro stays: use it only for colour and
+ * opacity (fades up to 150 ms are allowed), never for transforms.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-short: 0ms;
+    --duration-medium: 0ms;
+    --duration-long: 0ms;
+    --duration-signature: 0ms;
+  }
+}

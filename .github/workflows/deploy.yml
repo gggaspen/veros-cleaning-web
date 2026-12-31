@@ -54,7 +54,11 @@ jobs:
           node-version-file: .nvmrc
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
+      # DEV_PAGES adds the internal /dev/ pages (styleguide). Only here: staging and production
+      # deploy the dist/ of ci.yml, which never has them (scripts/lib/dev-pages.mjs).
       - run: pnpm build
+        env:
+          DEV_PAGES: "true"
 
       - name: Upload preview version
         id: upload
