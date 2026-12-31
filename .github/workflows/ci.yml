@@ -44,7 +44,9 @@ jobs:
 
       - run: pnpm validate:html
 
+      # Takes about a minute. It hung once (2026-12-31): fail fast instead of using up the job limit.
       - name: Install Playwright browsers
+        timeout-minutes: 5
         run: pnpm exec playwright install --with-deps chromium webkit firefox
 
       # Rebuilds dist/ and tests it on Chromium and WebKit; the security specs also on Firefox.
