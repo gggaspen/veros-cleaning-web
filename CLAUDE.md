@@ -24,12 +24,14 @@ Stubs that pass until their task lands: `check:placeholders` (F1-05), `lhci` (F1
 
 ## Map
 
-- `src/config/business.ts` — single source of truth for name, phone, email, hours, areas, socials. Unknown values use `P()`. (F1-03)
+- `src/config/business.ts` — single source of truth for name, phone, email, hours, areas, socials. Unknown values use `P()`. Links of
+  the header, menu and footer: `src/config/navigation.ts`. (F1-03)
 - `src/content/` + `src/content.config.ts` — services, areas, faqs, testimonials (Zod schemas) (F1-05)
 - `src/components/{ui,sections,layout,forms}` — primitives / page sections / chrome / forms (Phase 2)
+- `src/components/layout/BaseLayout.astro` — every page uses it; its props are the page's SEO (`SeoHead`). (F1-03)
 - `src/lib/brand/logo.ts` — logo geometry, single source. Pages use `LogoSprite` + `Logo` (`src/components/brand/`). After
   changing it, run `node scripts/build-logo.mjs`: it rewrites the logo SVGs, favicon and PNGs. (F1-02)
-- `src/dev/` — internal pages (`/dev/styleguide/`, `/dev/logo/`), only in `pnpm dev` and PR previews. Register them in
+- `src/dev/` — internal pages (`/dev/styleguide/`, `/dev/logo/`, `/dev/layout/`), only in `pnpm dev` and PR previews. Register them in
   `scripts/lib/dev-pages.mjs`; test them with `DEV_PAGES=true` (ADR-0011).
 - `src/lib/` — pure TS: contact links, schema.org builders, SEO, motion helpers
 - `src/styles/tokens.css` — design tokens (Tailwind 4 `@theme`). The only place raw colours may appear
@@ -58,6 +60,7 @@ Stubs that pass until their task lands: `check:placeholders` (F1-05), `lhci` (F1
 3. Performance budget (docs/quality/budgets.md, from F1-06; until then plan §10.4) is a hard requirement. Check it before adding JS, fonts or images.
 4. Accessibility: WCAG 2.2 AA. Keyboard path, visible focus, semantic HTML first, ARIA last.
 5. Motion: only transform/opacity/clip-path. Wrap scroll effects in `@supports (animation-timeline: view())`.
+   Scroll timelines use longhands, never the `animation` shorthand (the CSS minifier breaks it; see `Header.astro`).
    Every animation has a `prefers-reduced-motion` path. LCP elements (hero image, H1) never start at opacity 0.
 6. Privacy: no cookies, no fingerprinting, no embeds (Maps, Instagram, YouTube) without ADR.
 7. AI images: never depict "our team" or fake before/after. Log every image in `images.manifest.json`.

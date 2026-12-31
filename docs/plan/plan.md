@@ -227,15 +227,15 @@ El MVP es solo en modo claro, porque la marca es "blanco limpio". Los tokens son
 
 ### 4.4 Lenguaje de motion
 
-| Principio                        | Regla                                                                                                                                                                                                        |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Rápido y aireado                 | `--ease-out-expo` `cubic-bezier(.16,1,.3,1)`. Duraciones: micro 120 ms · corta 200 ms · media 320 ms · larga 600 ms · firma ≤ 1.100 ms.                                                                      |
-| Solo propiedades del compositor  | `transform`, `opacity`, `clip-path` y `filter` (este último con moderación). Nunca `width`, `height`, `top` ni `margin`.                                                                                     |
-| Nada bloquea                     | Las animaciones nunca retrasan la interacción ni ocultan contenido sin JS.                                                                                                                                   |
-| Mejora progresiva                | Todo efecto de scroll va dentro de `@supports (animation-timeline: view())`. Es Baseline _newly available_ (Firefox 159, oct-2026), así que los navegadores más viejos ven el contenido estático y completo. |
-| `prefers-reduced-motion: reduce` | Sin desplazamientos ni rotaciones. Como máximo fundidos de ≤ 150 ms. El hero arranca en su estado final.                                                                                                     |
-| Elementos LCP                    | **El H1 y la imagen hero nunca arrancan con `opacity: 0`.** Se pintan en el primer frame y solo se animan capas decorativas encima.                                                                          |
-| Una firma, no veinte             | Un solo momento "wow" fuerte (el hero). El resto son microinteracciones discretas y consistentes.                                                                                                            |
+| Principio                        | Regla                                                                                                                                                                                                                                                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rápido y aireado                 | `--ease-out-expo` `cubic-bezier(.16,1,.3,1)`. Duraciones: micro 120 ms · corta 200 ms · media 320 ms · larga 600 ms · firma ≤ 1.100 ms.                                                                                                                                                                         |
+| Solo propiedades del compositor  | `transform`, `opacity`, `clip-path` y `filter` (este último con moderación). Nunca `width`, `height`, `top` ni `margin`.                                                                                                                                                                                        |
+| Nada bloquea                     | Las animaciones nunca retrasan la interacción ni ocultan contenido sin JS.                                                                                                                                                                                                                                      |
+| Mejora progresiva                | Todo efecto de scroll va dentro de `@supports (animation-timeline: view())`. Es Baseline _newly available_ (Firefox 159, oct-2026), así que los navegadores más viejos ven el contenido estático y completo. Se escribe con propiedades largas: el minificador rompe el atajo `animation` con timeline (F1-03). |
+| `prefers-reduced-motion: reduce` | Sin desplazamientos ni rotaciones. Como máximo fundidos de ≤ 150 ms. El hero arranca en su estado final.                                                                                                                                                                                                        |
+| Elementos LCP                    | **El H1 y la imagen hero nunca arrancan con `opacity: 0`.** Se pintan en el primer frame y solo se animan capas decorativas encima.                                                                                                                                                                             |
+| Una firma, no veinte             | Un solo momento "wow" fuerte (el hero). El resto son microinteracciones discretas y consistentes.                                                                                                                                                                                                               |
 
 ### 4.5 Los momentos "wow" y su costo
 
@@ -740,12 +740,11 @@ veros-cleaning-web/
 ├─ src/
 │  ├─ assets/{images,logo}/
 │  ├─ components/{ui,brand,sections,layout,forms}/
-│  ├─ config/{business.ts,site.ts,placeholders.ts}
+│  ├─ config/{business.ts,navigation.ts,placeholders.ts}
 │  ├─ content/{services,areas,faqs,testimonials}/
 │  ├─ content.config.ts
 │  ├─ i18n/{en.ts,index.ts}
-│  ├─ layouts/BaseLayout.astro
-│  ├─ lib/{contact,schema,seo,motion,design,brand}/
+│  ├─ lib/{contact,seo,motion,design,brand}/   # BaseLayout está en components/layout/ (F1-03)
 │  ├─ pages/
 │  ├─ dev/                       # páginas internas /dev/*: solo en local y en la preview (ADR-0011)
 │  └─ styles/{tokens.css,global.css,motion.css,fonts.css}
@@ -1191,7 +1190,7 @@ export const business = {
     "Maple Ridge",
   ]),
   socials: P("SOCIALS", {
-    instagram: "https://www.instagram.com/PLACEHOLDER",
+    instagram: "https://www.instagram.com/", // sin usuario inventado: podría ser de alguien
     facebook: "",
   }),
   credentials: [] as Credential[], // vacío hasta tener comprobante: nunca con datos de muestra en producción
