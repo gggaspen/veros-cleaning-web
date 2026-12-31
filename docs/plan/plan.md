@@ -509,7 +509,7 @@ frame-src 'none';
 ```
 
 - **Fase 2:** se suma `https://challenges.cloudflare.com` a `script-src` y `frame-src` (Turnstile). Las respuestas generadas por el Worker (Actions) **no** reciben los `_headers`, así que se aplican los mismos headers desde un middleware de Astro.
-- **HSTS en rampa:** 300 s → 1 semana → 1 año más `preload`, recién después de un mes estable y de confirmar que todos los subdominios usan HTTPS.
+- **HSTS en rampa:** 300 s → 1 semana → 1 año, recién después de un mes estable y de confirmar que todos los subdominios usan HTTPS. `preload` queda afuera: necesita su propio ADR (spec 001, FR-5).
 - **Preview y staging:** se agrega `X-Robots-Tag: noindex, nofollow`.
 - Los dominios exactos de Umami y Cloudflare Web Analytics se confirman al implementar F1-14.
 

@@ -3,7 +3,7 @@
 > **Documento vivo.** Claude lo actualiza al cerrar cada tarea (§2).
 > **Fuente de verdad:** este archivo, `docs/plan/session-prompts.md`, desde F0-02 (2026-12-20). La versión original (`_veritoito/prompts-sesiones.md`, en OneDrive) quedó archivada.
 >
-> **Última actualización:** 2026-12-22 · **Próxima tarea:** F0-04b (F0-04a cerrada: spec `specs/001-security-baseline/spec.md` aprobada). F1-01 no depende de F0-04 y puede ir en paralelo.
+> **Última actualización:** 2026-12-31 · **Próxima tarea:** F1-01 (F0-04b cerrada: spec 001 en `done`). F0-01b sigue en espera hasta que Vero apruebe la demo.
 > **Rumbo actual:** el MVP es una **demo para el cliente** (sin dominio ni datos reales). Hito "Demo" = F1-12 desplegada a staging/demo en `*.workers.dev`.
 > **Modelo y esfuerzo:** ver [`model-guide.md`](model-guide.md). Tareas y AC: [`roadmap.md`](roadmap.md). Plan completo: [`plan.md`](plan.md).
 
@@ -74,7 +74,7 @@ Cierre parcial de <ID>:
 | F0-02  | Scaffold y harness de Claude Code           | 🟠 Estándar       | —                               | ✅     | 2026-12-20 · en `main` vía PR #1        |
 | F0-03  | CI/CD y entornos (demo en workers.dev)      | 🟠 Estándar       | F0-01, F0-02                    | ✅     | 2026-12-22 · PRs #1, #4, #5, #6         |
 | F0-04a | Seguridad: spec                             | 🔴 Crítico        | F0-03                           | ✅     | 2026-12-22 · PR #7                      |
-| F0-04b | Seguridad: implementación                   | 🟠 Estándar       | F0-04a aprobada                 | ⬜     |                                         |
+| F0-04b | Seguridad: implementación                   | 🟠 Estándar       | F0-04a aprobada                 | ✅     | 2026-12-31 · PR #8 y PR de cierre       |
 | F1-01  | Tokens, estilos base y tipografías          | 🟠 Estándar       | F0-02                           | ⬜     |                                         |
 | F1-02  | Logo SVG, favicons, OG                      | 🟠 Estándar       | F1-01                           | ⬜     |                                         |
 | F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ⬜     |                                         |
@@ -243,35 +243,25 @@ Spec **aprobada** el 2026-12-22: `specs/001-security-baseline/spec.md` (`Status:
 **Decisiones al aprobar (2026-12-22), todas según lo recomendado:**
 
 1. CSP por meta de Astro + header estático.
-2. Observatory sobre staging a través de Access, con `@mdn/mdn-http-observatory` corrido una vez con `pnpm dlx` (versión exacta, sin sumarlo a `package.json`). Si no pasa Access: apagar Access unos minutos y usar el sitio público.
+2. Observatory sobre staging a través de Access, con `@mdn/mdn-http-observatory` corrido una vez con `pnpm dlx` (versión exacta, sin sumarlo a `package.json`; al final se corrió con npm en una carpeta aislada, ver F0-04b). Si no pasa Access: apagar Access unos minutos y usar el sitio público.
 3. Contacto de `security.txt`: el reporte privado de vulnerabilidades del repo en GitHub, sin contacto de muestra.
 4. Firefox en CI, solo para los tests de seguridad.
 5. Service token con vigencia de un año y rotación anual.
 6. HSTS con un solo valor para todos los entornos; `preload` solo con un ADR propio.
 
-### F0-04b · Línea base de seguridad (implementación)
+### F0-04b · Línea base de seguridad (implementación) — ✅ cerrada 2026-12-31
 
-**Perfil:** 🟠 Estándar → Opus 5.5 · high · **Modo:** normal · **SDD:** sí (spec aprobada) · **Depende de:** F0-04a aprobada
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** sí (`specs/001-security-baseline`, `Status: done`) · **Depende de:** F0-04a
 
-```text
-Tarea F0-04, parte 2: implementar specs/001-security-baseline (status: approved; si sigue en draft, frená y avisame).
-Leé CLAUDE.md y la spec completa. Generá plan.md y tasks.md, mostrámelos y, si estoy de acuerdo, ejecutá tasks.md en orden, una tarea por vez y con tests.
+**Qué quedó:**
 
-Incluye (los números son de la spec):
-- security.csp en astro.config (FR-1) y public/_headers (FR-3, FR-4), con HSTS en el escalón 0 (FR-5). public/_headers ya tiene la regla noindex de *.workers.dev: no la borres.
-- Las reglas de autoría de FR-2 y el cambio de redacción del no negociable 2 de CLAUDE.md (Astro no hashea los is:inline).
-- security.txt (FR-6): el contacto es el reporte privado de vulnerabilidades del repo; guiame para activarlo en GitHub. Y la lista de orígenes permitidos (FR-7), vacía por ahora.
-- Los tests de FR-8 (los de CSP corren en Chromium, WebKit y Firefox; Firefox es un proyecto de Playwright solo para los tests de seguridad): contrato de _headers, CSP sobre el build (0 violaciones, meta primero, canario), contrato de seguridad del repo, headers remotos, iframe y 0 violaciones contra el preview desplegado, security.txt y sin cookies.
-- Detrás de Access (FR-9): guiame para crear el service token y la política Service Auth en las aplicaciones de preview y staging, y para cargar CF_ACCESS_CLIENT_ID y CF_ACCESS_CLIENT_SECRET en los environments preview y staging de GitHub. Los clics los hago yo. Esos headers solo viajan al origen protegido y nunca se imprimen.
-- MDN HTTP Observatory según FR-10: el escáner oficial corrido en local contra staging, a través de Access (decisión 2 de la spec; ya aprobé correr @mdn/mdn-http-observatory una vez con pnpm dlx, con versión exacta y sin sumarlo a package.json).
-- El checklist de FR-11 en docs/runbook/cloudflare-settings.md: H1–H8 con valor, fecha y evidencia (guiame en los pasos del dashboard); Z1–Z14 quedan como pendientes de F0-01b.
+- **Headers y CSP:** `public/_headers` y `security.csp` salen de una sola fuente, `scripts/lib/security-policy.mjs`, que también usan los tests. HSTS en el escalón 0.
+- **Tests:** contrato de `_headers`, `security.txt` y repo en Vitest; CSP, canario y cookies en Chromium, WebKit y Firefox; headers remotos en cada deploy; iframe y CSP con las dos políticas contra cada preview, a través de Access.
+- **Cloudflare:** H1–H8 cerrados en `docs/runbook/cloudflare-settings.md`, con el calendario de rotación. El token de deploy vence el **2027-06-23** y el service token `veros-ci`, el 2027-12-23.
+- **Observatory en staging:** A+, 145 puntos (`docs/runbook/log.md`). Se corrió con npm en una carpeta aislada y no con `pnpm dlx`, porque el escáner necesita un archivo que baja su `postinstall`. En producción se esperan 130.
+- **Límite conocido:** Observatory no ve las directivas de la meta, así que no detectaría un `'unsafe-inline'` ahí. Eso lo cubren los tests propios.
 
-Fase demo: sin dominio, todo se prueba sobre las URLs workers.dev. Confirmá primero los supuestos A-1 a A-5 de la spec; si alguno falla, frená y avisame.
-Al final corré el subagente security-reviewer sobre el diff y resolvé lo bloqueante.
-
-Verificación: AC-1 a AC-17 de la spec (AC-10 queda para F1-16, cuando exista producción) y los AC de F0-04.
-Al terminar: marcá la spec como done y ejecutá /close-task F0-04b.
-```
+**Pendiente en otras tareas:** AC-10 (headers en producción) en F1-16, Z1–Z14 en F0-01b y el supuesto A-5 (hashes de la Fonts API) en F1-01.
 
 ---
 
@@ -286,10 +276,10 @@ Tarea F1-01 — Design tokens, estilos base y tipografías. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §4.2–4.4 y §6.1, y F1-01 en el roadmap.
 
 1. src/styles/tokens.css y motion.css según §6.1, y completá global.css (ya existe desde F0-02 con `@import "tailwindcss"` y lo importa src/pages/index.astro). Los valores de la escala fluida son iniciales: ajustalos si la styleguide lo pide y documentá el cambio.
-2. Fonts API de Astro (verificá la sintaxis vigente en Astro 7): Manrope variable e Instrument Serif italic, subset latin, como máximo 2 archivos precargados y fallbacks con métricas ajustadas.
+2. Fonts API de Astro (verificá la sintaxis vigente en Astro 7): Manrope variable e Instrument Serif italic, subset latin, como máximo 2 archivos precargados y fallbacks con métricas ajustadas. Es la primera página con fuentes, así que acá se resuelve el supuesto A-5 de la spec 001: los estilos que genera la Fonts API tienen que quedar cubiertos por los hashes de la CSP y después de la meta. Lo verifica pnpm test:e2e (tests/e2e/security.spec.ts); si falla, frená y avisame, sin aflojar la CSP. Anotá el resultado en A-5 de specs/001-security-baseline/spec.md.
 3. Implementá el check anti-hex en scripts/check-no-hex.mjs (hoy es un stub que pasa y ya está en `pnpm lint`). Es .mjs porque no hay @types/node. Si preferís .ts, preguntame antes de agregar @types/node.
 4. src/lib/design/contrast-pairs.ts con su test unitario (≥ 4.5:1 para texto, ≥ 3:1 para UI y texto grande).
-5. /dev/styleguide, excluida de producción: paleta, escala tipográfica, botones con estados hover, focus, active y disabled, y foco visible.
+5. /dev/styleguide, excluida de producción: paleta, escala tipográfica, botones con estados hover, focus, active y disabled, y foco visible. La CSP bloquea los atributos style="": las muestras de color van con clases o con un bloque <style>.
 
 Verificación: AC de F1-01 más screenshots de la styleguide en desktop y mobile para que los revise.
 Al terminar: /close-task F1-01.
@@ -612,7 +602,7 @@ Prerrequisitos: demo aprobada por Vero y F0-01b completada (dominio, DNS y email
    - reemplazalos en business.ts, las colecciones, privacy y about;
    - quitá los placeholders;
    - revisá que testimonios y credenciales tengan verified y source.
-3. Con --strict en verde: release v1.0.0 y deploy a producción; www → apex con 301; HSTS en el escalón 1 de la rampa de la spec 001 (FR-5; agendá los escalones 2 y 3 en el runbook). Con producción pública, corré el scan de MDN HTTP Observatory desde su sitio (FR-10) y los tests de headers remotos contra PRODUCTION_URL (AC-10).
+3. Con --strict en verde: release v1.0.0 y deploy a producción; www → apex con 301; HSTS en el escalón 1 de la rampa de la spec 001 (FR-5; agendá los escalones 2 y 3 en el runbook). Con producción pública, corré el scan de MDN HTTP Observatory desde su sitio (FR-10; se esperan unos 130 puntos, menos que los 145 de staging, porque ahí suma el preload de .dev: no es una regresión, ver docs/runbook/log.md) y los tests de headers remotos contra PRODUCTION_URL (AC-10).
 4. Guiame con:
    - Search Console y Bing (verificación por DNS) y el envío del sitemap;
    - el link de Google Business Profile con UTM;
@@ -821,7 +811,7 @@ FRENÁ para aprobación. Al terminar: /close-task <F3-0X>a, agregando al índice
 Mantenimiento mensual <AAAA-MM>. Leé CLAUDE.md y docs/runbook/monthly.md (§13.2 del plan).
 
 1. PRs de Dependabot: mergeá los minor y patch que tengan CI en verde; los major listalos para una sesión aparte (OP-U).
-2. Revisá: resultados de osv y audit, issues abiertos por el workflow semanal, estado de las rampas de HSTS y DMARC, y links rotos. Verificá que no haya checks "Workers Builds" en los PRs (ADR-0011) y si los overrides de pnpm-workspace.yaml ya se pueden sacar.
+2. Revisá: resultados de osv y audit, issues abiertos por el workflow semanal, estado de las rampas de HSTS y DMARC, y links rotos. Verificá que no haya checks "Workers Builds" en los PRs (ADR-0011) y si los overrides de pnpm-workspace.yaml ya se pueden sacar. Mirá el calendario de rotación de docs/runbook/cloudflare-settings.md y avisame si alguna credencial vence en los próximos 60 días (el token de deploy vence el 2027-06-23).
 3. Backups: git bundle y export de la zona DNS (guiame).
 4. Aplicá los cambios de contenido pendientes en docs/content/requests.md.
 5. Lo que requiere mirar dashboards (Cloudflare Security Events, Umami, Search Console, UptimeRobot): decime qué mirar y yo te paso los números.
@@ -904,3 +894,4 @@ Revisión trimestral del plan y los prompts. Leé docs/plan/plan.md, docs/plan/s
 | 2026-12-22 | F0-03  | **CI/CD y entornos listos** (ADR-0011): Wrangler 4, tres Workers, preview y staging detrás de Access, production por tag o dispatch con gate, rollback probado en 9 s. Repo público (branch protection). Cambios en prompts: F0-01 (branch protection resuelta); F0-03 reemplazado por el resumen de cierre; F0-04a y F0-04b (testear detrás de Access: service token y URL para el Observatory; `_headers` ya existe); F1-05 (`DEPLOY_ENV` choca con el build único de `deploy.yml`); F1-13 (noindex ya está en `*.workers.dev`); OP-M (vigilar Workers Builds y overrides); OP-U (sacar el ignore de TS en Dependabot); OP-I (registrar en `log.md`). Por qué: Workers Builds desplegó a production salteándose el gate, Access bloquea los chequeos anónimos y el pipeline despliega un solo build. Roadmap (F0-01, F0-03, nota en F0-04) y plan (repo público) alineados.                                                                                                                                                                          |
 | 2026-12-22 | F0-04a | **Spec de seguridad lista** (`specs/001-security-baseline/spec.md`, `draft`): falta aprobarla, por eso F0-04a queda 🟡. La estrategia CSP del plan (meta + header estático) se confirmó con un sitio de prueba en Chromium, WebKit y Firefox. Cambios en prompts: F0-04a reemplazado por el resumen y el prompt de aprobación; F0-04b reescrito con los FR de la spec (service token de Access, tests remotos, Observatory por el escáner local, `security.txt`, checklist H1–H8); F0-01b (checklist de zona Z1–Z14, regla noindex de `staging.<dominio>`, `Canonical`); F1-07 (Astro no hashea los `is:inline`); F1-08 (`view-transition-name` no puede ir en `style=""`); F1-14 (orígenes en la lista de la spec, los headers de Access no van a terceros); F1-16 (escalón 1 de HSTS, Observatory público y headers contra producción). Por qué: Astro pone la meta al final del `<head>` y no hashea `is:inline`, la CSP bloquea los atributos `style`, y Access impide los chequeos anónimos. Plan §7.2 y roadmap F0-04 con la nota de validación. |
 | 2026-12-22 | F0-04a | **Spec 001 aprobada** con las seis recomendaciones (`Status: approved`); F0-04a pasa a ✅. Cambios en prompts: F0-04a (decisiones en lugar del prompt de aprobación); F0-04b (Observatory por el escáner local ya autorizado, contacto de `security.txt` por el reporte privado de GitHub, Firefox en los tests de CSP). Roadmap F0-04: primer AC tildado y último AC sin el contacto de muestra.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 2026-12-31 | F0-04b | **Línea base de seguridad lista** (spec 001 en `done`; AC-10 diferido a F1-16). Cambios en prompts: F0-04b reemplazado por el resumen de cierre; F0-04a (nota: el escáner se corrió con npm, no con `pnpm dlx`); F1-01 (resolver A-5 con las primeras fuentes y no usar `style=""` en la styleguide); F1-16 (en producción se esperan unos 130 puntos de Observatory, no 145); OP-M (revisar los vencimientos de credenciales). Por qué: el token de deploy ahora vence el 2027-06-23, y parte del puntaje de staging es mérito de `workers.dev`. Roadmap F0-04 con sus AC tildados; plan §7.2 sin `preload` en la rampa de HSTS, como decidió la spec.                                                                                                                                                                                                                                                                                                                                                                                                |
