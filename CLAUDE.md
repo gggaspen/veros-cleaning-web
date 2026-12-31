@@ -29,6 +29,8 @@ Stubs that pass until their task lands: `check:placeholders` (F1-05), `lhci` (F1
 - `src/content/` + `src/content.config.ts` — services, areas, faqs, testimonials (Zod schemas) (F1-05)
 - `src/components/{ui,sections,layout,forms}` — primitives / page sections / chrome / forms (Phase 2)
 - `src/components/layout/BaseLayout.astro` — every page uses it; its props are the page's SEO (`SeoHead`). (F1-03)
+- Contact (F1-04): `src/lib/contact/` builds the links, `src/i18n/en.ts` the prefilled messages. Service and area pages pass `topic` to
+  `BaseLayout`. Quote buttons spread `{...QUOTE_LINK}` (opens `ContactSheet`). Email only through `EmailLink`; every CTA has `data-event`.
 - `src/lib/brand/logo.ts` — logo geometry, single source. Pages use `LogoSprite` + `Logo` (`src/components/brand/`). After
   changing it, run `node scripts/build-logo.mjs`: it rewrites the logo SVGs, favicon and PNGs. (F1-02)
 - `src/dev/` — internal pages (`/dev/styleguide/`, `/dev/logo/`, `/dev/layout/`), only in `pnpm dev` and PR previews. Register them in

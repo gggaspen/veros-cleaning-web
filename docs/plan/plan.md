@@ -329,7 +329,7 @@ flowchart TD
   F -.->|"Fase 2"| L["Formulario de cotización (/quote o en el sheet)"]
 ```
 
-- **Mensajes precargados contextuales:** por ejemplo, en `/services/deep-cleaning/` el SMS dice _"Hi Vero's Cleaning! I'd like a quote for Deep Cleaning. My area is: "_. Bajan la fricción y le dan contexto a Vero. Hay que probar la sintaxis de `sms:` en iOS y Android (F1-04).
+- **Mensajes precargados contextuales:** por ejemplo, en `/services/deep-cleaning/` el SMS dice _"Hi Vero's Cleaning! I'd like a quote for Deep Cleaning. My area is: "_. Bajan la fricción y le dan contexto a Vero. La sintaxis es `sms:+1…?&body=…`, un solo link para los dos sistemas (F1-04): verificada en iOS real; en Android real falta la prueba (F1-15).
 - **El tiempo de respuesta prometido** aparece junto a cada CTA (PLACEHOLDER: "We usually reply within 2 hours").
 - Cada toque en un canal envía un evento a Umami (§9.3).
 

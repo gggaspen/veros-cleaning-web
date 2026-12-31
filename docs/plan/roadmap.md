@@ -95,12 +95,12 @@
 
 **SDD: no** (la lógica es chica y determinística; se cubre con tests unitarios).
 
-- [ ] Usa `business.ts` (creado en F1-03) con datos de muestra (teléfono `+1 604-555-0123`, del rango 555-01XX reservado para ficción)
-- [ ] Tests unitarios de `tel:`, `sms:` (iOS y Android), `wa.me` y `mailto` con encoding correcto y mensaje según la página
-- [ ] E2E en viewport mobile: llamar o escribir a 1 toque desde cualquier página; WhatsApp o email a 2 toques
-- [ ] Desktop: número visible con botón "Copy" y toast accesible (`aria-live`)
-- [ ] El email no aparece en `dist/` (test); se arma al hacer clic
-- [ ] Atributos `data-event` listos para analytics (F1-14)
+- [x] Usa `business.ts` (creado en F1-03) con datos de muestra (teléfono `+1 604-555-0123`, del rango 555-01XX reservado para ficción)
+- [x] Tests unitarios de `tel:`, `sms:` (iOS y Android), `wa.me` y `mailto` con encoding correcto y mensaje según la página
+- [x] E2E en viewport mobile: llamar o escribir a 1 toque desde cualquier página; WhatsApp o email a 2 toques
+- [x] Desktop: número visible con botón "Copy" y toast accesible (`aria-live`)
+- [x] El email no aparece en `dist/` (test); se arma al hacer clic
+- [x] Atributos `data-event` listos para analytics (F1-14)
 
 #### F1-05 · Modelo de contenido y guard de placeholders (1 sesión)
 
