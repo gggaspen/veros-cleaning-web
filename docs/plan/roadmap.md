@@ -67,10 +67,10 @@
 
 **SDD: no** (implementación directa de §4 y §6.1).
 
-- [ ] `tokens.css` según §6.1; el script anti-hex pasa
-- [ ] Manrope e Instrument Serif self-hosteadas, declaradas en `src/styles/fonts.css` (sin la Fonts API: rompe AC-4 de la spec 001): ≤ 2 archivos precargados, ≤ 90 KB y fallback con métricas ajustadas
-- [ ] Test unitario de pares de contraste en verde
-- [ ] Página `/dev/styleguide` (excluida del build de producción) con colores, tipos, botones y estados de foco
+- [x] `tokens.css` según §6.1; el script anti-hex pasa
+- [x] Manrope e Instrument Serif self-hosteadas, declaradas en `src/styles/fonts.css` (sin la Fonts API: rompe AC-4 de la spec 001): ≤ 2 archivos precargados, ≤ 90 KB y fallback con métricas ajustadas
+- [x] Test unitario de pares de contraste en verde
+- [x] Página `/dev/styleguide` (excluida del build de staging y producción; se ve en `pnpm dev` y en la preview de cada PR) con colores, tipos, botones y estados de foco
 
 #### F1-02 · Logo en SVG, favicons y OG base (1 sesión)
 
@@ -125,7 +125,7 @@
 
 **SDD: no.** Es trabajo visual. El riesgo es de performance y se controla con presupuesto y AC medibles, no con una spec.
 
-- [ ] `motion.css` con utilidades (`.reveal-up`, `.wipe-in`), todas dentro de `@supports` y reduced-motion
+- [ ] `motion.css` (creado en F1-01) con utilidades (`.reveal-up`, `.wipe-in`), todas dentro de `@supports` y reduced-motion
 - [ ] Swirl Reveal ≤ 1.1 s, solo `transform` y `opacity` sobre la capa de aspas; se muestra una vez por sesión; se saltea con reduced-motion o `Save-Data`
 - [ ] **El LCP no empeora más de 100 ms respecto de la línea base de F1-06**: el trace de Chrome DevTools MCP muestra el LCP en la imagen pintada en el primer frame
 - [ ] Sin long tasks > 50 ms atribuibles al hero (trace con CPU 4×)

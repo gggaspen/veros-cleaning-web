@@ -339,10 +339,13 @@ flowchart TD
 
 ### 6.1 Tokens (`src/styles/tokens.css`)
 
-```css
-@import "tailwindcss";
+Implementado en F1-01. `tokens.css` tiene el `@theme`, las duraciones están en `motion.css` y las fuentes, en `fonts.css`; `global.css` los importa. La paleta y la escala de Tailwind están anuladas, así que solo existen los valores propios.
 
-@theme {
+```css
+@theme static {
+  --color-*: initial;
+  --text-*: initial;
+
   /* Color: brand (derivado del logo) */
   --color-ink-900: #13253b;
   --color-ink-700: #2a3d55;
@@ -744,7 +747,8 @@ veros-cleaning-web/
 │  ├─ layouts/BaseLayout.astro
 │  ├─ lib/{contact,schema,seo,motion,design}/
 │  ├─ pages/
-│  └─ styles/{tokens.css,global.css,motion.css}
+│  ├─ dev/                       # páginas internas /dev/*: solo en local y en la preview (ADR-0011)
+│  └─ styles/{tokens.css,global.css,motion.css,fonts.css}
 ├─ public/{_headers,favicon.svg,.well-known/security.txt}
 ├─ tests/{unit,e2e}/
 ├─ scripts/{check-placeholders,check-no-hex,run-gitleaks}.mjs   # .mjs: sin @types/node (F0-02)
