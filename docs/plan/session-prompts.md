@@ -3,7 +3,7 @@
 > **Documento vivo.** Claude lo actualiza al cerrar cada tarea (§2).
 > **Fuente de verdad:** este archivo, `docs/plan/session-prompts.md`, desde F0-02 (2026-12-20). La versión original (`_veritoito/prompts-sesiones.md`, en OneDrive) quedó archivada.
 >
-> **Última actualización:** 2026-12-31 · **Próxima tarea:** F1-06 (F1-05 cerrada: modelo de contenido y guard). F0-01b sigue en espera hasta que Vero apruebe la demo.
+> **Última actualización:** 2027-01-01 · **Próxima tarea:** F1-07 (F1-06 cerrada: home sin motion y Lighthouse CI). F0-01b sigue en espera hasta que Vero apruebe la demo.
 > **Rumbo actual:** el MVP es una **demo para el cliente** (sin dominio ni datos reales). Hito "Demo" = F1-12 desplegada a staging/demo en `*.workers.dev`.
 > **Modelo y esfuerzo:** ver [`model-guide.md`](model-guide.md). Tareas y AC: [`roadmap.md`](roadmap.md). Plan completo: [`plan.md`](plan.md).
 
@@ -80,7 +80,7 @@ Cierre parcial de <ID>:
 | F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ✅     | 2026-12-31 · PR #16                     |
 | F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ✅     | 2026-12-31 · PR #17                     |
 | F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ✅     | 2026-12-31 · PR #18                     |
-| F1-06  | Home sin motion                             | 🟠 Estándar       | F1-04, F1-05                    | ⬜     |                                         |
+| F1-06  | Home sin motion                             | 🟠 Estándar       | F1-04, F1-05                    | ✅     | 2027-01-01 · PR #19                     |
 | F1-07  | Sistema de motion y Swirl Reveal            | 🔴 Crítico        | F1-06                           | ⬜     |                                         |
 | F1-08  | Páginas de servicios y view transitions     | 🟠 Estándar       | F1-06                           | ⬜     |                                         |
 | F1-09  | About, Service Areas, Contact, 404          | 🟡 Liviano        | F1-06                           | ⬜     |                                         |
@@ -188,7 +188,7 @@ Repo en `C:\dev\veros-cleaning-web`, clonado del remoto vacío de F0-01. `main` 
 - **TypeScript 6.0.3**, no 7.x: `@astrojs/check` y `typescript-eslint` todavía no soportan TS 7.
 - `allowBuilds`: `sharp: true` y `lefthook: false` (el `prepare` ya corre `lefthook install`); `esbuild` se sacó porque Astro 7.5 no lo usa.
 - **Sin `@types/node`:** los scripts de tooling son `.mjs` y `types/node-globals.d.ts` es un shim temporal de `process` para `playwright.config.ts`. Agregar `@types/node` se decide con el usuario (en F1-05 no hizo falta).
-- Stubs que pasan: `check:placeholders` (real desde F1-05), `scripts/check-no-hex.mjs` (real desde F1-01) y `lhci` (F1-06).
+- Stubs que pasan: `check:placeholders` (real desde F1-05), `scripts/check-no-hex.mjs` (real desde F1-01) y `lhci` (real desde F1-06).
 - El pre-commit de lefthook es `piped`: gitleaks corre primero y, si encuentra algo, lint-staged no corre. gitleaks 8.30.1 se instaló con winget y Node 26.15.1 con nvm-windows.
 
 **Prueba en vivo de los hooks** con `claude -p` en el repo (logs en `C:\dev\f0-02-evidence\`):
@@ -362,32 +362,29 @@ Spec **aprobada** el 2026-12-22: `specs/001-security-baseline/spec.md` (`Status:
 - **Dos builds distintos:** staging muestra el badge y las reseñas de muestra; producción, no. `pnpm build` sin variable es el de producción; para ver la demo, `DEPLOY_ENV=staging`.
 - **Esperar animaciones en los e2e:** usar `tests/support/settled.ts`. La versión anterior fallaba a veces en WebKit.
 
-### F1-06 · Home: estructura y contenido, sin motion
+### F1-06 · Home: estructura y contenido, sin motion — ✅ cerrada 2027-01-01
 
-**Perfil:** 🟠 Estándar → Opus 5.5 · high · **Modo:** plan mode al inicio · **SDD:** no · **Depende de:** F1-04, F1-05
+**Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-04, F1-05
 
-```text
-Tarea F1-06 — Home sin motion. Sin SDD.
-Leé CLAUDE.md, docs/plan/plan.md §4.1–4.3, §4.6 y §5.2, y F1-06.
+**Qué quedó:**
 
-1. Las 11 secciones de §5.2 (el header y el footer ya están, F1-03) dentro de BaseLayout, como componentes en src/components/sections/, usando tokens, Button (src/components/ui/, de F1-01), business.ts y las colecciones, que se leen solo con getServices, getAreas, getFaqs, getTestimonials y getCredentials (src/lib/content/entries.ts, F1-05). Los CTAs de cotización llevan {...QUOTE_LINK} (src/config/navigation.ts), que abre el ContactSheet; el email sale solo de EmailLink.astro, y cada link de contacto lleva su data-event (F1-04). Sin animaciones todavía (eso es F1-07 y F1-11).
-2. Copy en inglés canadiense: tono cálido y premium, frases cortas, beneficios concretos. No inventes datos: cifras, años y certificaciones salen solo de business.ts. Registrá cada texto en docs/content/copy-review.md para que lo revise Vero.
-3. Imágenes: placeholders neutros (gradiente o SVG) con las proporciones finales hasta F1-12. La imagen del hero ya va con fetchpriority=high y preload.
-4. Reviews y TrustBadges: la sección entera, con su título, no se renderiza si getTestimonials() o getCredentials() viene vacío. En producción hoy vienen vacíos los dos; en la demo se ven las 3 reseñas de muestra, que tienen que seguir leyéndose como muestra. Sumá el caso a tests/build/production.test.mjs.
-5. Mobile-first: revisá en 360, 390, 768, 1024 y 1440 px.
+- **Home:** `src/pages/index.astro` con las secciones en `src/components/sections/`: `Hero` (con `TrustBadges`), `ServicesGrid` y `ServiceCard`, `ValueProps`, `ProcessSteps`, `Showcase`, `Testimonials`, `ServiceArea` (con `AreaMap`), `Faq` y `CtaBand`. Ya no tiene `noindex`.
+- **`Section.astro`** (`src/components/ui/`): fondo, ancho, espacio y `<h2>` de cada sección. Props `id`, `lead`, `tone` y `split`; el título va en el slot `title`.
+- **Tarjetas de servicios sin link:** `ServiceCard` acepta `href`, que convierte en clickeable toda la tarjeta. Lo usa F1-08.
+- **"Why Vero's":** 4 motivos en `business.valueProps`, cada uno con su `P()`. Eco, pet-friendly, garantía y mismo equipo no se publican: son preguntas para Vero en `docs/content/copy-review.md`.
+- **Copy:** todos los textos, con su traducción y estado, en `docs/content/copy-review.md`.
+- **Imágenes:** 11 placeholders neutros en `src/assets/images/` (hero 4:3, servicios 3:2, showcase 4:5), dibujados por `node scripts/build-placeholder-images.mjs` y registrados en `images.manifest.json`, con un test que los compara.
+- **Hero:** `src/lib/hero-image.ts` define `src`, `widths` y `sizes` una sola vez, para el `<picture>` y para la precarga (`HeroPreload.astro`, en el slot `head` de `BaseLayout`).
+- **Lighthouse CI:** `@lhci/cli` 0.18.0, `lighthouserc.json` y `scripts/lhci.mjs`. Usa el Chromium de Playwright, juzga la mediana de 3 corridas y no sube nada. Mide solo `/`. `pnpm lhci <url>` mide un sitio público.
+- **Línea base de LCP** en `docs/quality/budgets.md`: 1.485 ms con `pnpm lhci` y 2.060 ms con la red y el procesador frenados de verdad.
+- **Aprobación:** el desarrollador aprobó el aspecto de la home el 2027-01-01.
 
-Sacale el noindex a src/pages/index.astro: con la meta, Lighthouse no da SEO 100. La demo sigue fuera de los buscadores por el header de *.workers.dev.
+**Para tener en cuenta:**
 
-Antes de medir: `pnpm lhci` es un stub desde F0-02 (scripts/lhci.mjs). Pedime permiso para agregar @lhci/cli 0.18 (respetando la cuarentena de 3 días), creá lighthouserc.json según plan §10.3 y reemplazá el stub. Creá también docs/quality/budgets.md con el presupuesto de §10.4.
-
-Verificación:
-- Lighthouse mobile: Perf ≥ 95, A11y 100, SEO 100.
-- Hay dos builds (F1-05): el de staging lleva el badge de datos de muestra y las reseñas; el de producción, no. El CI de los PRs compila staging. El presupuesto se cumple en los dos.
-- Anotá el LCP como LÍNEA BASE en docs/quality/budgets.md (lo usa F1-07), con el build en que lo mediste.
-- Screenshots de mobile y desktop, del build de staging y del de producción, para que los revise.
-
-Al terminar: /close-task F1-06.
-```
+- **LCP e imágenes lisas:** Chrome no cuenta como LCP una imagen con muy pocos bytes por píxel. Por eso el placeholder del hero tiene gotas. La línea base vale solo con esa imagen.
+- **Texto al 200 %:** los teléfonos con `whitespace-nowrap` ensanchan la columna. En botones se usa `CallLabel.astro`. `Section` recorta lo que sobra, así que el desborde no se nota como scroll: lo cubre un test en `home.spec.ts`.
+- **Listas:** `global.css` usa `list-style-type: ""` en lugar de `none`, para que Safari las siga anunciando. Falta confirmarlo con VoiceOver (F1-15).
+- **WebKit de Playwright** no decodifica AVIF y elige WebP. Safari sí lo soporta.
 
 ### F1-07 · Sistema de motion y Swirl Reveal
 
@@ -396,6 +393,8 @@ Al terminar: /close-task F1-06.
 ```text
 Tarea F1-07 — Sistema de motion y Swirl Reveal del hero. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §4.4 (reglas de motion), §4.5 (momento 1) y §10.4, la línea base de LCP en docs/quality/budgets.md y F1-07.
+
+El hero ya existe (F1-06): src/components/sections/Hero.astro, con la imagen en .media; src/lib/hero-image.ts y HeroPreload.astro manejan la precarga, y no hay que tocarlos. En mobile la imagen va arriba del texto, a todo el ancho; en desktop, a la derecha.
 
 Empezá en plan mode y proponeme el diseño técnico antes de tocar código:
 - estructura del SVG y keyframes;
@@ -408,12 +407,13 @@ Después implementá:
 2. Swirl Reveal:
    - las aspas salen de LogoSprite.astro (F1-02): el <symbol> #logo-swirl es el remolino entero; para mover cada aspa por separado, usá #logo-blade con <use>. Van en una capa aria-hidden sobre la imagen ya pintada;
    - solo transform y opacity, ≤ 1.1 s, con el easing de los tokens;
+   - la capa no puede cambiar cuál es el elemento LCP: tiene que seguir siendo la imagen, y el placeholder actual alcanza para medirlo;
    - se muestra una vez por sesión, con un script mínimo. Astro no hashea los `is:inline` y la CSP bloquea lo que no tenga hash (spec 001, FR-2): o es un `<script>` procesado por Astro, o es un `is:inline` al principio del `<body>` (nunca en el `<head>`) con su hash cargado a mano en `security.csp.scriptDirective.hashes`. El test de 0 violaciones de CSP tiene que seguir en verde;
    - no hay intro con prefers-reduced-motion ni con Save-Data.
 3. El H1 y la imagen hero nunca arrancan con opacity 0.
 
 Medición obligatoria con Chrome DevTools MCP (trace mobile, CPU 4×, red 4G):
-- LCP contra la línea base: Δ ≤ 100 ms;
+- LCP contra la línea base: Δ ≤ 100 ms, comparando con la misma herramienta: pnpm lhci contra 1.485 ms (es lo que corta el CI, con tope de 2.000 ms) y, para el trace, medí la home antes y después de tu cambio. Las corridas varían unos 60 ms;
 - el elemento LCP es la imagen hero, pintada en el primer frame;
 - ninguna long task > 50 ms atribuible al hero.
 Tests e2e de reduced-motion y de "la intro se ve una sola vez".
@@ -435,7 +435,10 @@ Leé CLAUDE.md, docs/plan/plan.md §5.3, §4.5 (momento 5) y §9.2, y F1-08.
 3. JSON-LD Service y BreadcrumbList tipados con schema-dts (dependencia nueva: pedime permiso), referenciando el @id del negocio. Los builders van en src/lib/seo/json-ld.ts y se pasan por la prop jsonLd de BaseLayout.
 4. CTA con mensaje precargado que nombra el servicio: pasá topic={{ service: data.title }} a BaseLayout (la barra y el sheet ya lo usan, F1-04) y poné {...QUOTE_LINK} en los botones de cotización.
 
-Verificación: e2e del mensaje precargado; JSON-LD válido; prueba manual en Chrome, Safari y Firefox; Lighthouse sobre una página de servicio.
+5. Tarjetas de la home (F1-06): ServiceCard.astro ya acepta href, pero ServicesGrid.astro no se lo pasa porque las páginas no existían. Pasale /services/<id>/ y actualizá el test e2e. La tarjeta, la grilla, ProcessSteps, Faq y CtaBand (que recibe topic) se pueden reusar.
+6. Agregá "/services/deep-cleaning/" a url en lighthouserc.json y actualizá docs/quality/budgets.md. Es requisito para cerrar la tarea.
+
+Verificación: e2e del mensaje precargado; JSON-LD válido; prueba manual en Chrome, Safari y Firefox; pnpm lhci en verde en la home y en /services/deep-cleaning/.
 Al terminar: /close-task F1-08.
 ```
 
@@ -448,13 +451,14 @@ Tarea F1-09 — About, Service Areas, Contact y 404. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §5.1, §5.2 (sección 8) y §9.2, y F1-09.
 
 1. /about: historia y valores con contenido de muestra (P()) y foto placeholder. Nada inventado presentado como real.
-2. /service-areas: mapa SVG estilizado de Langley y alrededores (sin tiles ni Google Maps), con una lista accesible equivalente que sale de la colección areas (getAreas, en src/lib/content/entries.ts) y enlaza a los servicios.
+2. /service-areas: mapa SVG estilizado de Langley y alrededores (sin tiles ni Google Maps), con una lista accesible equivalente que sale de la colección areas (getAreas, en src/lib/content/entries.ts) y enlaza a los servicios. El mapa y la lista ya están en la home (F1-06): reusá AreaMap.astro y ServiceArea.astro, y sumá desde la home un link a esta página.
 3. /contact: todos los canales, horarios, tiempo de respuesta y redes. Reusá las piezas de F1-04: src/lib/contact, quoteMessage (src/i18n/en.ts), CopyButton y EmailLink, con los mismos data-event.
    - Es el destino de "Get a free quote" y de "Email us" cuando no hay JavaScript: los links de llamada, SMS y WhatsApp tienen que estar a la vista y funcionar sin JS. El email nunca va en el HTML.
 4. 404 con links útiles y tono de marca.
 
 /about, /service-areas y /contact ya existen como páginas mínimas (F1-03): reemplazalas y sacales el noindex. Si ya nadie usa src/components/sections/ComingSoon.astro, borralo.
 Reusá los componentes existentes; no crees variantes nuevas si no hacen falta.
+Agregá "/contact/" a url en lighthouserc.json, ya sin noindex, y actualizá docs/quality/budgets.md. Es requisito para cerrar la tarea.
 Verificación: axe 0 y Lighthouse en verde en las 4 páginas.
 Al terminar: /close-task F1-09.
 ```
@@ -490,10 +494,10 @@ Tarea F1-11 — Microinteracciones y efectos de scroll. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §4.4–4.5 (momentos 2, 3, 4, 6 y 7) y F1-11.
 
 Implementá:
-- squeegee wipe en las imágenes de sección (clip-path con view());
+- squeegee wipe en las imágenes de sección (clip-path con view()), que están en ServiceCard.astro y Showcase.astro, nunca en el hero;
 - giro del remolino del header con scroll(). En Header.astro el logo entero ya se achica con scroll() (keyframes header-logo): el giro va solo sobre el remolino, y en propiedades largas, no en el atajo animation (el minificador lo rompe, F1-03);
 - glint y press en los CTAs (en src/components/ui/Button.astro, que ya tiene los estados de color; mostralos en /dev/styleguide);
-- línea de "How it works" con stroke-dashoffset y view();
+- línea de "How it works" con stroke-dashoffset y view() (en ProcessSteps.astro hoy es un ::before de CSS, vertical en mobile y horizontal desde 48rem: pasala a SVG);
 - resorte del ContactSheet con linear() (hoy entra con una transición simple y @starting-style, en ContactSheet.astro, F1-04).
 Todo CSS-first. Si algo necesita JS, usá Motion mini o inView (verificá la versión) y justificalo.
 
@@ -516,13 +520,14 @@ Al terminar: /close-task F1-11.
 Tarea F1-12 — Imágenes con IA. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §4.6 y F1-12.
 
-1. docs/design/imagery.md: guía de estilo, prompt base, negative prompt y lista de tomas necesarias (hero, 6 servicios, showcase de 4 a 6 imágenes, OG) con proporciones y tamaños finales por breakpoint.
+1. docs/design/imagery.md: guía de estilo, prompt base, negative prompt y lista de tomas necesarias (hero, 6 servicios, showcase de 4 a 6 imágenes, OG) con proporciones y tamaños finales por breakpoint. Las proporciones ya están definidas (F1-06): hero 4:3 (1600×1200 o más; en tablet se recorta a 21:9, así que lo importante va al centro), servicios 3:2, showcase 4:5 y 4 imágenes.
 2. Escribime los prompts listos para generar cada imagen. Yo te dejo los resultados en src/assets/images/_incoming/ (o te pido que uses el MCP de Cloudinary).
 3. Cuando estén las imágenes:
    - curaduría conmigo y renombrado semántico;
    - registro en images.manifest.json y alt text escrito a mano;
-   - reemplazo de los placeholders visuales. La imagen de cada servicio va en el campo image ({ src, alt }) de su JSON en src/content/services/ (F1-05): cuando estén las 6, hacelo obligatorio en src/lib/content/schemas.ts;
-   - verificación de pesos: hero ≤ 120 KB AVIF en desktop y ≤ 60 KB en mobile.
+   - reemplazo de los placeholders de src/assets/images/ (F1-06). El hero se cambia en src/lib/hero-image.ts; el showcase toma showcase-*.jpg. Escribí el alt de cada una en su componente (hoy van con alt=""). Borrá scripts/build-placeholder-images.mjs, scripts/lib/placeholder-images.mjs y el respaldo de ServicesGrid.astro. La imagen de cada servicio va en el campo image ({ src, alt }) de su JSON en src/content/services/ (F1-05): cuando estén las 6, hacelo obligatorio en src/lib/content/schemas.ts;
+   - verificación de pesos: hero ≤ 120 KB AVIF en desktop y ≤ 60 KB en mobile (lo controla tests/e2e/home.spec.ts);
+   - LCP: medí de nuevo con pnpm lhci y reemplazá la línea base de docs/quality/budgets.md. La actual es de un placeholder más liviano que una foto.
 4. Checklist: ninguna imagen muestra "equipo" ni un antes/después.
 
 Al terminar: /close-task F1-12.
@@ -581,6 +586,10 @@ Leé CLAUDE.md, docs/plan/plan.md §7.4 y §10, y F1-15.
    - NVDA y VoiceOver: el aviso "Copied" y el link de email;
    - contraste alto de Windows: el borde del menú mobile y el subrayado de la página actual en el header (de F1-03) no tienen estilos para forced-colors: corregilos;
    - zoom al 400 %: el header sigue fijo; medí cuánto de la pantalla ocupa.
+   Pendientes de F1-06, sobre la home:
+   - VoiceOver (Safari): que anuncie las listas y sus cantidades (global.css usa list-style-type: "" para eso) y los pasos numerados;
+   - NVDA y VoiceOver: que las preguntas aparezcan como encabezados (h3 dentro de summary) y digan si están abiertas;
+   - contraste alto de Windows: mapa, flecha de las preguntas y bordes de las tarjetas.
 4. Revisión de copy: consistencia, inglés canadiense y ningún dato inventado presentado como real.
 5. Clasificá los hallazgos en bloqueantes y no bloqueantes y corregí los bloqueantes. Si alguno es grande, creá una tarea F1-15x con su prompt.
 
@@ -596,12 +605,13 @@ Tarea F1-16 — Datos reales y lanzamiento. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §3 (entornos), §7.2 (HSTS), §9.3 y §13.1, y F1-16.
 Prerrequisitos: demo aprobada por Vero y F0-01b completada (dominio, DNS y email). Si falta alguno, frená y avisame.
 
-1. Corré pnpm check:placeholders y armame la lista de datos que tengo que pedirle a Vero, en español y lista para mandarle por WhatsApp.
+1. Corré pnpm check:placeholders y armame la lista de datos que tengo que pedirle a Vero, en español y lista para mandarle por WhatsApp. Sumá las preguntas y los textos sin confirmar de docs/content/copy-review.md: los títulos y textos de las secciones no pasan por el guard.
 2. Cuando te pase los datos:
    - reemplazalos en business.ts, las colecciones, privacy y about;
    - quitá los P() de business.ts y pasá a placeholder: false cada entrada de src/content/ que Vero confirme;
    - borrá las reseñas de muestra (src/content/testimonials/sample-*.json); las reales llevan verified: true y source, con el permiso de quien la escribió. Si no hay ninguna, la colección queda vacía;
-   - revisá que las credenciales tengan verified y su comprobante.
+   - revisá que las credenciales tengan verified y su comprobante;
+   - actualizá los motivos de "Why Vero's" (valueProps en business.ts) con lo que Vero haya confirmado: eco, pet-friendly, garantía o mismo equipo, solo si son ciertos.
 3. Con --strict en verde: release v1.0.0 y deploy a producción; www → apex con 301; HSTS en el escalón 1 de la rampa de la spec 001 (FR-5; agendá los escalones 2 y 3 en el runbook). Con producción pública, corré el scan de MDN HTTP Observatory desde su sitio (FR-10; se esperan unos 130 puntos, menos que los 145 de staging, porque ahí suma el preload de .dev: no es una regresión, ver docs/runbook/log.md) y los tests de headers remotos contra PRODUCTION_URL (AC-10).
 4. Guiame con:
    - Search Console y Bing (verificación por DNS) y el envío del sitemap;
@@ -714,7 +724,7 @@ Tarea F2-05 — Reseñas reales. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §9.3 y la colección testimonials.
 
 1. Te paso las reseñas de Google (texto, autor e inicial, fecha y link). Cargalas con verified: true y source; sin API de Places.
-2. Activá la sección Reviews de la home (3 reseñas) y, si suma, una página /reviews/.
+2. Revisá la sección Reviews de la home (Testimonials.astro, de F1-06): aparece sola cuando hay reseñas con verified: true. Mostrá 3 y, si suma, una página /reviews/.
 3. Generá el link directo para dejar reseña y un QR (SVG) para tarjetas, y registralos en docs/runbook/monthly.md como acción recurrente de Vero.
 4. No agregues schema AggregateRating sobre reseñas de terceros salvo que lo verifiques con las guías vigentes de Google.
 
@@ -900,3 +910,4 @@ Revisión trimestral del plan y los prompts. Leé docs/plan/plan.md, docs/plan/s
 | 2026-12-31 | F1-03  | **Layout listo**, aprobado por el desarrollador. Cambios en prompts: F1-03 reemplazado por el resumen de cierre; F1-04 (`phone.ts` y el test del email ya existen, el sheet hereda el bloqueo del scroll, CTA con `QUOTE_HREF`, email en el footer, `viewport-fit=cover`, proyecto Pixel); F1-05 (`placeholders()` y dónde va el badge); F1-06, F1-08, F1-09 y F1-10 (reemplazan páginas mínimas y sacan su `noindex`; F1-08 suma el desplegable de servicios); F1-07 y F1-11 (animaciones de scroll en propiedades largas); F1-13 (lo que `SeoHead` ya resuelve). Por qué: el menú apunta a páginas que todavía no existían y el CI corta con links rotos; y el minificador rompe el atajo `animation` con timeline. Dependencia nueva: `@axe-core/playwright` 4.14.1. CI: 5 minutos de límite para instalar los navegadores. Roadmap F1-03 con sus AC tildados; plan §4.4, §11.1 y Anexo A, y `CLAUDE.md`, actualizados.                                                                                                                             |
 | 2026-12-31 | F1-04  | **Sistema de contacto listo**, aprobado por el desarrollador y probado en iOS real. Cambios en prompts: F1-04 reemplazado por el resumen de cierre; F1-05 (el badge no tapa la barra ni escribe el email); F1-06 y F1-08 (`QUOTE_LINK`, `EmailLink` y la prop `topic`); F1-09 (`/contact/` tiene que servir sin JavaScript); F1-11 (el sheet ya tiene una entrada simple); F1-14 (lista de eventos; Copy no tiene); F1-15 (SMS en Android real, lectores de pantalla, contraste alto y zoom al 400 %). Por qué: los links de contacto quedaron centralizados y hay pruebas que solo se pueden hacer a mano. Roadmap F1-04 con sus AC tildados; plan §5.4 y `CLAUDE.md` actualizados.                                                                                                                                                                                                                                                                                                                                                                   |
 | 2026-12-31 | F1-05  | **Modelo de contenido, guard y `DEPLOY_ENV` listos**, aprobados por el desarrollador. Cambios en prompts: F1-05 reemplazado por el resumen de cierre; F1-06 (leer con `entries.ts`, ocultar Reviews y TrustBadges vacíos, medir sabiendo que staging y producción son builds distintos); F1-08 (slug = id, campo `seo`); F1-09 (`getAreas`); F1-12 (campo `image`); F1-13 (`areaServed` sale de la colección); F1-14 (`isProduction`, y los e2e no mandan datos reales); F1-16 (cómo se confirma cada dato y borrar las reseñas de muestra). Por qué: las áreas dejaron `business.ts` y cada corrida compila para un solo entorno. Roadmap F1-05 con sus AC tildados; plan §11 y Anexo A, ADR-0005 y ADR-0011 actualizados.                                                                                                                                                                                                                                                                                                                            |
+| 2027-01-01 | F1-06  | **Home lista, sin motion**, aprobada por el desarrollador. Cambios en prompts: F1-06 reemplazado por el resumen de cierre; F1-07 (archivos del hero, dos líneas base y comparar con la misma herramienta); F1-08 (link en `ServiceCard` y sumar su página a `lighthouserc.json`); F1-09 (reusar `AreaMap` y `ServiceArea`, sumar `/contact/` a `lighthouserc.json`); F1-11 (la línea del proceso hoy es CSS); F1-12 (proporciones finales, archivos a reemplazar y volver a medir el LCP); F1-15 (pruebas manuales de la home); F1-16 (`copy-review.md` y motivos de `business.ts`); F2-05 (`Testimonials` ya existe). Por qué: las páginas de servicios todavía no existen, los pilares del plan no están confirmados y la línea base depende de la imagen. Dependencia nueva: `@lhci/cli` 0.18.0. Roadmap F1-06 con sus AC tildados; plan §5.2, §10.3, §11.1 y Anexo A, y `CLAUDE.md`, actualizados.                                                                                                                                                 |

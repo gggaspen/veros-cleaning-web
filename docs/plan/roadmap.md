@@ -116,10 +116,10 @@
 
 **SDD: no**.
 
-- [ ] Todas las secciones de §5.2 con copy en inglés canadiense (borrador de Claude, marcado para revisar)
-- [ ] Imagen hero con `fetchpriority="high"` y precarga; el resto lazy
-- [ ] Lighthouse mobile: Perf ≥ 95, A11y 100, SEO 100 (es la **línea base** de LCP para F1-07)
-- [ ] Un solo H1, landmarks correctos y jerarquía de títulos válida
+- [x] Todas las secciones de §5.2 con copy en inglés canadiense (borrador de Claude, marcado para revisar en `docs/content/copy-review.md`)
+- [x] Imagen hero con `fetchpriority="high"` y precarga; el resto lazy
+- [x] Lighthouse mobile: Perf ≥ 95, A11y 100, SEO 100 (es la **línea base** de LCP para F1-07)
+- [x] Un solo H1, landmarks correctos y jerarquía de títulos válida
 
 #### F1-07 · Sistema de motion y Swirl Reveal en el hero (1.5 sesiones)
 
