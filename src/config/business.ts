@@ -25,6 +25,12 @@ export interface Credential {
   verified: boolean;
 }
 
+/** A reason to choose the business: a promise, so each one has to be confirmed. */
+export interface ValueProp {
+  title: string;
+  text: string;
+}
+
 export const business = {
   name: "Vero's Cleaning",
   legalName: P("LEGAL_NAME", "Vero's Cleaning"),
@@ -49,4 +55,24 @@ export const business = {
     facebook: "",
   }),
   credentials: [] as Credential[],
+  // "Why Vero's" on the home. Eco products, pet-friendly, a guarantee and the same team every time
+  // are stronger, but only Vero can say if they are true: docs/content/copy-review.md.
+  valueProps: [
+    P<ValueProp>("VALUE_PLAN", {
+      title: "Your home, your plan",
+      text: "Tell us which rooms matter most, and we will shape the visit around them.",
+    }),
+    P<ValueProp>("VALUE_CARE", {
+      title: "Kids, pets and allergies in mind",
+      text: "Let us know before the first visit, and we will choose the products together.",
+    }),
+    P<ValueProp>("VALUE_QUOTE", {
+      title: "A clear quote first",
+      text: "You will know what is included before we start, and the quote is free.",
+    }),
+    P<ValueProp>("VALUE_CONTACT", {
+      title: "Easy to reach",
+      text: "Call, text or message us, whichever is easiest for you.",
+    }),
+  ],
 };

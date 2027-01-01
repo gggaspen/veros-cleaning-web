@@ -1,0 +1,70 @@
+{
+  "images": [
+    {
+      "file": "src/assets/images/hero.jpg",
+      "source": "placeholder",
+      "tool": "scripts/build-placeholder-images.mjs",
+      "date": "2027-01-01"
+    },
+    {
+      "file": "src/assets/images/service-airbnb-turnover.jpg",
+      "source": "placeholder",
+      "tool": "scripts/build-placeholder-images.mjs",
+      "date": "2027-01-01"
+    },
+    {
+      "file": "src/assets/images/service-deep-cleaning.jpg",
+      "source": "placeholder",
+      "tool": "scripts/build-placeholder-images.mjs",
+      "date": "2027-01-01"
+    },
+    {
+      "file": "src/assets/images/service-move-in-move-out.jpg",
+      "source": "placeholder",
+      "tool": "scripts/build-placeholder-images.mjs",
+      "date": "2027-01-01"
+    },
+    {
+      "file": "src/assets/images/service-office-cleaning.jpg",
+      "source": "placeholder",
+      "tool": "scripts/build-placeholder-images.mjs",
+      "date": "2027-01-01"
+    },
+    {
+      "file": "src/assets/images/service-post-construction.jpg",
+      "source": "placeholder",
+      "tool": "scripts/build-placeholder-images.mjs",
+      "date": "2027-01-01"
+    },
+    {
+      "file": "src/assets/images/service-regular-home-cleaning.jpg",
+      "source": "placeholder",
+      "tool": "scripts/build-placeholder-images.mjs",
+      "date": "2027-01-01"
+    },
+    {
+      "file": "src/assets/images/showcase-1.jpg",
+      "source": "placeholder",
+      "tool": "scripts/build-placeholder-images.mjs",
+      "date": "2027-01-01"
+    },
+    {
+      "file": "src/assets/images/showcase-2.jpg",
+      "source": "placeholder",
+      "tool": "scripts/build-placeholder-images.mjs",
+      "date": "2027-01-01"
+    },
+    {
+      "file": "src/assets/images/showcase-3.jpg",
+      "source": "placeholder",
+      "tool": "scripts/build-placeholder-images.mjs",
+      "date": "2027-01-01"
+    },
+    {
+      "file": "src/assets/images/showcase-4.jpg",
+      "source": "placeholder",
+      "tool": "scripts/build-placeholder-images.mjs",
+      "date": "2027-01-01"
+    }
+  ]
+}

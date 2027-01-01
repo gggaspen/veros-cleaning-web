@@ -1,17 +1,33 @@
 ---
-// Provisional home: F1-06 writes the real one.
+// Home (plan §5.2). Without motion: the Swirl Reveal is F1-07, the scroll effects F1-11.
 import BaseLayout from "../components/layout/BaseLayout.astro";
+import CtaBand from "../components/sections/CtaBand.astro";
+import Faq from "../components/sections/Faq.astro";
+import Hero from "../components/sections/Hero.astro";
+import HeroPreload from "../components/sections/HeroPreload.astro";
+import ProcessSteps from "../components/sections/ProcessSteps.astro";
+import ServiceArea from "../components/sections/ServiceArea.astro";
+import ServicesGrid from "../components/sections/ServicesGrid.astro";
+import Showcase from "../components/sections/Showcase.astro";
+import Testimonials from "../components/sections/Testimonials.astro";
+import ValueProps from "../components/sections/ValueProps.astro";
 import { websiteJsonLd } from "../lib/seo/json-ld";
 ---
 
 <BaseLayout
   title="House Cleaning in Langley, BC"
-  description="Vero's Cleaning is a house-cleaning business in Langley, BC."
+  description="House cleaning in Langley, BC and nearby: regular, deep and move-out cleaning, planned around your home. Call, text or ask for a free quote."
   jsonLd={websiteJsonLd(new URL("/", Astro.site))}
-  noindex
+  accent
 >
-  <div class="mx-auto max-w-(--container-max) px-(--gutter) py-24">
-    <h1 class="text-step-5">Vero's Cleaning</h1>
-    <p class="mt-4 text-step-1 text-muted">Our new website is coming soon.</p>
-  </div>
+  <HeroPreload slot="head" />
+  <Hero />
+  <ServicesGrid />
+  <ValueProps />
+  <ProcessSteps />
+  <Showcase />
+  <Testimonials />
+  <ServiceArea />
+  <Faq />
+  <CtaBand />
 </BaseLayout>

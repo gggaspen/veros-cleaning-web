@@ -1,0 +1,61 @@
+---
+// Why choose the business. The promises live in business.ts, each one behind its own P().
+import { business } from "../../config/business";
+import Icon from "../ui/Icon.astro";
+import Section from "../ui/Section.astro";
+
+/** In the order of business.valueProps. */
+const ICONS = ["home", "heart", "clipboard", "message"] as const;
+---
+
+<Section id="why">
+  <Fragment slot="title">
+    Why <span class="accent">Vero's</span>
+  </Fragment>
+  <ul>
+    {business.valueProps.map(({ title, text }, index) => (
+      <li>
+        <Icon name={ICONS[index % ICONS.length] ?? "check"} />
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  ul {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 40rem) {
+    ul {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem 2rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    ul {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  li {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-silver-300);
+  }
+  li :global(.icon) {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: 1rem;
+    color: var(--color-brand-500);
+    stroke-width: 1.25;
+  }
+  h3 {
+    font-size: var(--text-step-1);
+    line-height: var(--text-step-1--line-height);
+  }
+  p {
+    margin-top: 0.5rem;
+    color: var(--color-muted);
+  }
+</style>

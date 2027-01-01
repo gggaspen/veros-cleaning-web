@@ -1,0 +1,76 @@
+---
+// Reviews. The whole section is missing when there are none to show: in production, until a
+// verified one exists.
+import { getTestimonials } from "../../lib/content/entries";
+import Section from "../ui/Section.astro";
+
+const testimonials = await getTestimonials();
+---
+
+{testimonials.length > 0 && (
+  <Section id="reviews" tone="mist">
+    <Fragment slot="title">
+      What clients <span class="accent">say</span>
+    </Fragment>
+    <ul>
+      {testimonials.map(({ data: { quote, author, area, source } }) => (
+        <li>
+          <figure>
+            <blockquote>
+              <p>{quote}</p>
+            </blockquote>
+            <figcaption>
+              <strong>{author}</strong>
+              <span>
+                {area} ·{" "}
+                {source.url ? (
+                  <a href={source.url} rel="noopener">
+                    {source.name}
+                  </a>
+                ) : (
+                  source.name
+                )}
+              </span>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </Section>
+)}
+
+<style>
+  ul {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 64rem) {
+    ul {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+  }
+  figure {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    height: 100%;
+    padding: 1.75rem;
+    border: 1px solid transparent; /* visible in Windows high contrast */
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+  strong,
+  figcaption span {
+    display: block;
+  }
+  figcaption span {
+    color: var(--color-muted);
+    font-size: var(--text-step--1);
+  }
+  a {
+    color: var(--color-brand-600);
+    text-decoration: underline;
+  }
+</style>

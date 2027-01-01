@@ -11,6 +11,10 @@ const ASTRO = join(ROOT, "node_modules/astro/bin/astro.mjs");
 const temp = mkdtempSync(join(tmpdir(), "veros-build-"));
 afterAll(() => rmSync(temp, { recursive: true, force: true }));
 
+/** Sections of the home that exist only with something to show. business.credentials is empty. */
+const REVIEWS = 'id="reviews-title"';
+const TRUST = 'data-section="trust"';
+
 // Whole pages in an assertion would flood the log: compare booleans.
 /** Builds, and returns every HTML file as one string. */
 function build(deployEnv) {
@@ -35,6 +39,8 @@ describe("astro build", () => {
     const { status, output, html } = build("staging");
     expect(status, output).toBe(0);
     expect(html.includes("Sample review 1."), "Sample review 1.").toBe(true);
+    expect(html.includes(REVIEWS), "reviews section").toBe(true);
+    expect(html.includes(TRUST), "credentials").toBe(false);
     expect(
       html.includes("data-placeholder-count"),
       "data-placeholder-count",
@@ -46,6 +52,9 @@ describe("astro build", () => {
     expect(status, output).toBe(0);
     expect(html.includes("Reviews (0)"), "Reviews (0)").toBe(true);
     expect(html.match(/Sample (review|client|source)/)).toBeNull();
+    // The whole section, with its title, and not only the cards (F1-06).
+    expect(html.includes(REVIEWS), "reviews section").toBe(false);
+    expect(html.includes(TRUST), "credentials").toBe(false);
     expect(html.includes("data-placeholder"), "data-placeholder").toBe(false);
   });
 
