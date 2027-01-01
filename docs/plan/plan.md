@@ -444,7 +444,7 @@ Implementado en F1-01. `tokens.css` tiene el `@theme`, las duraciones están en 
 | `CtaBand`                                                              | sections | F1               | Fondo navy                                                                                      |
 | `Breadcrumbs`                                                          | ui       | F1               | `nav[aria-label="Breadcrumb"]` y JSON-LD                                                        |
 | `Prose`                                                                | ui       | F1               | Para Privacy y About                                                                            |
-| `DevPlaceholderBadge`                                                  | dev      | F1               | Solo en dev y preview: "⚠ 23 placeholders"                                                      |
+| `DevPlaceholderBadge`                                                  | dev      | F1               | En dev, preview y staging, nunca en producción: "Sample data: 29" y la lista                    |
 | `Field` / `Input` / `Select` / `Textarea` / `FormStatus` / `Turnstile` | forms    | F2               | Labels visibles, errores con `aria-describedby`, resumen de errores con foco                    |
 | `BeforeAfter`                                                          | sections | F2               | Slider con `<input type="range">` accesible                                                     |
 
@@ -740,16 +740,16 @@ veros-cleaning-web/
 ├─ src/
 │  ├─ assets/{images,logo}/
 │  ├─ components/{ui,brand,sections,layout,forms}/
-│  ├─ config/{business.ts,navigation.ts,placeholders.ts}
+│  ├─ config/{business.ts,navigation.ts,placeholders.ts,deploy-env.ts}
 │  ├─ content/{services,areas,faqs,testimonials}/
 │  ├─ content.config.ts
 │  ├─ i18n/{en.ts,index.ts}
-│  ├─ lib/{contact,seo,motion,design,brand}/   # BaseLayout está en components/layout/ (F1-03)
+│  ├─ lib/{contact,content,seo,motion,design,brand}/   # BaseLayout está en components/layout/ (F1-03)
 │  ├─ pages/
 │  ├─ dev/                       # páginas internas /dev/*: solo en local y en la preview (ADR-0011)
 │  └─ styles/{tokens.css,global.css,motion.css,fonts.css}
 ├─ public/{_headers,favicon.svg,apple-touch-icon.png,site.webmanifest,og/,.well-known/security.txt}
-├─ tests/{unit,e2e}/
+├─ tests/{unit,build,e2e}/
 ├─ scripts/{check-placeholders,check-no-hex,run-gitleaks}.mjs   # .mjs: sin @types/node (F0-02)
 ├─ reports/                      # reportes mensuales (markdown) = historial más allá de los 6 meses de Umami
 ├─ .github/{workflows/{ci,deploy,scheduled}.yml,dependabot.yml,pull_request_template.md}
@@ -788,7 +788,7 @@ Static-first: Astro 7 (SSG) on Cloudflare Workers static assets. No server code 
 
 ## Map
 
-- `src/config/business.ts` — single source of truth for name, phone, email, hours, areas, socials. Unknown values use `P()`.
+- `src/config/business.ts` — single source of truth for name, phone, email, hours, socials. Unknown values use `P()`.
 - `src/content/` + `src/content.config.ts` — services, areas, faqs, testimonials (Zod schemas)
 - `src/components/{ui,sections,layout,forms}` — primitives / page sections / chrome / forms (Phase 2)
 - `src/lib/` — pure TS: contact links, schema.org builders, SEO, motion helpers
@@ -992,7 +992,7 @@ Status: draft | approved | done · Owner: <vos> · Related: <IDs de tareas>
 1. **quality:** `pnpm install --frozen-lockfile` → `lint` → `check` → `test` → `build` → `check:placeholders` (solo aviso) → `html-validate` → `test:e2e` (Chromium y WebKit) → `lhci` → `lychee` (internos).
 2. **security:** gitleaks → `osv-scanner` → `pnpm audit --prod --audit-level=high`.
 
-**`deploy.yml`:**
+**`deploy.yml`:** llama a `ci.yml` y le dice para qué entorno compilar (`DEPLOY_ENV`, ADR-0011). Un build sin la variable es de producción.
 
 - **PR:** sube una versión de preview del Worker y comenta la URL en el PR.
 - **Push a `main`:** deploy a staging.
@@ -1165,7 +1165,7 @@ Precios verificados el 2026-12-19 (Anexo B). Montos en su moneda original; refer
 ## Anexo A: datos de muestra (`src/config/business.ts`, extracto)
 
 ```ts
-import { P } from "./placeholders";
+import { P } from "./placeholders.ts";
 
 export const business = {
   name: "Vero's Cleaning",
@@ -1180,15 +1180,7 @@ export const business = {
     { days: ["Sa"], opens: "09:00", closes: "15:00" },
   ]),
   address: { locality: "Langley", region: "BC", country: "CA" }, // service-area business, sin calle
-  areaServed: P("AREAS", [
-    "Langley City",
-    "Township of Langley",
-    "Surrey",
-    "Cloverdale",
-    "White Rock",
-    "Abbotsford",
-    "Maple Ridge",
-  ]),
+  // las áreas están en src/content/areas/ (F1-05)
   socials: P("SOCIALS", {
     instagram: "https://www.instagram.com/", // sin usuario inventado: podría ser de alguien
     facebook: "",
@@ -1197,7 +1189,7 @@ export const business = {
 } as const;
 ```
 
-`P(key, sample)` devuelve el valor de muestra y lo registra. `check:placeholders --strict` falla si queda alguna llamada a `P()`.
+`P(key, sample)` devuelve el valor de muestra y lo registra. `check:placeholders --strict` falla si queda alguna llamada a `P()` o una entrada de `src/content/` con `placeholder: true`.
 
 ## Anexo B: versiones y servicios verificados (2026-12-19)
 
