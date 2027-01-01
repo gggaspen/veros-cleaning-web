@@ -1,0 +1,37 @@
+{
+  "placeholder": true,
+  "order": 4,
+  "title": "Post-Construction Cleaning",
+  "summary": "We clear the dust after a renovation, so you can enjoy the new space.",
+  "included": [
+    "Fine dust removed from surfaces and fixtures",
+    "Floors vacuumed and mopped",
+    "Interior windows, frames and sills",
+    "Inside cabinets and drawers",
+    "Stickers and light residue removed"
+  ],
+  "notIncluded": [
+    "Construction debris and disposal",
+    "Hazardous materials",
+    "Exterior pressure washing"
+  ],
+  "idealFor": [
+    "Home renovations",
+    "New builds",
+    "Contractors handing over a project"
+  ],
+  "faqs": [
+    {
+      "question": "When should I book it?",
+      "answer": "Once the trades have finished and their tools are out, so the dust does not come back."
+    },
+    {
+      "question": "Do you take away construction debris?",
+      "answer": "No. Larger debris has to be gone before we arrive. We take care of the dust and the details."
+    }
+  ],
+  "seo": {
+    "title": "Post-Construction Cleaning in Langley",
+    "description": "Cleaning after renovations and new builds in Langley, BC and nearby. We clear the dust so you can move in. Ask for a free quote."
+  }
+}

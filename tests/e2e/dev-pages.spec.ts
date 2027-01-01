@@ -5,15 +5,19 @@ import { expect, test } from "@playwright/test";
 import { distPagePaths } from "../../scripts/lib/dist-pages.mjs";
 
 const enabled = process.env["DEV_PAGES"] === "true";
+const DEV_PATHS = [
+  "/dev/content/",
+  "/dev/layout/",
+  "/dev/logo/",
+  "/dev/styleguide/",
+];
 
 test("dist/ has /dev/ pages only when DEV_PAGES is on", () => {
   const found = distPagePaths().filter((path) => path.startsWith("/dev"));
-  expect(found).toEqual(
-    enabled ? ["/dev/layout/", "/dev/logo/", "/dev/styleguide/"] : [],
-  );
+  expect(found).toEqual(enabled ? DEV_PATHS : []);
 });
 
-for (const path of ["/dev/layout/", "/dev/logo/", "/dev/styleguide/"]) {
+for (const path of DEV_PATHS) {
   test(`${path} is only served when DEV_PAGES is on`, async ({ request }) => {
     const response = await request.get(path);
     expect(response.status()).toBe(enabled ? 200 : 404);

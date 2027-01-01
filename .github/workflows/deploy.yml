@@ -7,7 +7,8 @@
 #                                      Behind Cloudflare Access, noindex.
 #   tag v* or dispatch  -> production: environment "production", check:placeholders --strict.
 #
-# Staging and production deploy the dist/ artifact built and tested by ci.yml in this same run.
+# Staging and production deploy the dist/ artifact built and tested by ci.yml in this same run,
+# which builds it for that environment (DEPLOY_ENV).
 # Secrets live in GitHub environments (preview, staging, production), never at repo level.
 name: Deploy
 
@@ -59,6 +60,7 @@ jobs:
       - run: pnpm build
         env:
           DEV_PAGES: "true"
+          DEPLOY_ENV: preview
 
       - name: Upload preview version
         id: upload
@@ -142,6 +144,10 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/ci.yml
+    with:
+      # Staging and production never deploy from the same run, so each run builds for one of them.
+      # Same condition as the staging job below; anything else is production.
+      deploy_env: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'staging' || 'production' }}
 
   staging:
     name: staging

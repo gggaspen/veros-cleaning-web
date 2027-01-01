@@ -1,5 +1,6 @@
 // F1-01: the internal /dev/ pages never reach staging or production (ADR-0011).
 import { describe, expect, it } from "vitest";
+import { defaultDeployEnv } from "../../scripts/lib/deploy-env.mjs";
 import { DEV_PAGES, devPagesEnabled } from "../../scripts/lib/dev-pages.mjs";
 import { parseColourTokens } from "../../src/lib/design/contrast";
 import styleguide from "../../src/dev/styleguide.astro?raw";
@@ -45,6 +46,14 @@ describe("dev pages", () => {
       })),
     );
     expect(setters).toEqual([{ file: "deploy.yml", job: "preview" }]);
+  });
+});
+
+describe("DEPLOY_ENV", () => {
+  it("is development only in astro dev: a build without it is a production one", () => {
+    expect(defaultDeployEnv("dev")).toBe("development");
+    for (const command of ["build", "preview", "sync"])
+      expect(defaultDeployEnv(command)).toBe("production");
   });
 });
 

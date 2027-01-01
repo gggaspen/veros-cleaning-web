@@ -1,0 +1,37 @@
+{
+  "placeholder": true,
+  "order": 1,
+  "title": "Regular Home Cleaning",
+  "summary": "Weekly, biweekly or monthly visits that keep your home fresh, so your weekends stay yours.",
+  "included": [
+    "Kitchen counters, sink and appliance exteriors",
+    "Bathrooms cleaned and sanitized",
+    "Floors vacuumed and mopped",
+    "Reachable surfaces dusted",
+    "Beds made and garbage taken out"
+  ],
+  "notIncluded": [
+    "Inside the oven and fridge",
+    "Exterior windows",
+    "Carpet shampooing"
+  ],
+  "idealFor": [
+    "Busy families",
+    "Working professionals",
+    "Seniors who would like a hand at home"
+  ],
+  "faqs": [
+    {
+      "question": "Can I change how often you come?",
+      "answer": "Yes. Tell us what suits your home now, and we will adjust the visits as your needs change."
+    },
+    {
+      "question": "Can I ask for something extra on one visit?",
+      "answer": "Of course. Let us know before the visit so we can plan the time for it."
+    }
+  ],
+  "seo": {
+    "title": "Regular Home Cleaning in Langley",
+    "description": "Weekly, biweekly or monthly home cleaning in Langley, BC and nearby. Call, text or ask Vero's Cleaning for a free quote."
+  }
+}

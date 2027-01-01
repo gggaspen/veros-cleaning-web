@@ -3,7 +3,7 @@
 > **Documento vivo.** Claude lo actualiza al cerrar cada tarea (§2).
 > **Fuente de verdad:** este archivo, `docs/plan/session-prompts.md`, desde F0-02 (2026-12-20). La versión original (`_veritoito/prompts-sesiones.md`, en OneDrive) quedó archivada.
 >
-> **Última actualización:** 2026-12-31 · **Próxima tarea:** F1-05 (F1-04 cerrada: sistema de contacto). F0-01b sigue en espera hasta que Vero apruebe la demo.
+> **Última actualización:** 2026-12-31 · **Próxima tarea:** F1-06 (F1-05 cerrada: modelo de contenido y guard). F0-01b sigue en espera hasta que Vero apruebe la demo.
 > **Rumbo actual:** el MVP es una **demo para el cliente** (sin dominio ni datos reales). Hito "Demo" = F1-12 desplegada a staging/demo en `*.workers.dev`.
 > **Modelo y esfuerzo:** ver [`model-guide.md`](model-guide.md). Tareas y AC: [`roadmap.md`](roadmap.md). Plan completo: [`plan.md`](plan.md).
 
@@ -79,7 +79,7 @@ Cierre parcial de <ID>:
 | F1-02  | Logo SVG, favicons, OG                      | 🟠 Estándar       | F1-01                           | ✅     | 2026-12-31 · PR #15                     |
 | F1-03  | Layout: Header, MobileNav, Footer, SeoHead  | 🟠 Estándar       | F1-02                           | ✅     | 2026-12-31 · PR #16                     |
 | F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ✅     | 2026-12-31 · PR #17                     |
-| F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ⬜     |                                         |
+| F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ✅     | 2026-12-31 · PR #18                     |
 | F1-06  | Home sin motion                             | 🟠 Estándar       | F1-04, F1-05                    | ⬜     |                                         |
 | F1-07  | Sistema de motion y Swirl Reveal            | 🔴 Crítico        | F1-06                           | ⬜     |                                         |
 | F1-08  | Páginas de servicios y view transitions     | 🟠 Estándar       | F1-06                           | ⬜     |                                         |
@@ -187,8 +187,8 @@ Repo en `C:\dev\veros-cleaning-web`, clonado del remoto vacío de F0-01. `main` 
 - La cuarentena de 3 días bloqueó **pnpm 12.30.1** y **@playwright/test 1.66.1**, así que quedaron fijados `pnpm@12.30.0` y `1.66.0`.
 - **TypeScript 6.0.3**, no 7.x: `@astrojs/check` y `typescript-eslint` todavía no soportan TS 7.
 - `allowBuilds`: `sharp: true` y `lefthook: false` (el `prepare` ya corre `lefthook install`); `esbuild` se sacó porque Astro 7.5 no lo usa.
-- **Sin `@types/node`:** los scripts de tooling son `.mjs` y `types/node-globals.d.ts` es un shim temporal de `process` para `playwright.config.ts`. Agregar `@types/node` se decide con el usuario (ver F1-05).
-- Stubs que pasan: `check:placeholders` (F1-05), `scripts/check-no-hex.mjs` (real desde F1-01) y `lhci` (F1-06).
+- **Sin `@types/node`:** los scripts de tooling son `.mjs` y `types/node-globals.d.ts` es un shim temporal de `process` para `playwright.config.ts`. Agregar `@types/node` se decide con el usuario (en F1-05 no hizo falta).
+- Stubs que pasan: `check:placeholders` (real desde F1-05), `scripts/check-no-hex.mjs` (real desde F1-01) y `lhci` (F1-06).
 - El pre-commit de lefthook es `piped`: gitleaks corre primero y, si encuentra algo, lint-staged no corre. gitleaks 8.30.1 se instaló con winget y Node 26.15.1 con nvm-windows.
 
 **Prueba en vivo de los hooks** con `claude -p` en el repo (logs en `C:\dev\f0-02-evidence\`):
@@ -207,7 +207,7 @@ PRs #1 (pipeline), #4 (cambio trivial para la prueba de rollback), #5 (override 
 
 - `ci.yml` (`quality` y `security`: gitleaks, osv-scanner y `pnpm audit`), `deploy.yml`, `scheduled.yml`, `dependabot.yml` y la plantilla de PR. Acciones fijadas por SHA, `permissions` mínimos y concurrency.
 - **Wrangler 4.175 como devDependency** (no `cf`, no `wrangler-action`). Tres Workers assets-only: `veros-cleaning-web` (production, `workers_dev: false`), `-staging` y `-preview` (alias `pr-<N>` por PR, con la URL comentada en el PR).
-- `deploy.yml` llama a `ci.yml` y despliega su artefacto `dist`: **se compila una sola vez** y el mismo build va a staging y a production.
+- `deploy.yml` llama a `ci.yml` y despliega su artefacto `dist`: **se compila una sola vez** y se despliega ese mismo build. Desde F1-05, cada corrida compila para un solo entorno (`DEPLOY_ENV`, ADR-0011).
 - **Cloudflare Access** en preview y staging (política que solo admite al desarrollador). `noindex` por header en todo `*.workers.dev` (`public/_headers`). El deploy a staging corre `pnpm smoke <url> access` (variable `STAGING_URL`).
 - Production solo por tag `v*` o `workflow_dispatch`, con environment `production` (solo `main` y tags `v*`) y `check:placeholders --strict`. Falta `PRODUCTION_URL` (llega con el dominio, F0-01b).
 - Repo **público**. Branch protection en `main`: PR obligatorio, checks `quality` y `security` estrictos, sin force-push. Secret scanning, push protection y security updates de Dependabot activos.
@@ -340,27 +340,27 @@ Spec **aprobada** el 2026-12-22: `specs/001-security-baseline/spec.md` (`Status:
 - **Avisos dentro de un diálogo:** la región `aria-live` va adentro del `<dialog>`, porque un modal deja inerte todo lo de afuera.
 - **Sin JavaScript**, "Email us" va a `/contact/`, que por ahora solo ofrece llamar (F1-09).
 
-### F1-05 · Modelo de contenido y guard de placeholders
+### F1-05 · Modelo de contenido y guard de placeholders — ✅ cerrada 2026-12-31
 
 **Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-03
 
-```text
-Tarea F1-05 — Modelo de contenido y guard de placeholders. Sin SDD.
-Leé CLAUDE.md, docs/plan/plan.md §0, §5.1, §5.3 y el Anexo A, y F1-05.
+**Qué quedó:**
 
-1. src/content.config.ts (verificá la API vigente de content collections en Astro 7) con estas colecciones:
-   - services: title, slug, summary, included[], notIncluded[], idealFor[], faqs, image, order, seo;
-   - areas;
-   - faqs;
-   - testimonials: quote, author, area, source, verified.
-2. Contenido de muestra: los 6 servicios de §5.1, las 7 áreas del Anexo A y 6 FAQs, todo con P() o placeholder: true. Copy en inglés canadiense, realista pero claramente de muestra.
-3. Guard de placeholders: reemplazá el stub scripts/check-placeholders.mjs (de F0-02; `pnpm check:placeholders` ya lo llama y acepta --strict). Recorre el registro de P() (placeholders() en src/config/placeholders.ts, que se llena al importar business.ts) y las colecciones, lista archivo, campo y valor, y con --strict sale con código 1. Con tests.
-   No hay @types/node en el repo. Si el guard tiene que importar módulos TS de src/ (P(), colecciones), preguntame si agregamos @types/node (y borrás types/node-globals.d.ts) o si lo resolvés de otra forma, por ejemplo corriéndolo con Vite o Vitest.
-4. Variable DEPLOY_ENV (development | preview | staging | production), seteada por el CI. Ojo (F0-03): deploy.yml compila una sola vez en ci.yml y despliega el mismo dist a staging y a production, así que una variable de build no distingue staging de production. Lo que sí se compila aparte es la preview de cada PR: F1-01 lo aprovecha para las páginas /dev/ con DEV_PAGES (ADR-0011), pero eso no separa staging de production. Proponeme una opción antes de implementarla (build aparte para production con el gate, o decidirlo en runtime) y actualizá ADR-0011 si cambia el pipeline. En production, los testimonios y credenciales con verified distinto de true no se renderizan (con test).
-5. DevPlaceholderBadge (en BaseLayout.astro): visible solo fuera de production, con el conteo y la lista de placeholders. En mobile no puede tapar la barra de contacto (F1-04): ubicalo por encima de --action-bar-height. Tampoco puede escribir el email en el HTML: es un placeholder más de la lista, y los tests que lo buscan en dist/ cortan el CI.
+- **Colecciones** (`src/content/`, ADR-0005): 6 servicios, 7 áreas, 6 FAQs y 3 reseñas de muestra, un JSON por entrada, todas con `placeholder: true`. El nombre del archivo es el id y el slug. Los esquemas están en `src/lib/content/schemas.ts`; `image` (`{ src, alt }`) es opcional hasta F1-12.
+- **Lectura:** las páginas usan solo `src/lib/content/entries.ts` (`getServices`, `getAreas`, `getFaqs`, `getTestimonials`, `getCredentials`), que en producción descarta las reseñas y credenciales sin `verified: true`.
+- **Áreas:** salieron de `business.ts` y viven solo en la colección. "Township of Langley" pasó a "Langley Township", para que se lea bien en los mensajes.
+- **Guard:** `pnpm check:placeholders` lista archivo, campo y valor; `--strict` sale con 1. Corre en Node solo, sin `@types/node`: por eso `business.ts` y lo que importa usan solo TypeScript borrable y `.ts` en los imports.
+- **`DEPLOY_ENV`** (ADR-0011): `deploy.yml` le pasa el entorno a `ci.yml`. Un build sin la variable es de producción y un valor desconocido lo corta. En el código: `isProduction` y `deployEnv`, de `src/config/deploy-env.ts`.
+- **`DevPlaceholderBadge`:** cantidad y lista de los datos sin confirmar, en todos lados menos en producción. Tiene espacio propio, así que no tapa la barra de contacto ni el foco. No escribe el email.
+- **`/dev/content/`:** página interna con todo el contenido de muestra.
+- **Tests:** `tests/build/` compila el sitio para producción y para staging y los compara.
+- **Aprobación:** el desarrollador revisó el contenido de muestra y el badge en la vista previa el 2026-12-31.
 
-Al terminar: /close-task F1-05.
-```
+**Para tener en cuenta:**
+
+- **Producción queda bloqueada** por `--strict` hasta F1-16. Es lo esperado.
+- **Dos builds distintos:** staging muestra el badge y las reseñas de muestra; producción, no. `pnpm build` sin variable es el de producción; para ver la demo, `DEPLOY_ENV=staging`.
+- **Esperar animaciones en los e2e:** usar `tests/support/settled.ts`. La versión anterior fallaba a veces en WebKit.
 
 ### F1-06 · Home: estructura y contenido, sin motion
 
@@ -370,10 +370,10 @@ Al terminar: /close-task F1-05.
 Tarea F1-06 — Home sin motion. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §4.1–4.3, §4.6 y §5.2, y F1-06.
 
-1. Las 11 secciones de §5.2 (el header y el footer ya están, F1-03) dentro de BaseLayout, como componentes en src/components/sections/, usando tokens, Button (src/components/ui/, de F1-01), business.ts y las colecciones. Los CTAs de cotización llevan {...QUOTE_LINK} (src/config/navigation.ts), que abre el ContactSheet; el email sale solo de EmailLink.astro, y cada link de contacto lleva su data-event (F1-04). Sin animaciones todavía (eso es F1-07 y F1-11).
+1. Las 11 secciones de §5.2 (el header y el footer ya están, F1-03) dentro de BaseLayout, como componentes en src/components/sections/, usando tokens, Button (src/components/ui/, de F1-01), business.ts y las colecciones, que se leen solo con getServices, getAreas, getFaqs, getTestimonials y getCredentials (src/lib/content/entries.ts, F1-05). Los CTAs de cotización llevan {...QUOTE_LINK} (src/config/navigation.ts), que abre el ContactSheet; el email sale solo de EmailLink.astro, y cada link de contacto lleva su data-event (F1-04). Sin animaciones todavía (eso es F1-07 y F1-11).
 2. Copy en inglés canadiense: tono cálido y premium, frases cortas, beneficios concretos. No inventes datos: cifras, años y certificaciones salen solo de business.ts. Registrá cada texto en docs/content/copy-review.md para que lo revise Vero.
 3. Imágenes: placeholders neutros (gradiente o SVG) con las proporciones finales hasta F1-12. La imagen del hero ya va con fetchpriority=high y preload.
-4. Reviews y TrustBadges quedan ocultos si no hay datos verificados.
+4. Reviews y TrustBadges: la sección entera, con su título, no se renderiza si getTestimonials() o getCredentials() viene vacío. En producción hoy vienen vacíos los dos; en la demo se ven las 3 reseñas de muestra, que tienen que seguir leyéndose como muestra. Sumá el caso a tests/build/production.test.mjs.
 5. Mobile-first: revisá en 360, 390, 768, 1024 y 1440 px.
 
 Sacale el noindex a src/pages/index.astro: con la meta, Lighthouse no da SEO 100. La demo sigue fuera de los buscadores por el header de *.workers.dev.
@@ -382,8 +382,9 @@ Antes de medir: `pnpm lhci` es un stub desde F0-02 (scripts/lhci.mjs). Pedime pe
 
 Verificación:
 - Lighthouse mobile: Perf ≥ 95, A11y 100, SEO 100.
-- Anotá el LCP como LÍNEA BASE en docs/quality/budgets.md (lo usa F1-07).
-- Screenshots de mobile y desktop para que los revise.
+- Hay dos builds (F1-05): el de staging lleva el badge de datos de muestra y las reseñas; el de producción, no. El CI de los PRs compila staging. El presupuesto se cumple en los dos.
+- Anotá el LCP como LÍNEA BASE en docs/quality/budgets.md (lo usa F1-07), con el build en que lo mediste.
+- Screenshots de mobile y desktop, del build de staging y del de producción, para que los revise.
 
 Al terminar: /close-task F1-06.
 ```
@@ -429,10 +430,10 @@ Al terminar: /close-task F1-07.
 Tarea F1-08 — Páginas de servicios con view transitions. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §5.3, §4.5 (momento 5) y §9.2, y F1-08.
 
-1. /services/ (índice) y /services/[slug]/ desde la colección, con la plantilla de §5.3 y breadcrumbs. Reemplazan la página mínima src/pages/services/index.astro (F1-03): sacá también su noindex. Sumá el desplegable de servicios al header y al menú mobile (hoy "Services" es un link simple, en src/config/navigation.ts), usable con teclado.
+1. /services/ (índice) y /services/[slug]/ desde la colección (getServices, en src/lib/content/entries.ts; el slug es el id de la entrada, y el title y la description salen de su campo seo, F1-05), con la plantilla de §5.3 y breadcrumbs. Reemplazan la página mínima src/pages/services/index.astro (F1-03): sacá también su noindex. Sumá el desplegable de servicios al header y al menú mobile (hoy "Services" es un link simple, en src/config/navigation.ts), usable con teclado.
 2. View Transitions cross-document nativas (@view-transition { navigation: auto }), con un view-transition-name único por servicio (tarjeta ↔ hero). Sin ClientRouter. Con reduced-motion, la transición no se anima. El view-transition-name no puede ir en un atributo style="": la CSP lo bloquea (spec 001, FR-2). Va en una regla CSS por servicio, dentro de un <style> que Astro hashea.
 3. JSON-LD Service y BreadcrumbList tipados con schema-dts (dependencia nueva: pedime permiso), referenciando el @id del negocio. Los builders van en src/lib/seo/json-ld.ts y se pasan por la prop jsonLd de BaseLayout.
-4. CTA con mensaje precargado que nombra el servicio: pasá topic={{ service }} a BaseLayout (la barra y el sheet ya lo usan, F1-04) y poné {...QUOTE_LINK} en los botones de cotización.
+4. CTA con mensaje precargado que nombra el servicio: pasá topic={{ service: data.title }} a BaseLayout (la barra y el sheet ya lo usan, F1-04) y poné {...QUOTE_LINK} en los botones de cotización.
 
 Verificación: e2e del mensaje precargado; JSON-LD válido; prueba manual en Chrome, Safari y Firefox; Lighthouse sobre una página de servicio.
 Al terminar: /close-task F1-08.
@@ -447,7 +448,7 @@ Tarea F1-09 — About, Service Areas, Contact y 404. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §5.1, §5.2 (sección 8) y §9.2, y F1-09.
 
 1. /about: historia y valores con contenido de muestra (P()) y foto placeholder. Nada inventado presentado como real.
-2. /service-areas: mapa SVG estilizado de Langley y alrededores (sin tiles ni Google Maps), con una lista accesible equivalente que sale de la colección areas y enlaza a los servicios.
+2. /service-areas: mapa SVG estilizado de Langley y alrededores (sin tiles ni Google Maps), con una lista accesible equivalente que sale de la colección areas (getAreas, en src/lib/content/entries.ts) y enlaza a los servicios.
 3. /contact: todos los canales, horarios, tiempo de respuesta y redes. Reusá las piezas de F1-04: src/lib/contact, quoteMessage (src/i18n/en.ts), CopyButton y EmailLink, con los mismos data-event.
    - Es el destino de "Get a free quote" y de "Email us" cuando no hay JavaScript: los links de llamada, SMS y WhatsApp tienen que estar a la vista y funcionar sin JS. El email nunca va en el HTML.
 4. 404 con links útiles y tono de marca.
@@ -520,7 +521,7 @@ Leé CLAUDE.md, docs/plan/plan.md §4.6 y F1-12.
 3. Cuando estén las imágenes:
    - curaduría conmigo y renombrado semántico;
    - registro en images.manifest.json y alt text escrito a mano;
-   - reemplazo de los placeholders;
+   - reemplazo de los placeholders visuales. La imagen de cada servicio va en el campo image ({ src, alt }) de su JSON en src/content/services/ (F1-05): cuando estén las 6, hacelo obligatorio en src/lib/content/schemas.ts;
    - verificación de pesos: hero ≤ 120 KB AVIF en desktop y ≤ 60 KB en mobile.
 4. Checklist: ninguna imagen muestra "equipo" ni un antes/después.
 
@@ -538,7 +539,7 @@ Leé CLAUDE.md, docs/plan/plan.md §9.1–9.2 y F1-13.
 1. SeoHead (F1-03) ya pone title con el nombre del sitio, description, canonical absoluto, og:* y og:locale; falta completar y verificar. Title y description únicos por página (patrón de §9.1), con un test que recorra dist/ y verifique unicidad y largo.
 2. @astrojs/sitemap (dependencia nueva: pedime permiso), robots.txt e imágenes OG por tipo de página. La base es /og/default.png, un PNG commiteado que dibuja scripts/build-logo.mjs con Playwright (F1-02): sumá ahí las variantes antes de agregar una dependencia.
 3. JSON-LD:
-   - HomeAndConstructionBusiness: @id estable, address sin calle, areaServed y horarios desde business.ts;
+   - HomeAndConstructionBusiness: @id estable, address sin calle, horarios desde business.ts y areaServed desde la colección areas (getAreas, F1-05). Los datos de muestra no pueden quedar en el JSON-LD de producción: lo garantiza --strict;
    - WebSite (ya está en la home: websiteJsonLd en src/lib/seo/json-ld.ts);
    - revisá Service y BreadcrumbList de F1-08.
 4. noindex por header solo en preview y staging; verificá que production no lo tenga, y que ninguna página pública conserve la prop noindex de BaseLayout. Desde F0-03, public/_headers lo pone en todo *.workers.dev; con dominio (F0-01b), staging.<dominio> necesita su propia regla.
@@ -556,7 +557,7 @@ Tarea F1-14 — Analytics sin cookies y eventos. Sin SDD.
 Leé CLAUDE.md, docs/adr/0006, docs/plan/plan.md §9.4 y §7.2 (CSP), y F1-14.
 
 1. Verificá HOY en la documentación de Umami Cloud y de Cloudflare Web Analytics: el snippet, los dominios exactos para script-src y connect-src, y cómo se envían eventos.
-2. Integración en BaseLayout solo cuando DEPLOY_ENV=production, con carga diferida. Los eventos salen de los data-event de F1-04 (contact_call, contact_sms, contact_whatsapp, contact_email, contact_sheet_open y social_click): alcanza con un solo listener de clics en el documento. CopyButton no tiene evento: preguntame si lo medimos.
+2. Integración en BaseLayout solo cuando DEPLOY_ENV=production (isProduction, en src/config/deploy-env.ts, F1-05), con carga diferida. Ojo: un build sin DEPLOY_ENV es de producción, así que los e2e locales también la cargarían: interceptá esos requests, que los tests no manden datos reales. Los eventos salen de los data-event de F1-04 (contact_call, contact_sms, contact_whatsapp, contact_email, contact_sheet_open y social_click): alcanza con un solo listener de clics en el documento. CopyButton no tiene evento: preguntame si lo medimos.
 3. CSP actualizada y ADR-006 con los dominios finales. Los orígenes se cargan en la lista de orígenes permitidos de la spec 001 (FR-7) y en security.csp de astro.config (script-src y connect-src van en la meta, nunca en public/_headers). Los tests que corren contra preview o staging no pueden mandar los headers del service token de Access a esos orígenes (FR-9).
 4. /privacy actualizada con los dos proveedores.
 
@@ -598,8 +599,9 @@ Prerrequisitos: demo aprobada por Vero y F0-01b completada (dominio, DNS y email
 1. Corré pnpm check:placeholders y armame la lista de datos que tengo que pedirle a Vero, en español y lista para mandarle por WhatsApp.
 2. Cuando te pase los datos:
    - reemplazalos en business.ts, las colecciones, privacy y about;
-   - quitá los placeholders;
-   - revisá que testimonios y credenciales tengan verified y source.
+   - quitá los P() de business.ts y pasá a placeholder: false cada entrada de src/content/ que Vero confirme;
+   - borrá las reseñas de muestra (src/content/testimonials/sample-*.json); las reales llevan verified: true y source, con el permiso de quien la escribió. Si no hay ninguna, la colección queda vacía;
+   - revisá que las credenciales tengan verified y su comprobante.
 3. Con --strict en verde: release v1.0.0 y deploy a producción; www → apex con 301; HSTS en el escalón 1 de la rampa de la spec 001 (FR-5; agendá los escalones 2 y 3 en el runbook). Con producción pública, corré el scan de MDN HTTP Observatory desde su sitio (FR-10; se esperan unos 130 puntos, menos que los 145 de staging, porque ahí suma el preload de .dev: no es una regresión, ver docs/runbook/log.md) y los tests de headers remotos contra PRODUCTION_URL (AC-10).
 4. Guiame con:
    - Search Console y Bing (verificación por DNS) y el envío del sitemap;
@@ -897,3 +899,4 @@ Revisión trimestral del plan y los prompts. Leé docs/plan/plan.md, docs/plan/s
 | 2026-12-31 | F1-02  | **Logo en SVG, favicons y OG base listos.** Cambios en prompts: F1-02 reemplazado por el resumen de cierre; F1-03 (`Favicons`, `LogoSprite` y `Logo` en el layout, OG por defecto, tagline a `business.ts` sin `P()`); F1-07 (ids del remolino y de cada aspa); F1-13 (las variantes OG salen de `build-logo.mjs`). Por qué: el logo tiene una sola fuente de geometría y Vero lo aprobó, con el tagline incluido. Roadmap F1-02 con sus AC tildados; plan §0, §11.1, preguntas para Vero y Anexo A actualizados.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 2026-12-31 | F1-03  | **Layout listo**, aprobado por el desarrollador. Cambios en prompts: F1-03 reemplazado por el resumen de cierre; F1-04 (`phone.ts` y el test del email ya existen, el sheet hereda el bloqueo del scroll, CTA con `QUOTE_HREF`, email en el footer, `viewport-fit=cover`, proyecto Pixel); F1-05 (`placeholders()` y dónde va el badge); F1-06, F1-08, F1-09 y F1-10 (reemplazan páginas mínimas y sacan su `noindex`; F1-08 suma el desplegable de servicios); F1-07 y F1-11 (animaciones de scroll en propiedades largas); F1-13 (lo que `SeoHead` ya resuelve). Por qué: el menú apunta a páginas que todavía no existían y el CI corta con links rotos; y el minificador rompe el atajo `animation` con timeline. Dependencia nueva: `@axe-core/playwright` 4.14.1. CI: 5 minutos de límite para instalar los navegadores. Roadmap F1-03 con sus AC tildados; plan §4.4, §11.1 y Anexo A, y `CLAUDE.md`, actualizados.                                                                                                                             |
 | 2026-12-31 | F1-04  | **Sistema de contacto listo**, aprobado por el desarrollador y probado en iOS real. Cambios en prompts: F1-04 reemplazado por el resumen de cierre; F1-05 (el badge no tapa la barra ni escribe el email); F1-06 y F1-08 (`QUOTE_LINK`, `EmailLink` y la prop `topic`); F1-09 (`/contact/` tiene que servir sin JavaScript); F1-11 (el sheet ya tiene una entrada simple); F1-14 (lista de eventos; Copy no tiene); F1-15 (SMS en Android real, lectores de pantalla, contraste alto y zoom al 400 %). Por qué: los links de contacto quedaron centralizados y hay pruebas que solo se pueden hacer a mano. Roadmap F1-04 con sus AC tildados; plan §5.4 y `CLAUDE.md` actualizados.                                                                                                                                                                                                                                                                                                                                                                   |
+| 2026-12-31 | F1-05  | **Modelo de contenido, guard y `DEPLOY_ENV` listos**, aprobados por el desarrollador. Cambios en prompts: F1-05 reemplazado por el resumen de cierre; F1-06 (leer con `entries.ts`, ocultar Reviews y TrustBadges vacíos, medir sabiendo que staging y producción son builds distintos); F1-08 (slug = id, campo `seo`); F1-09 (`getAreas`); F1-12 (campo `image`); F1-13 (`areaServed` sale de la colección); F1-14 (`isProduction`, y los e2e no mandan datos reales); F1-16 (cómo se confirma cada dato y borrar las reseñas de muestra). Por qué: las áreas dejaron `business.ts` y cada corrida compila para un solo entorno. Roadmap F1-05 con sus AC tildados; plan §11 y Anexo A, ADR-0005 y ADR-0011 actualizados.                                                                                                                                                                                                                                                                                                                            |

@@ -23,16 +23,16 @@ The install is hardened (`pnpm-workspace.yaml`): versions younger than 3 days ar
 
 ## Commands
 
-| Command                                    | What it does                                                            |
-| ------------------------------------------ | ----------------------------------------------------------------------- |
-| `pnpm dev` / `pnpm build` / `pnpm preview` | Astro dev server / production build to `dist/` / serve `dist/`          |
-| `pnpm check`                               | `astro check` (TypeScript strict)                                       |
-| `pnpm lint` / `pnpm format`                | ESLint + Prettier check + no-hex script / Prettier write                |
-| `pnpm test`                                | Vitest (unit + Claude Code hook contract tests)                         |
-| `pnpm test:e2e`                            | Playwright (Chromium desktop, WebKit iPhone) on the production build    |
-| `pnpm lhci`                                | Lighthouse CI with budgets (stub until F1-06)                           |
-| `pnpm check:placeholders [--strict]`       | Placeholder guard; `--strict` is the production gate (stub until F1-05) |
-| `pnpm check:quick`                         | What the Claude Code Stop hook runs                                     |
+| Command                                    | What it does                                                         |
+| ------------------------------------------ | -------------------------------------------------------------------- |
+| `pnpm dev` / `pnpm build` / `pnpm preview` | Astro dev server / production build to `dist/` / serve `dist/`       |
+| `pnpm check`                               | `astro check` (TypeScript strict)                                    |
+| `pnpm lint` / `pnpm format`                | ESLint + Prettier check + no-hex script / Prettier write             |
+| `pnpm test`                                | Vitest (unit + Claude Code hook contract tests)                      |
+| `pnpm test:e2e`                            | Playwright (Chromium desktop, WebKit iPhone) on the production build |
+| `pnpm lhci`                                | Lighthouse CI with budgets (stub until F1-06)                        |
+| `pnpm check:placeholders [--strict]`       | Placeholder guard; `--strict` is the production gate                 |
+| `pnpm check:quick`                         | What the Claude Code Stop hook runs                                  |
 
 Pre-commit (lefthook): gitleaks on the staged diff, then lint-staged (Prettier + ESLint on staged files). Do not skip it.
 

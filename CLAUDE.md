@@ -20,20 +20,24 @@ Static-first: Astro 7 (SSG) on Cloudflare Workers static assets. No server code 
 - `pnpm validate:html` — html-validate on dist/ · `pnpm smoke <url> <access|public>` — post-deploy check
 - Deploys only from GitHub Actions (`deploy.yml`, ADR-0011). Locally, `wrangler` is for rollback only (`docs/runbook/incident.md`).
 
-Stubs that pass until their task lands: `check:placeholders` (F1-05), `lhci` (F1-06).
+Stub that passes until its task lands: `lhci` (F1-06).
+`DEPLOY_ENV` (`preview`, `staging`, `production`; ADR-0011): a build without it is a production one, with no badge or unverified reviews.
+To see what the demo shows: `DEPLOY_ENV=staging pnpm build`.
 
 ## Map
 
-- `src/config/business.ts` — single source of truth for name, phone, email, hours, areas, socials. Unknown values use `P()`. Links of
+- `src/config/business.ts` — single source of truth for name, phone, email, hours, socials. Unknown values use `P()`. Node runs it as it is
+  (placeholder guard): erasable TypeScript only, `.ts` in relative imports. Links of
   the header, menu and footer: `src/config/navigation.ts`. (F1-03)
-- `src/content/` + `src/content.config.ts` — services, areas, faqs, testimonials (Zod schemas) (F1-05)
+- `src/content/` + `src/content.config.ts` — services, areas, faqs, testimonials: one JSON per entry, id = file name, required
+  `placeholder` (F1-05). Schemas in `src/lib/content/schemas.ts`; pages read them only through `src/lib/content/entries.ts`.
 - `src/components/{ui,sections,layout,forms}` — primitives / page sections / chrome / forms (Phase 2)
 - `src/components/layout/BaseLayout.astro` — every page uses it; its props are the page's SEO (`SeoHead`). (F1-03)
 - Contact (F1-04): `src/lib/contact/` builds the links, `src/i18n/en.ts` the prefilled messages. Service and area pages pass `topic` to
   `BaseLayout`. Quote buttons spread `{...QUOTE_LINK}` (opens `ContactSheet`). Email only through `EmailLink`; every CTA has `data-event`.
 - `src/lib/brand/logo.ts` — logo geometry, single source. Pages use `LogoSprite` + `Logo` (`src/components/brand/`). After
   changing it, run `node scripts/build-logo.mjs`: it rewrites the logo SVGs, favicon and PNGs. (F1-02)
-- `src/dev/` — internal pages (`/dev/styleguide/`, `/dev/logo/`, `/dev/layout/`), only in `pnpm dev` and PR previews. Register them in
+- `src/dev/` — internal pages (`/dev/styleguide/`, `/dev/logo/`, `/dev/layout/`, `/dev/content/`), only in `pnpm dev` and PR previews. Register them in
   `scripts/lib/dev-pages.mjs`; test them with `DEV_PAGES=true` (ADR-0011).
 - `src/lib/` — pure TS: contact links, schema.org builders, SEO, motion helpers
 - `src/styles/tokens.css` — design tokens (Tailwind 4 `@theme`). The only place raw colours may appear

@@ -106,11 +106,11 @@
 
 **SDD: no** (esquemas simples; el guard es un script con tests).
 
-- [ ] Colecciones `services`, `areas`, `faqs` y `testimonials` con esquemas Zod (los testimonios llevan `verified: boolean` y `source`)
-- [ ] 6 servicios, 7 áreas y 6 FAQs de muestra, todos marcados PLACEHOLDER
-- [ ] `pnpm check:placeholders` lista archivo, campo y valor; `--strict` sale con 1 si hay alguno
-- [ ] En el build de producción, los testimonios no verificados no se renderizan (test)
-- [ ] `DevPlaceholderBadge` visible en dev y preview
+- [x] Colecciones `services`, `areas`, `faqs` y `testimonials` con esquemas Zod (los testimonios llevan `verified: boolean` y `source`)
+- [x] 6 servicios, 7 áreas y 6 FAQs de muestra, todos marcados PLACEHOLDER
+- [x] `pnpm check:placeholders` lista archivo, campo y valor; `--strict` sale con 1 si hay alguno
+- [x] En el build de producción, los testimonios no verificados no se renderizan (test)
+- [x] `DevPlaceholderBadge` visible en dev y preview
 
 #### F1-06 · Home: estructura y contenido, sin motion (1.5 sesiones)
 

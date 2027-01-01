@@ -1,0 +1,174 @@
+---
+// Internal page (F1-05): the content collections, to read the sample copy before the pages that
+// use it exist. Only in `pnpm dev` and PR previews: scripts/lib/dev-pages.mjs.
+import BaseLayout from "../components/layout/BaseLayout.astro";
+import { deployEnv } from "../config/deploy-env";
+import { quoteMessage } from "../i18n/en";
+import {
+  getAreas,
+  getCredentials,
+  getFaqs,
+  getServices,
+  getTestimonials,
+} from "../lib/content/entries";
+
+const services = await getServices();
+const areas = await getAreas();
+const faqs = await getFaqs();
+const testimonials = await getTestimonials();
+const credentials = getCredentials();
+---
+
+<BaseLayout
+  title="Content"
+  description="Internal page. Not part of the public site."
+  noindex
+>
+  <div class="page">
+    <h1>Content</h1>
+    <p>
+      Internal page. Build for: <strong>{deployEnv}</strong>.
+    </p>
+
+    <section>
+      <h2>Services ({services.length})</h2>
+      {services.map(({ id, data }) => (
+        <article>
+          <h3>{data.title}</h3>
+          <p class="meta">/services/{id}/</p>
+          <p>{data.summary}</p>
+          <h4>What's included</h4>
+          <ul>
+            {data.included.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <h4>Not included</h4>
+          <ul>
+            {data.notIncluded.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <h4>Ideal for</h4>
+          <ul>
+            {data.idealFor.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <h4>Questions</h4>
+          <dl>
+            {data.faqs.map(({ question, answer }) => (
+              <div>
+                <dt>{question}</dt>
+                <dd>{answer}</dd>
+              </div>
+            ))}
+          </dl>
+          <h4>Message</h4>
+          <p>{quoteMessage({ service: data.title, area: "Surrey" })}</p>
+          <h4>In search results</h4>
+          <p>
+            <strong>{data.seo.title}</strong>
+            <br />
+            {data.seo.description}
+          </p>
+        </article>
+      ))}
+    </section>
+
+    <section>
+      <h2>Areas ({areas.length})</h2>
+      <dl>
+        {areas.map(({ data }) => (
+          <div>
+            <dt>{data.name}</dt>
+            <dd>{data.summary}</dd>
+            <dd class="meta">{quoteMessage({ area: data.name })}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section>
+      <h2>FAQs ({faqs.length})</h2>
+      <dl>
+        {faqs.map(({ data }) => (
+          <div>
+            <dt>{data.question}</dt>
+            <dd>{data.answer}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section>
+      <h2>Reviews ({testimonials.length})</h2>
+      <p>Production shows only the verified ones.</p>
+      {testimonials.map(({ data }) => (
+        <figure data-testimonial>
+          <blockquote>{data.quote}</blockquote>
+          <figcaption>
+            {data.author}, {data.area}. Source: {data.source.name}.{" "}
+            {data.verified ? "Verified" : "Not verified"}.
+          </figcaption>
+        </figure>
+      ))}
+    </section>
+
+    <section>
+      <h2>Credentials ({credentials.length})</h2>
+      <p>None until there is proof on file.</p>
+      <ul>
+        {credentials.map(({ name }) => (
+          <li>{name}</li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    display: grid;
+    gap: 3rem;
+    max-width: calc(65ch + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: var(--section-space) var(--gutter);
+  }
+  section,
+  article,
+  dl {
+    display: grid;
+    gap: 1rem;
+  }
+  article {
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--color-silver-300);
+  }
+  h1 {
+    font-size: var(--text-step-5);
+    line-height: var(--text-step-5--line-height);
+  }
+  h2 {
+    font-size: var(--text-step-3);
+    line-height: var(--text-step-3--line-height);
+  }
+  h3 {
+    font-size: var(--text-step-2);
+    line-height: var(--text-step-2--line-height);
+  }
+  h4,
+  dt {
+    font-weight: 700;
+  }
+  article ul {
+    padding-inline-start: 1.25rem;
+    list-style: disc;
+  }
+  .meta,
+  figcaption {
+    color: var(--color-muted);
+    font-size: var(--text-step--1);
+    line-height: var(--text-step--1--line-height);
+  }
+</style>

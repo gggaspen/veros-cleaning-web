@@ -1,0 +1,37 @@
+{
+  "placeholder": true,
+  "order": 3,
+  "title": "Move-In and Move-Out Cleaning",
+  "summary": "Leave your old place spotless, or start fresh in the new one.",
+  "included": [
+    "Inside cabinets, drawers and closets",
+    "Inside the oven and fridge",
+    "Bathrooms cleaned and sanitized",
+    "Baseboards, doors and light switches",
+    "Floors vacuumed and mopped"
+  ],
+  "notIncluded": [
+    "Packing or moving boxes",
+    "Junk removal",
+    "Wall repairs and painting"
+  ],
+  "idealFor": [
+    "Tenants handing back the keys",
+    "New homeowners",
+    "Landlords and property managers"
+  ],
+  "faqs": [
+    {
+      "question": "Does the home need to be empty?",
+      "answer": "Empty is best, because we can reach every corner. If some things are still there, tell us and we will work around them."
+    },
+    {
+      "question": "How far ahead should I book?",
+      "answer": "As soon as you have your moving date. The end of the month is usually the busiest time."
+    }
+  ],
+  "seo": {
+    "title": "Move-In and Move-Out Cleaning in Langley",
+    "description": "Move-in and move-out cleaning in Langley, BC and nearby, for tenants, homeowners and landlords. Ask for a free quote."
+  }
+}

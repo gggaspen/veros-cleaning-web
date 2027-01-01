@@ -29,6 +29,10 @@ Checked in the official docs on 2026-12-20:
 
 3. **Access protects the preview and staging Workers** (whole Worker, "All traffic", a policy that admits only the developer; enabled 2026-12-21 on preview and 2026-12-22 on staging). Every `workers.dev` hostname also sends `X-Robots-Tag: noindex, nofollow` (`public/_headers`), and the staging deploy fails if an anonymous request is not redirected to `*.cloudflareaccess.com` (`pnpm smoke <url> access`).
 4. **What CI tested is what gets deployed:** `deploy.yml` calls `ci.yml` and deploys its `dist` artifact to staging and production. Production also runs `check:placeholders --strict`.
+   Staging and production never deploy from the same run (push to `main` against tag or dispatch), so each run builds and tests the site for one of them. `deploy.yml` says which with the `deploy_env` input of `ci.yml`, which sets `DEPLOY_ENV` (F1-05, 2026-12-31).
+   - **`DEPLOY_ENV`** is `development`, `preview`, `staging` or `production`. In production, reviews and credentials that are not `verified`, and `DevPlaceholderBadge`, are not in the HTML at all.
+   - **It fails closed:** a build without it, or with an empty value, is a production one; a value that is not on the list stops the build. Only `astro dev` defaults to `development` (`scripts/lib/deploy-env.mjs`).
+   - PRs build `staging` in `ci.yml` and `preview` in the `preview` job. `tests/build/production.test.mjs` runs real builds of both kinds in every CI run, and `tests/unit/repo-contract.test.ts` guards the wiring.
 5. **Internal pages (`/dev/*`) exist only in `astro dev` and PR previews** (F1-01, 2026-12-31). They live in `src/dev/`, outside `src/pages/`, and `scripts/lib/dev-pages.mjs` gives them a route only in dev or when the build has `DEV_PAGES=true`. Only the `preview` job sets it, and that job already builds its own `dist/`, so point 4 holds. If the variable is forgotten the pages are missing, not public. `tests/unit/dev-pages.test.ts` and `tests/e2e/dev-pages.spec.ts` guard it.
 6. One API token (Account › Workers Scripts › Edit, this account only, with an expiry date) stored as `CLOUDFLARE_API_TOKEN` in the GitHub environments `preview`, `staging` and `production`. The account ID is a repository variable.
 
@@ -44,6 +48,8 @@ Checked in the official docs on 2026-12-20:
 
 ## Alternatives considered
 
+- **`DEPLOY_ENV`: a second build in the `production` job:** slower, and it ships a build that no test has seen.
+- **`DEPLOY_ENV`: deciding in the browser by hostname:** one build for both, but the unverified reviews would be in the public HTML.
 - **`cf` 1.x now:** the default CLI going forward, but 12 days old and missing the documented rollback and multi-Worker flow this pipeline needs.
 - **`cloudflare/wrangler-action`:** works, but adds a third-party action when `pnpm exec wrangler` already does the job.
 - **Workers Builds (Cloudflare's git integration):** no token in GitHub, but it builds separately from what CI tested (plan §11.7) and deploys without the GitHub environments' gates (see Consequences).

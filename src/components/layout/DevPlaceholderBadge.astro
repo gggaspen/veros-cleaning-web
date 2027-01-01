@@ -1,0 +1,107 @@
+---
+// What is still sample data, on every page outside production (plan §0). BaseLayout decides when.
+// Above the action bar and, like it, sticky: it has its own space after the footer, so it never
+// covers the end of the page. Without JavaScript.
+import { listPlaceholders } from "../../lib/content/placeholders";
+
+const groups = await listPlaceholders();
+const count = groups.reduce((sum, { items }) => sum + items.length, 0);
+---
+
+{count > 0 && (
+  <aside class="sample-data" aria-label="Sample data">
+    <details>
+      <summary>
+        Sample data: <span data-placeholder-count>{count}</span>
+      </summary>
+      {/* tabindex: it scrolls, so the keyboard has to reach it. */}
+      <section class="list" aria-label="Data to confirm" tabindex="0">
+        <p>Not confirmed yet. This note never shows on the public site.</p>
+        {groups.map(({ name, items }) => (
+          <>
+            <h2>
+              {name} ({items.length})
+            </h2>
+            <ul>
+              {items.map(({ label, value }) => (
+                <li data-placeholder>
+                  {label}
+                  {value && <span class="value">{value}</span>}
+                </li>
+              ))}
+            </ul>
+          </>
+        ))}
+      </section>
+    </details>
+  </aside>
+)}
+
+<style>
+  .sample-data {
+    position: sticky;
+    z-index: 9; /* below the header, the action bar and the skip link */
+    bottom: calc(var(--action-bar-height) + 0.75rem);
+    flex: none;
+    align-self: flex-start;
+    margin: 0.75rem var(--gutter);
+    border-radius: var(--radius-md);
+    background-color: var(--color-ink-900);
+    color: var(--color-surface);
+    font-size: var(--text-step--1);
+    line-height: var(--text-step--1--line-height);
+    box-shadow: var(--shadow-lift);
+  }
+  /* global.css keeps the focus this much higher, so nothing focused is under the badge. */
+  :global(html:has(.sample-data)) {
+    --badge-space: 4rem;
+  }
+  summary {
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .list {
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 0;
+    width: min(22rem, 100vw - 2 * var(--gutter));
+    max-height: calc(
+      100dvh - var(--header-height) - var(--action-bar-height) - 5rem
+    );
+    padding: 0.75rem 0.875rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-ink-900);
+    box-shadow: var(--shadow-lift);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  h2 {
+    margin-block: 0.875rem 0.25rem;
+    color: var(--color-sky-300);
+    font-size: inherit;
+    letter-spacing: normal;
+  }
+  ul {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .value {
+    display: block;
+    color: var(--color-mist);
+  }
+  /* Zoomed in to 400 %, the action bar leaves the bottom of the screen, and so does this. */
+  @media (max-width: 30rem) and (max-height: 20rem) {
+    .sample-data,
+    .list {
+      position: static;
+    }
+    .list {
+      width: auto;
+      max-height: none;
+    }
+  }
+</style>

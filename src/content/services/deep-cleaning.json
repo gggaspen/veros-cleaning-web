@@ -1,0 +1,37 @@
+{
+  "placeholder": true,
+  "order": 2,
+  "title": "Deep Cleaning",
+  "summary": "A top-to-bottom clean for the spots a regular visit does not reach.",
+  "included": [
+    "Everything in a regular home cleaning",
+    "Baseboards, doors and light switches",
+    "Inside the oven and fridge",
+    "Cabinet fronts and tile grout",
+    "Interior window sills and tracks"
+  ],
+  "notIncluded": [
+    "Exterior windows",
+    "Mould remediation",
+    "Moving heavy furniture"
+  ],
+  "idealFor": [
+    "A first visit before regular cleaning",
+    "Spring cleaning",
+    "Getting ready for guests"
+  ],
+  "faqs": [
+    {
+      "question": "How is it different from a regular cleaning?",
+      "answer": "It takes longer and covers the details, such as baseboards, grout and the inside of appliances."
+    },
+    {
+      "question": "How long does a deep cleaning take?",
+      "answer": "It depends on the size and condition of your home. We will give you an estimate with your quote."
+    }
+  ],
+  "seo": {
+    "title": "Deep Cleaning in Langley",
+    "description": "Top-to-bottom deep cleaning for homes in Langley, BC and nearby: baseboards, grout, appliances and more. Ask for a free quote."
+  }
+}

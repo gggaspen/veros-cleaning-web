@@ -1,0 +1,11 @@
+{
+  "placeholder": true,
+  "order": 2,
+  "quote": "Sample review 2. This text only shows how a longer review fits in the design: it takes up two or three lines, and nobody has written it.",
+  "author": "Sample client 2",
+  "area": "Sample area",
+  "source": {
+    "name": "Sample source"
+  },
+  "verified": false
+}

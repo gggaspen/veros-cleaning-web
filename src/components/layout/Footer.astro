@@ -2,6 +2,7 @@
 // Site footer (plan §5.2). On a light surface, because the band above it on the home is navy.
 import { business } from "../../config/business";
 import { ariaCurrent, LEGAL_NAV, MAIN_NAV } from "../../config/navigation";
+import { getAreas } from "../../lib/content/entries";
 import { formatPhone, telHref } from "../../lib/contact/phone";
 import { formatHours } from "../../lib/opening-hours";
 import Logo from "../brand/Logo.astro";
@@ -14,6 +15,7 @@ const socials = [
   { label: "Instagram", href: business.socials.instagram },
   { label: "Facebook", href: business.socials.facebook },
 ].filter(({ href }) => href);
+const areas = await getAreas();
 const year = new Date().getFullYear();
 ---
 
@@ -70,8 +72,8 @@ const year = new Date().getFullYear();
       <div>
         <h2>Areas we serve</h2>
         <ul class="areas">
-          {business.areaServed.map((area) => (
-            <li>{area}</li>
+          {areas.map(({ data }) => (
+            <li>{data.name}</li>
           ))}
         </ul>
       </div>

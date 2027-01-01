@@ -7,6 +7,11 @@ name: CI
 on:
   pull_request:
   workflow_call:
+    inputs:
+      deploy_env:
+        description: Site that this run builds and tests (staging or production)
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -15,6 +20,11 @@ concurrency:
   # PRs: a new push cancels the previous run. Called from deploy.yml: unique per run.
   group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
+
+env:
+  # What the build may show (ADR-0011): only production hides sample data that is not verified.
+  # PRs test what the merge will send to staging. Empty counts as production.
+  DEPLOY_ENV: ${{ github.event_name == 'pull_request' && 'staging' || inputs.deploy_env }}
 
 jobs:
   quality:
