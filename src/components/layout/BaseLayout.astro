@@ -35,6 +35,8 @@ const { accent = false, topic, ...seo } = Astro.props;
     />
     <SeoHead {...seo} />
     <Favicons />
+    {/* Preloads of the page's own LCP image. */}
+    <slot name="head" />
     <FontPreloads accent={accent} />
   </head>
   <body>

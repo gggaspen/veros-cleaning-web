@@ -1,0 +1,83 @@
+---
+// Sketch of the Lower Fraser Valley, not to scale. Hidden from screen readers: wherever it goes,
+// the list of areas goes next to it. Also for /service-areas/ (F1-09).
+import { getAreas } from "../../lib/content/entries";
+
+interface Spot {
+  x: number;
+  y: number;
+  /** Label, from the dot. */
+  dx: number;
+  dy: number;
+  anchor: "start" | "middle" | "end";
+}
+
+/** By entry id. */
+const SPOTS: Record<string, Spot> = {
+  "langley-city": { x: 161, y: 121, dx: 0, dy: 21, anchor: "middle" },
+  "langley-township": { x: 203, y: 101, dx: 9, dy: 5, anchor: "start" },
+  surrey: { x: 81, y: 82, dx: 0, dy: -11, anchor: "middle" },
+  cloverdale: { x: 122, y: 113, dx: -9, dy: 5, anchor: "end" },
+  "white-rock": { x: 98, y: 172, dx: 9, dy: 5, anchor: "start" },
+  abbotsford: { x: 332, y: 152, dx: 0, dy: 21, anchor: "middle" },
+  "maple-ridge": { x: 190, y: 29, dx: 9, dy: 5, anchor: "start" },
+};
+
+const spots = (await getAreas()).map(({ id, data }) => {
+  const spot = SPOTS[id];
+  if (!spot) throw new Error(`AreaMap: add the position of "${id}" to SPOTS`);
+  return { ...spot, name: data.name, home: id === "langley-city" };
+});
+---
+
+<svg class="map" viewBox="0 0 400 220" aria-hidden="true" focusable="false">
+  <path
+    class="water"
+    d="M0 128c22-4 40 2 48 16s26 20 34 34 10 30 8 42H0z"
+  ></path>
+  <path
+    class="river"
+    d="M0 60c30-16 62-26 96-22s40 20 66 22 62 2 98 12 90 16 140 32"
+  ></path>
+  {spots.map(({ x, y, dx, dy, anchor, name, home }) => (
+    <>
+      {home && <circle class="halo" cx={x} cy={y} r="11" />}
+      <circle class="dot" cx={x} cy={y} r="4.5" />
+      <text x={x + dx} y={y + dy} text-anchor={anchor}>
+        {name}
+      </text>
+    </>
+  ))}
+</svg>
+
+<style>
+  .map {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-mist);
+  }
+  .water {
+    fill: var(--color-sky-300);
+    opacity: 0.45;
+  }
+  .river {
+    fill: none;
+    stroke: var(--color-sky-300);
+    stroke-linecap: round;
+    stroke-width: 7;
+    opacity: 0.45;
+  }
+  .dot {
+    fill: var(--color-brand-600);
+  }
+  .halo {
+    fill: var(--color-brand-500);
+    opacity: 0.3;
+  }
+  text {
+    fill: var(--color-ink-900);
+    font-size: 13px;
+    font-weight: 600;
+  }
+</style>

@@ -73,5 +73,10 @@ jobs:
         env:
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
         run: pnpm check:headers "$PRODUCTION_URL" production
-      # Stub until F1-06, which points Lighthouse CI at PRODUCTION_URL.
-      - run: pnpm lhci
+      - name: Install the browser for Lighthouse
+        timeout-minutes: 5
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Lighthouse CI
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: pnpm lhci "$PRODUCTION_URL"

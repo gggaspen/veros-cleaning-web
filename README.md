@@ -30,7 +30,7 @@ The install is hardened (`pnpm-workspace.yaml`): versions younger than 3 days ar
 | `pnpm lint` / `pnpm format`                | ESLint + Prettier check + no-hex script / Prettier write             |
 | `pnpm test`                                | Vitest (unit + Claude Code hook contract tests)                      |
 | `pnpm test:e2e`                            | Playwright (Chromium desktop, WebKit iPhone) on the production build |
-| `pnpm lhci`                                | Lighthouse CI with budgets (stub until F1-06)                        |
+| `pnpm lhci`                                | Lighthouse CI with budgets                                           |
 | `pnpm check:placeholders [--strict]`       | Placeholder guard; `--strict` is the production gate                 |
 | `pnpm check:quick`                         | What the Claude Code Stop hook runs                                  |
 

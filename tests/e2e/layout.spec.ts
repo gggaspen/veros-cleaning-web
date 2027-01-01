@@ -107,57 +107,59 @@ test.describe("keyboard", () => {
     ).toBe(true);
   });
 
-  test("Tab goes through the whole desktop page in order, always in view", async ({
-    page,
-    browserName,
-  }) => {
-    test.skip(browserName === "webkit", NO_LINK_TABBING);
-    await page.setViewportSize(DESKTOP);
-    await page.goto("/services/");
-    const names: string[] = [];
-    const last = page.getByRole("contentinfo").getByRole("link").last();
-    const step = async (key: string) => {
-      await page.keyboard.press(key);
-      names.push(await focusedName(page));
-      // WCAG 2.4.11: not under the sticky header, and with a visible ring.
-      const { hidden, outline } = await page.evaluate(() => {
-        const el = document.activeElement as HTMLElement;
-        const { left, top, width, height } = el.getBoundingClientRect();
-        const hit = document.elementFromPoint(
-          left + width / 2,
-          top + height / 2,
-        );
-        return {
-          hidden: !hit || !(el.contains(hit) || hit.contains(el)),
-          outline: getComputedStyle(el).outlineStyle,
-        };
-      });
-      expect(hidden, `${names.at(-1) ?? ""} is covered`).toBe(false);
-      expect(outline, `${names.at(-1) ?? ""} has no ring`).toBe("solid");
-    };
-    for (let i = 0; i < 40; i++) {
-      await step("Tab");
-      if (await last.evaluate((el) => el === document.activeElement)) break;
-    }
-    expect(names.slice(0, 9)).toEqual([
-      "Skip to main content",
-      "Vero's Cleaning, home",
-      "Services",
-      "Areas",
-      "About",
-      "Contact",
-      "Call (604) 555-0123",
-      "Copy phone number",
-      "Get a free quote",
-    ]);
-    expect(names.at(-1)).toBe("Privacy");
+  for (const path of ["/", "/services/"]) {
+    test(`Tab goes through the whole desktop page in order, always in view (${path})`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(browserName === "webkit", NO_LINK_TABBING);
+      await page.setViewportSize(DESKTOP);
+      await page.goto(path);
+      const names: string[] = [];
+      const last = page.getByRole("contentinfo").getByRole("link").last();
+      const step = async (key: string) => {
+        await page.keyboard.press(key);
+        names.push(await focusedName(page));
+        // WCAG 2.4.11: not under the sticky header, and with a visible ring.
+        const { hidden, outline } = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement;
+          const { left, top, width, height } = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            left + width / 2,
+            top + height / 2,
+          );
+          return {
+            hidden: !hit || !(el.contains(hit) || hit.contains(el)),
+            outline: getComputedStyle(el).outlineStyle,
+          };
+        });
+        expect(hidden, `${names.at(-1) ?? ""} is covered`).toBe(false);
+        expect(outline, `${names.at(-1) ?? ""} has no ring`).toBe("solid");
+      };
+      for (let i = 0; i < 40; i++) {
+        await step("Tab");
+        if (await last.evaluate((el) => el === document.activeElement)) break;
+      }
+      expect(names.slice(0, 9)).toEqual([
+        "Skip to main content",
+        "Vero's Cleaning, home",
+        "Services",
+        "Areas",
+        "About",
+        "Contact",
+        "Call (604) 555-0123",
+        "Copy phone number",
+        "Get a free quote",
+      ]);
+      expect(names.at(-1)).toBe("Privacy");
 
-    // And back up: here a link could stop under the header.
-    const forward = [...names];
-    names.length = 0;
-    for (let i = 1; i < forward.length; i++) await step("Shift+Tab");
-    expect(names).toEqual(forward.slice(0, -1).reverse());
-  });
+      // And back up: here a link could stop under the header.
+      const forward = [...names];
+      names.length = 0;
+      for (let i = 1; i < forward.length; i++) await step("Shift+Tab");
+      expect(names).toEqual(forward.slice(0, -1).reverse());
+    });
+  }
 
   test("the current page is marked in the navigation", async ({ page }) => {
     await page.setViewportSize(DESKTOP);

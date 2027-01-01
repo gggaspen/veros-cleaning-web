@@ -28,6 +28,10 @@ describe("business", () => {
         "RESPONSE_TIME",
         "HOURS",
         "SOCIALS",
+        "VALUE_PLAN",
+        "VALUE_CARE",
+        "VALUE_QUOTE",
+        "VALUE_CONTACT",
       ]),
     );
   });

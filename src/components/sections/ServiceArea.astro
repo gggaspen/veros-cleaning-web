@@ -1,0 +1,59 @@
+---
+// Where the business works: sketch map and the list that says the same.
+import { getAreas } from "../../lib/content/entries";
+import Section from "../ui/Section.astro";
+import AreaMap from "./AreaMap.astro";
+
+const areas = await getAreas();
+---
+
+<Section
+  id="areas"
+  tone="surface-2"
+  lead="We are based in Langley and clean homes across the area."
+>
+  <Fragment slot="title">
+    Langley and <span class="accent">nearby</span>
+  </Fragment>
+  <div class="columns">
+    <AreaMap />
+    <div>
+      <ul>
+        {areas.map(({ data }) => (
+          <li>{data.name}</li>
+        ))}
+      </ul>
+      <p>Not sure if we reach you? Just ask.</p>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .columns {
+    display: grid;
+    align-items: center;
+    gap: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .columns {
+      grid-template-columns: 3fr 2fr;
+      gap: 4rem;
+    }
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+  li {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-silver-300);
+    border-radius: 2rem;
+    background-color: var(--color-surface);
+    font-weight: 600;
+  }
+  p {
+    margin-top: 1.25rem;
+    color: var(--color-muted);
+  }
+</style>

@@ -1,0 +1,10 @@
+---
+// "Call (604) 555-0123" for a button. With large text, "Call" can go on its own line, but the
+// number never breaks. The button itself also needs whitespace-nowrap: html-validate looks there.
+import { business } from "../../config/business";
+import { formatPhone } from "../../lib/contact/phone";
+---
+
+<span class="whitespace-normal">
+  Call <span class="whitespace-nowrap">{formatPhone(business.phoneE164)}</span>
+</span>

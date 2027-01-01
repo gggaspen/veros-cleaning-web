@@ -30,11 +30,12 @@ const classes = ["button", variant, className];
 <style>
   .button {
     display: inline-flex;
+    flex-wrap: wrap; /* very large text: the icon goes above it */
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: 3rem; /* 48 px touch target (plan §6.2) */
-    padding: 0.625rem 1.5rem;
+    padding: 0.625rem min(1.5rem, 6vw);
     border: 1px solid transparent;
     border-radius: var(--radius-md);
     font-weight: 600;

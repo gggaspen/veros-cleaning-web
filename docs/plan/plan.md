@@ -298,7 +298,7 @@ Las URLs son estables, en minúsculas y con kebab-case. El inglés es el idioma 
 1. **Header** (sticky, se compacta con el scroll, frosted glass): logo con el remolino, nav (Services ▾, Areas, About, Contact), en desktop el teléfono visible y el CTA **"Get a free quote"**, que abre el ContactSheet.
 2. **Hero con el Swirl Reveal:** H1 con acento serif, una línea de propuesta de valor, CTA primario "Get a free quote" y secundario "Call (604) 555-0123" (PLACEHOLDER), más una fila de confianza (seguro, WorkSafeBC, rating) **visible solo cuando esté verificada**.
 3. **Services:** grilla de 6 tarjetas con imagen y una línea cada una, que llevan a la página del servicio (con morph).
-4. **Why Vero's:** 3 o 4 pilares de diferenciación (PLACEHOLDER: eco, pet-friendly, garantía, mismo equipo).
+4. **Why Vero's:** 4 motivos sobre la forma de trabajar (`business.valueProps`, PLACEHOLDER). Eco, pet-friendly, garantía y mismo equipo se suman solo si Vero los confirma (F1-06, `docs/content/copy-review.md`).
 5. **How it works:** 3 pasos ("Reach out → We tailor a plan → Come home to clean") con la línea que se dibuja al hacer scroll.
 6. **Showcase:** una tira de imágenes de ambientes. Más adelante, antes/después reales.
 7. **Reviews:** se oculta hasta tener reseñas verificadas. Cuando las haya: 3 citas con link a Google.
@@ -659,14 +659,15 @@ Payloads de 1 MB, campos con CRLF, HTML o script, emails inválidos, token de Tu
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["/", "/services/deep-cleaning/", "/contact/"],
+      "url": ["/"],
       "numberOfRuns": 3
     },
     "assert": {
+      "aggregationMethod": "median-run",
       "assertions": {
         "categories:performance": ["error", { "minScore": 0.95 }],
         "categories:accessibility": ["error", { "minScore": 1 }],
-        "categories:best-practices": ["warn", { "minScore": 0.95 }],
+        "categories:best-practices": ["error", { "minScore": 0.95 }],
         "categories:seo": ["error", { "minScore": 1 }],
         "largest-contentful-paint": ["error", { "maxNumericValue": 2000 }],
         "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05 }],
@@ -676,12 +677,15 @@ Payloads de 1 MB, campos con CRLF, HTML o script, emails inválidos, token de Tu
           "error",
           { "maxNumericValue": 30720 }
         ],
-        "resource-summary:font:size": ["error", { "maxNumericValue": 92160 }]
+        "resource-summary:font:size": ["error", { "maxNumericValue": 92160 }],
+        "resource-summary:total:size": ["error", { "maxNumericValue": 512000 }]
       }
     }
   }
 }
 ```
+
+Mide solo la home hasta que existan las otras dos páginas: F1-08 suma `/services/deep-cleaning/` y F1-09 suma `/contact/`. Cómo se mide y la línea base, en `docs/quality/budgets.md` (F1-06).
 
 ### 10.4 Presupuesto de performance
 
@@ -731,6 +735,7 @@ veros-cleaning-web/
 │  ├─ adr/0001-astro.md … 0010-*.md
 │  ├─ design/{direction,tokens,motion,imagery}.md
 │  ├─ quality/budgets.md
+│  ├─ content/copy-review.md     # textos del sitio para revisar con Vero (F1-06)
 │  └─ runbook/{monthly,incident,handover}.md
 ├─ specs/
 │  ├─ README.md                  # cuándo usar SDD y el flujo
@@ -755,6 +760,7 @@ veros-cleaning-web/
 ├─ .github/{workflows/{ci,deploy,scheduled}.yml,dependabot.yml,pull_request_template.md}
 ├─ astro.config.ts
 ├─ lighthouserc.json
+├─ images.manifest.json          # origen de cada imagen (F1-06)
 ├─ lefthook.yml                  # pre-commit: gitleaks + lint-staged
 ├─ pnpm-workspace.yaml           # minimumReleaseAge, allowBuilds, strictDepBuilds
 ├─ .nvmrc                        # 26
@@ -1186,6 +1192,7 @@ export const business = {
     facebook: "",
   }),
   credentials: [] as Credential[], // vacío hasta tener comprobante: nunca con datos de muestra en producción
+  // valueProps: los 4 motivos de "Why Vero's", cada uno con su P() (F1-06)
 } as const;
 ```
 

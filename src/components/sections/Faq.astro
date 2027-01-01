@@ -1,0 +1,71 @@
+---
+// Questions as a native accordion: one open at a time, without JavaScript.
+import { getFaqs } from "../../lib/content/entries";
+import Section from "../ui/Section.astro";
+
+const faqs = await getFaqs();
+---
+
+<Section id="faq" split>
+  <Fragment slot="title">
+    Good to <span class="accent">know</span>
+  </Fragment>
+  <div class="list">
+    {faqs.map(({ data: { question, answer } }) => (
+      <details name="faq">
+        <summary>
+          <h3>{question}</h3>
+        </summary>
+        <p>{answer}</p>
+      </details>
+    ))}
+  </div>
+</Section>
+
+<style>
+  .list {
+    border-bottom: 1px solid var(--color-silver-300);
+  }
+  details {
+    border-top: 1px solid var(--color-silver-300);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+    padding-block: 0.875rem;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Chevron. */
+  summary::after {
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-inline-end: 0.25rem;
+    border: solid var(--color-brand-600);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform var(--duration-short) var(--ease-out-expo);
+    content: "";
+  }
+  details[open] summary::after {
+    transform: translateY(25%) rotate(225deg);
+  }
+  summary:hover {
+    color: var(--color-brand-700);
+  }
+  h3 {
+    font-size: var(--text-step-0);
+    letter-spacing: normal;
+  }
+  p {
+    padding-bottom: 1.5rem;
+    color: var(--color-muted);
+  }
+</style>

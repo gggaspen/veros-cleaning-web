@@ -14,13 +14,12 @@ Static-first: Astro 7 (SSG) on Cloudflare Workers static assets. No server code 
 - `pnpm lint` — eslint + prettier --check + no-hex script · `pnpm format` — prettier --write
 - `pnpm test` — vitest (unit + hook contract tests)
 - `pnpm test:e2e` — playwright on the production build (axe, CSP-violation, no-cookies, reduced-motion suites as they land)
-- `pnpm lhci` — Lighthouse CI on dist/ with budgets
+- `pnpm lhci` — Lighthouse CI on dist/ with the budgets of `lighthouserc.json`; build first, and run nothing else meanwhile
 - `pnpm check:placeholders [--strict]` — list PLACEHOLDER data; --strict fails (production gate)
 - `pnpm check:quick` — what the Stop hook runs (astro check + eslint + unit tests)
 - `pnpm validate:html` — html-validate on dist/ · `pnpm smoke <url> <access|public>` — post-deploy check
 - Deploys only from GitHub Actions (`deploy.yml`, ADR-0011). Locally, `wrangler` is for rollback only (`docs/runbook/incident.md`).
 
-Stub that passes until its task lands: `lhci` (F1-06).
 `DEPLOY_ENV` (`preview`, `staging`, `production`; ADR-0011): a build without it is a production one, with no badge or unverified reviews.
 To see what the demo shows: `DEPLOY_ENV=staging pnpm build`.
 
@@ -33,6 +32,9 @@ To see what the demo shows: `DEPLOY_ENV=staging pnpm build`.
   `placeholder` (F1-05). Schemas in `src/lib/content/schemas.ts`; pages read them only through `src/lib/content/entries.ts`.
 - `src/components/{ui,sections,layout,forms}` — primitives / page sections / chrome / forms (Phase 2)
 - `src/components/layout/BaseLayout.astro` — every page uses it; its props are the page's SEO (`SeoHead`). (F1-03)
+- Home (F1-06): `src/pages/index.astro` and `src/components/sections/`, each one inside `src/components/ui/Section.astro`. The hero image
+  is set once, in `src/lib/hero-image.ts` (`<picture>` and preload). Copy for Vero to confirm: `docs/content/copy-review.md`, keep it in step.
+- `src/assets/images/` — neutral placeholders until F1-12 (`node scripts/build-placeholder-images.mjs`), listed in `images.manifest.json` (test).
 - Contact (F1-04): `src/lib/contact/` builds the links, `src/i18n/en.ts` the prefilled messages. Service and area pages pass `topic` to
   `BaseLayout`. Quote buttons spread `{...QUOTE_LINK}` (opens `ContactSheet`). Email only through `EmailLink`; every CTA has `data-event`.
 - `src/lib/brand/logo.ts` — logo geometry, single source. Pages use `LogoSprite` + `Logo` (`src/components/brand/`). After
@@ -63,7 +65,7 @@ To see what the demo shows: `DEPLOY_ENV=staging pnpm build`.
    An `is:inline` script goes in `<body>` with its hash added by hand to `security.csp.scriptDirective.hashes`;
    never in `<head>`. No `style=""` attributes (use a class or a `<style>` block), no inline event handlers.
    No `set:html` (lint error); the only exception is the JSON-LD component (escaped `<`, constant data).
-3. Performance budget (docs/quality/budgets.md, from F1-06; until then plan §10.4) is a hard requirement. Check it before adding JS, fonts or images.
+3. Performance budget (docs/quality/budgets.md) is a hard requirement. Check it before adding JS, fonts or images.
 4. Accessibility: WCAG 2.2 AA. Keyboard path, visible focus, semantic HTML first, ARIA last.
 5. Motion: only transform/opacity/clip-path. Wrap scroll effects in `@supports (animation-timeline: view())`.
    Scroll timelines use longhands, never the `animation` shorthand (the CSS minifier breaks it; see `Header.astro`).

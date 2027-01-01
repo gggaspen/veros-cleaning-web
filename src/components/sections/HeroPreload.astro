@@ -1,0 +1,17 @@
+---
+// Preloads the hero image, in <head>: <HeroPreload slot="head" />. Only AVIF, the first <source>
+// of the <picture>: a browser without it skips the preload because of `type`.
+import { getImage } from "astro:assets";
+import { HERO_IMAGE } from "../../lib/hero-image";
+
+const { srcSet } = await getImage({ ...HERO_IMAGE, format: "avif" });
+---
+
+<link
+  rel="preload"
+  as="image"
+  type="image/avif"
+  imagesrcset={srcSet.attribute}
+  imagesizes={HERO_IMAGE.sizes}
+  fetchpriority="high"
+/>
