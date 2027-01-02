@@ -85,3 +85,43 @@ const { accent = false, topic, ...seo } = Astro.props;
     transform: translateY(-200%);
   }
 </style>
+
+<script>
+  // Marks the first page of a visit; on it, the home plays its intro (SwirlReveal.astro).
+  // Bundled on purpose. A classic `is:inline` script stops the parser until the CSS arrives, and
+  // an async one that runs earlier was no faster and needs its CSP hash kept by hand (F1-07,
+  // docs/quality/budgets.md).
+  try {
+    if (!sessionStorage.getItem("visited")) {
+      sessionStorage.setItem("visited", "1");
+      const root = document.documentElement;
+      const swirl = document.querySelector(".swirl");
+      const { connection, userAgentData } = navigator as Navigator & {
+        connection?: { saveData?: boolean };
+        userAgentData?: object;
+      };
+      // Never over an image that is already on screen: it would show, be covered and show again.
+      // Browsers list their paints. Chromium lists them late, but its timeline stays at 0 until
+      // the first frame: after one, the image is on screen if it had arrived.
+      const onScreen =
+        performance.getEntriesByType("paint").length > 0 ||
+        (userAgentData !== undefined &&
+          document.timeline.currentTime !== 0 &&
+          document.querySelector<HTMLImageElement>(".hero img")?.complete);
+      if (
+        swirl &&
+        !onScreen &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        !connection?.saveData
+      ) {
+        root.dataset["intro"] = "";
+        // Off at the end: the layers are freed, and nothing can start it again.
+        swirl.addEventListener("animationend", ({ target }) => {
+          if (target === swirl) delete root.dataset["intro"];
+        });
+      }
+    }
+  } catch {
+    // Session storage is blocked: no intro.
+  }
+</script>

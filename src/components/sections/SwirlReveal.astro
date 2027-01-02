@@ -1,0 +1,112 @@
+---
+// Swirl Reveal (plan §4.5, moment 1): the blades of the logo, giant, turn and open over the hero
+// image. A decorative layer above the image, which is already painted under it: the image stays
+// the LCP element and never waits for this. Goes inside a positioned box that clips its overflow.
+// Off by default. The script of BaseLayout.astro turns it on with `data-intro` on <html>: on the
+// first page of a visit only, never with reduced motion or Save-Data. It turns it off at the end,
+// so the layers are freed and nothing can start it again.
+// One <svg> per blade: browsers animate an <svg> box on the compositor, but not always its children.
+import { BLADE_VIEW_BOX, BLADES } from "../../lib/brand/logo";
+---
+
+<div class="swirl" aria-hidden="true">
+  {BLADES.map((colour) => (
+    <svg
+      class:list={["blade", colour]}
+      viewBox={BLADE_VIEW_BOX}
+      focusable="false"
+    >
+      <use href="#logo-blade" />
+    </svg>
+  ))}
+</div>
+
+<style>
+  .swirl {
+    display: none;
+  }
+
+  /* Only transform and opacity move, and everything ends within --duration-signature. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global([data-intro]) .swirl {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: block;
+      /* Wider than the diagonal of the box, so the blades reach its corners. */
+      width: 160%;
+      aspect-ratio: 1;
+      translate: -50% -50%;
+      pointer-events: none;
+      animation: swirl-turn var(--duration-signature) var(--ease-out-expo) both;
+    }
+  }
+
+  /*
+   * BLADE_VIEW_BOX as percentages of the swirl, which is 100 units wide with its centre at 0 0.
+   * The origin is that centre, seen from the blade: each one turns and slides around it.
+   */
+  .blade {
+    position: absolute;
+    top: 0;
+    left: 28%;
+    width: 20%;
+    height: 48%;
+    transform-origin: 110% 104.17%;
+    animation: blade-open var(--duration-signature) var(--ease-in-out-soft) both;
+  }
+  .blade:nth-child(2) {
+    rotate: 45deg;
+  }
+  .blade:nth-child(3) {
+    rotate: 90deg;
+  }
+  .blade:nth-child(4) {
+    rotate: 135deg;
+  }
+  .blade:nth-child(5) {
+    rotate: 180deg;
+  }
+  .blade:nth-child(6) {
+    rotate: 225deg;
+  }
+  .blade:nth-child(7) {
+    rotate: 270deg;
+  }
+  .blade:nth-child(8) {
+    rotate: 315deg;
+  }
+  .ink {
+    fill: var(--color-ink-900);
+  }
+  .brand {
+    fill: var(--color-brand-500);
+  }
+  .silver {
+    fill: var(--color-silver-300);
+  }
+
+  @keyframes swirl-turn {
+    to {
+      transform: rotate(90deg) scale(1.2);
+    }
+  }
+  /*
+   * Away from the centre, along the blade's own axis, with the easing of the rule above; the
+   * fade, from 40 %, is linear. No var() in a keyframe's easing: browsers ignore it there.
+   */
+  @keyframes blade-open {
+    from {
+      transform: none;
+      opacity: 1;
+    }
+    40% {
+      opacity: 1;
+      animation-timing-function: linear;
+    }
+    to {
+      transform: translateY(-70%);
+      opacity: 0;
+    }
+  }
+</style>
