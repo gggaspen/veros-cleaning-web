@@ -11,6 +11,7 @@ import ServicesGrid from "../components/sections/ServicesGrid.astro";
 import Showcase from "../components/sections/Showcase.astro";
 import Testimonials from "../components/sections/Testimonials.astro";
 import ValueProps from "../components/sections/ValueProps.astro";
+import { HERO_IMAGE } from "../lib/hero-image";
 import { websiteJsonLd } from "../lib/seo/json-ld";
 ---
 
@@ -20,7 +21,7 @@ import { websiteJsonLd } from "../lib/seo/json-ld";
   jsonLd={websiteJsonLd(new URL("/", Astro.site))}
   accent
 >
-  <HeroPreload slot="head" />
+  <HeroPreload image={HERO_IMAGE} slot="head" />
   <Hero />
   <ServicesGrid />
   <ValueProps />

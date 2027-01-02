@@ -1,0 +1,136 @@
+---
+// Top of a service page. The image is the LCP element, and the card of the service turns into it
+// (ServiceImage.astro). Same order as the hero of the home: on phones, the image goes first.
+import type { CollectionEntry } from "astro:content";
+import { business } from "../../config/business";
+import { QUOTE_LINK, type NavItem } from "../../config/navigation";
+import { serviceImage } from "../../lib/content/service-image";
+import { telHref } from "../../lib/contact/phone";
+import { SERVICE_HERO } from "../../lib/hero-image";
+import Breadcrumbs from "../ui/Breadcrumbs.astro";
+import Button from "../ui/Button.astro";
+import CallLabel from "../ui/CallLabel.astro";
+import ServiceImage from "./ServiceImage.astro";
+
+interface Props {
+  service: CollectionEntry<"services">;
+  crumbs: readonly NavItem[];
+}
+
+const { service, crumbs } = Astro.props;
+const { id, data } = service;
+---
+
+<div class="hero">
+  <div class="crumbs">
+    <Breadcrumbs items={crumbs} />
+  </div>
+  <div class="text">
+    <h1>{data.title}</h1>
+    <p class="lead">{data.summary}</p>
+    <div class="actions">
+      <Button {...QUOTE_LINK}>Get a free quote</Button>
+      <Button
+        class="whitespace-nowrap"
+        variant="secondary"
+        href={telHref(business.phoneE164)}
+        data-event="contact_call"
+      >
+        <CallLabel />
+      </Button>
+    </div>
+    <p class="reply">{business.responseTime}</p>
+  </div>
+  <div class="media">
+    <ServiceImage
+      id={id}
+      image={serviceImage(service)}
+      {...SERVICE_HERO}
+      eager
+      morph
+    />
+  </div>
+</div>
+
+<style>
+  .hero {
+    display: grid;
+    /* Large text wraps instead of widening it. */
+    grid-template-columns: minmax(0, 1fr);
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-bottom: clamp(2.5rem, 1rem + 5vw, 5rem);
+  }
+  .crumbs {
+    padding: 0.25rem var(--gutter);
+  }
+  .text {
+    padding: 1.75rem var(--gutter) 0;
+  }
+  h1 {
+    font-size: var(--text-step-5);
+    line-height: var(--text-step-5--line-height);
+    overflow-wrap: anywhere;
+    text-wrap: wrap; /* balanced, "Move-Out" breaks at its hyphen */
+  }
+  .lead {
+    max-width: 34rem;
+    margin-top: 1rem;
+    color: var(--color-muted);
+    font-size: var(--text-step-1);
+    line-height: var(--text-step-1--line-height);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .reply {
+    margin-top: 1rem;
+    color: var(--color-success-700);
+    font-size: var(--text-step--1);
+    font-weight: 600;
+  }
+  /* Before the text on phones. The reading order does not change: title first. */
+  .text {
+    order: 1;
+  }
+  /* Two columns. SERVICE_HERO.sizes depends on them. */
+  @media (min-width: 48rem) {
+    .hero {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      column-gap: 2.5rem;
+      padding-inline: var(--gutter);
+    }
+    .crumbs {
+      grid-column: 1 / -1;
+      padding-inline: 0;
+    }
+    .text {
+      order: 0;
+      padding: 0;
+    }
+    .media {
+      --image-radius: var(--radius-xl);
+    }
+  }
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    h1 {
+      font-size: var(--text-step-4);
+      line-height: var(--text-step-4--line-height);
+    }
+  }
+  @media (min-width: 64rem) {
+    .crumbs {
+      padding-block: 1rem;
+    }
+  }
+  @media (min-width: 76rem) {
+    .hero {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: 4rem;
+    }
+  }
+</style>

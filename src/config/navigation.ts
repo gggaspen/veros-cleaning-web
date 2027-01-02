@@ -6,8 +6,16 @@ export interface NavItem {
   href: string;
 }
 
+export const HOME: NavItem = { label: "Home", href: "/" };
+
+/** The header and the mobile menu add a list of the services under this link. */
+export const SERVICES: NavItem = { label: "Services", href: "/services/" };
+
+/** Page of a service. Its slug is the id of the entry. */
+export const serviceHref = (id: string) => `${SERVICES.href}${id}/`;
+
 export const MAIN_NAV: readonly NavItem[] = [
-  { label: "Services", href: "/services/" },
+  SERVICES,
   { label: "Areas", href: "/service-areas/" },
   { label: "About", href: "/about/" },
   { label: "Contact", href: "/contact/" },

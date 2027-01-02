@@ -3,7 +3,7 @@
 > **Documento vivo.** Claude lo actualiza al cerrar cada tarea (§2).
 > **Fuente de verdad:** este archivo, `docs/plan/session-prompts.md`, desde F0-02 (2026-12-20). La versión original (`_veritoito/prompts-sesiones.md`, en OneDrive) quedó archivada.
 >
-> **Última actualización:** 2027-01-01 · **Próxima tarea:** F1-08 (F1-07 cerrada: utilidades de scroll e intro del hero). F0-01b sigue en espera hasta que Vero apruebe la demo.
+> **Última actualización:** 2027-01-02 · **Próxima tarea:** F1-09 (F1-08 cerrada: páginas de servicios y transiciones). F0-01b sigue en espera hasta que Vero apruebe la demo.
 > **Rumbo actual:** el MVP es una **demo para el cliente** (sin dominio ni datos reales). Hito "Demo" = F1-12 desplegada a staging/demo en `*.workers.dev`.
 > **Modelo y esfuerzo:** ver [`model-guide.md`](model-guide.md). Tareas y AC: [`roadmap.md`](roadmap.md). Plan completo: [`plan.md`](plan.md).
 
@@ -82,7 +82,7 @@ Cierre parcial de <ID>:
 | F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ✅     | 2026-12-31 · PR #18                     |
 | F1-06  | Home sin motion                             | 🟠 Estándar       | F1-04, F1-05                    | ✅     | 2027-01-01 · PR #19                     |
 | F1-07  | Sistema de motion y Swirl Reveal            | 🔴 Crítico        | F1-06                           | ✅     | 2027-01-01 · PR #20                     |
-| F1-08  | Páginas de servicios y view transitions     | 🟠 Estándar       | F1-06                           | ⬜     |                                         |
+| F1-08  | Páginas de servicios y view transitions     | 🟠 Estándar       | F1-06                           | ✅     | 2027-01-02 · PR #21                     |
 | F1-09  | About, Service Areas, Contact, 404          | 🟡 Liviano        | F1-06                           | ⬜     |                                         |
 | F1-10  | Privacidad y legales                        | 🟠 Estándar       | F1-05                           | ⬜     |                                         |
 | F1-11  | Microinteracciones y scroll                 | 🟠 Estándar       | F1-07, F1-08                    | ⬜     |                                         |
@@ -408,28 +408,26 @@ Spec **aprobada** el 2026-12-22: `specs/001-security-baseline/spec.md` (`Status:
 - **Tests de la intro:** usan `holdIntro` y `scriptRuns` (en `motion.spec.ts`) para no depender de la velocidad de la máquina.
 - **Sin revisar a mano** (va a F1-15): la intro en un Android de gama media y en Safari de iOS reales, la capa con contraste alto de Windows y la memoria de las capas en una tablet.
 
-### F1-08 · Páginas de servicios y view transitions
+### F1-08 · Páginas de servicios y view transitions — ✅ cerrada 2027-01-02
 
 **Perfil:** 🟠 Estándar → Opus 5.5 · high · **SDD:** no · **Depende de:** F1-06
 
-```text
-Tarea F1-08 — Páginas de servicios con view transitions. Sin SDD.
-Leé CLAUDE.md, docs/plan/plan.md §5.3, §4.5 (momento 5) y §9.2, y F1-08.
+**Qué quedó:**
 
-1. /services/ (índice) y /services/[slug]/ desde la colección (getServices, en src/lib/content/entries.ts; el slug es el id de la entrada, y el title y la description salen de su campo seo, F1-05), con la plantilla de §5.3 y breadcrumbs. Reemplazan la página mínima src/pages/services/index.astro (F1-03): sacá también su noindex. Sumá el desplegable de servicios al header y al menú mobile (hoy "Services" es un link simple, en src/config/navigation.ts), usable con teclado.
-2. View Transitions cross-document nativas (@view-transition { navigation: auto }), con un view-transition-name único por servicio (tarjeta ↔ hero). Sin ClientRouter. Con reduced-motion, la transición no se anima. El view-transition-name no puede ir en un atributo style="": la CSP lo bloquea (spec 001, FR-2). Va en una regla CSS por servicio, dentro de un <style> que Astro hashea.
-3. JSON-LD Service y BreadcrumbList tipados con schema-dts (dependencia nueva: pedime permiso), referenciando el @id del negocio. Los builders van en src/lib/seo/json-ld.ts y se pasan por la prop jsonLd de BaseLayout.
-4. CTA con mensaje precargado que nombra el servicio: pasá topic={{ service: data.title }} a BaseLayout (la barra y el sheet ya lo usan, F1-04) y poné {...QUOTE_LINK} en los botones de cotización.
+- **Páginas:** `/services/` y una por servicio (6) desde la colección, con `src/pages/services/[slug].astro`. El link sale de `serviceHref(id)` (`src/config/navigation.ts`). Piezas reusables: `PageHeader.astro` (breadcrumbs, título y bajada, para páginas sin foto), `Breadcrumbs.astro`, `ServiceList.astro` y `ServiceImage.astro`.
+- **Lista de servicios** en el header (`ServicesMenu.astro`, un `<details>` al lado del link "Services") y en el menú mobile, las dos usables con teclado.
+- **Transiciones entre páginas:** nativas, sin script. Cada servicio tiene su regla `view-transition-name` en `ServiceImage.astro`, y un test la compara con la colección. Sin animación con reduced-motion.
+- **JSON-LD** `Service` y `BreadcrumbList` en `src/lib/seo/json-ld.ts`, tipados con `schema-dts`. El `provider` apunta a `<home>#business`, y `areaServed` solo lleva zonas confirmadas (mientras no haya ninguna, "Langley, BC").
+- **Mensajes:** SMS, WhatsApp y email nombran el servicio de la página. Las tarjetas de la home ya tienen link.
+- **Tests:** `tests/e2e/services.spec.ts`, `tests/unit/service-pages.test.ts` y casos nuevos en contacto, axe, layout y SEO.
+- **Medición** (`docs/quality/budgets.md`): home con 1.485 ms de LCP, igual que antes; `/services/deep-cleaning/` con 960 ms de LCP y 124 ms de TBT (límite 150).
 
-5. Tarjetas de la home (F1-06): ServiceCard.astro ya acepta href, pero ServicesGrid.astro no se lo pasa porque las páginas no existían. Pasale /services/<id>/ y actualizá el test e2e. La tarjeta, la grilla, ProcessSteps, Faq y CtaBand (que recibe topic) se pueden reusar.
-6. Agregá "/services/deep-cleaning/" a url en lighthouserc.json y actualizá docs/quality/budgets.md. Es requisito para cerrar la tarea.
+**Para tener en cuenta:**
 
-7. Intro de la home (F1-07): corre solo si la home es la primera página de la visita (script al final de BaseLayout.astro, bandera visited en sessionStorage), así que al volver de un servicio no se repite. Verificá que la transición y la intro no se pisen, y que tests/e2e/motion.spec.ts siga en verde. No guardes nada más en el navegador: security.spec.ts lo controla.
-8. Todo lo que sumes antes del primer pintado de la home (CSS de las transiciones, HTML del desplegable) cuenta: la home está en el borde de una carrera del primer frame (docs/quality/budgets.md, "The first frame of the home is a race"). Lo que corta es pnpm lhci; si comparás traces de DevTools, compará igual con igual. Si necesitás un script, que sea un <script> procesado por Astro.
-
-Verificación: e2e del mensaje precargado; JSON-LD válido; prueba manual en Chrome, Safari y Firefox; pnpm lhci en verde en la home y en /services/deep-cleaning/.
-Al terminar: /close-task F1-08.
-```
+- **Salvedad aceptada por el desarrollador (2027-01-02):** la morph se vio en Chrome real, pero no en Safari real. El WebKit de Playwright en Windows no dibuja estas animaciones, así que los tests no lo cubren. La prueba pasa a F1-15.
+- **La regla `@view-transition` tiene que llegar en el `<head>`.** En un CSS externo, Chromium se saltea la transición cuando el CSS llega tarde, sin dar error. Por eso vive sola en `src/styles/view-transition.css`, con su propio chunk en `astro.config.ts`. Si ese chunk pasa los 4 KB, Astro lo enlaza en lugar de escribirlo, y falla `services.spec.ts`.
+- **No le pongas un `view-transition-name` en reposo a algo con `backdrop-filter`:** le apaga el desenfoque. El header lo recibe solo mientras dura la transición.
+- **Un nombre por página:** dos elementos con el mismo nombre cancelan toda la transición. Por eso las tarjetas de "More services" no llevan `morph`.
 
 ### F1-09 · About, Service Areas, Contact y 404
 
@@ -443,7 +441,8 @@ Leé CLAUDE.md, docs/plan/plan.md §5.1, §5.2 (sección 8) y §9.2, y F1-09.
 2. /service-areas: mapa SVG estilizado de Langley y alrededores (sin tiles ni Google Maps), con una lista accesible equivalente que sale de la colección areas (getAreas, en src/lib/content/entries.ts) y enlaza a los servicios. El mapa y la lista ya están en la home (F1-06): reusá AreaMap.astro y ServiceArea.astro, y sumá desde la home un link a esta página.
 3. /contact: todos los canales, horarios, tiempo de respuesta y redes. Reusá las piezas de F1-04: src/lib/contact, quoteMessage (src/i18n/en.ts), CopyButton y EmailLink, con los mismos data-event.
    - Es el destino de "Get a free quote" y de "Email us" cuando no hay JavaScript: los links de llamada, SMS y WhatsApp tienen que estar a la vista y funcionar sin JS. El email nunca va en el HTML.
-4. 404 con links útiles y tono de marca.
+4. 404 con links útiles y tono de marca: a los servicios (SERVICES y serviceHref, en src/config/navigation.ts) y a contacto.
+5. Encabezado de las páginas nuevas (F1-08): usá PageHeader.astro, que trae breadcrumbs, título y bajada, y pasá breadcrumbJsonLd(crumbs, home) por la prop jsonLd de BaseLayout. El ejemplo es src/pages/services/index.astro. Los links a cada servicio salen de serviceHref(id). La 404 va sin breadcrumbs.
 
 /about, /service-areas y /contact ya existen como páginas mínimas (F1-03): reemplazalas y sacales el noindex. Si ya nadie usa src/components/sections/ComingSoon.astro, borralo.
 Reusá los componentes existentes; no crees variantes nuevas si no hacen falta.
@@ -469,7 +468,7 @@ Leé CLAUDE.md, docs/plan/plan.md §8 completo y docs/adr/0006, y F1-10.
    - dónde quejarse (OIPC BC y OPC);
    - fecha de vigencia.
 2. Dejá preparada una sección "Quote requests", oculta hasta la Fase 2.
-3. Footer: el link a Privacy y el © con la razón social ya están (F1-03); verificalos. Reemplazá la página mínima src/pages/privacy/index.astro, sin su noindex, y borrá src/components/sections/ComingSoon.astro si ya nadie lo usa.
+3. Footer: el link a Privacy y el © con la razón social ya están (F1-03); verificalos. Reemplazá la página mínima src/pages/privacy/index.astro, sin su noindex, con PageHeader.astro y breadcrumbJsonLd (F1-08; ejemplo en src/pages/services/index.astro), y borrá src/components/sections/ComingSoon.astro si ya nadie lo usa.
 4. Al final, listame qué afirmaciones dependen de datos sin confirmar y cuáles convendría que revise un profesional.
 
 Al terminar: /close-task F1-10.
@@ -484,7 +483,7 @@ Tarea F1-11 — Microinteracciones y efectos de scroll. Sin SDD.
 Leé CLAUDE.md, docs/plan/plan.md §4.4–4.5 (momentos 2, 3, 4, 6 y 7) y F1-11.
 
 Implementá:
-- squeegee wipe en las imágenes de sección, que están en ServiceCard.astro y Showcase.astro, nunca en el hero: la utilidad ya existe, es .wipe-in en src/styles/motion.css (F1-07), junto con .reveal-up. Ya resuelven reduced-motion, el foco del teclado y los bloques cortos: aplicalas, no las reescribas. Hay muestras en /dev/styleguide;
+- squeegee wipe en las imágenes de sección, que están en ServiceImage.astro (la usan las tarjetas y también el hero de cada servicio, F1-08) y Showcase.astro, nunca en un hero: la utilidad ya existe, es .wipe-in en src/styles/motion.css (F1-07), junto con .reveal-up. Ya resuelven reduced-motion, el foco del teclado y los bloques cortos: aplicalas, no las reescribas. Hay muestras en /dev/styleguide. En las tarjetas, verificá que el barrido y la morph hacia la página del servicio no se pisen (tests/e2e/services.spec.ts);
 - giro del remolino del header con scroll(). En Header.astro el logo entero ya se achica con scroll() (keyframes header-logo): el giro va solo sobre el remolino, y en propiedades largas, no en el atajo animation (el minificador lo rompe, F1-03);
 - glint y press en los CTAs (en src/components/ui/Button.astro, que ya tiene los estados de color; mostralos en /dev/styleguide);
 - línea de "How it works" con stroke-dashoffset y view() (en ProcessSteps.astro hoy es un ::before de CSS, vertical en mobile y horizontal desde 48rem: pasala a SVG);
@@ -492,6 +491,8 @@ Implementá:
 Todo CSS-first. Si algo necesita JS, usá Motion mini o inView (verificá la versión) y justificalo.
 
 Reglas: @supports y reduced-motion en todo; solo propiedades del compositor; nada de will-change permanente. Si hace falta un script, que sea un <script> procesado por Astro, no is:inline (F1-07).
+
+Transiciones entre páginas (F1-08): src/styles/view-transition.css va sola en un chunk de menos de 4 KB para que Astro la escriba en el <head>; no le sumes nada. No pongas un view-transition-name en reposo a algo con backdrop-filter: le apaga el desenfoque. /services/deep-cleaning/ quedó en 124 ms de TBT, con límite de 150: medila también.
 
 Pendiente de F1-07, parte de esta tarea: el primer layout de la home tarda ~550 ms con CPU 4× y deja el LCP del trace de DevTools al borde de dos resultados (docs/quality/budgets.md, "The first frame of the home is a race"). Buscá qué lo hace tan largo (qué script lo fuerza, cuánto pesa cada sección) y acortalo si se puede sin cambiar el diseño. Anotá lo que encuentres en budgets.md, aunque no se pueda mejorar. Al comparar traces, compará igual con igual.
 
@@ -518,9 +519,9 @@ Leé CLAUDE.md, docs/plan/plan.md §4.6 y F1-12.
 3. Cuando estén las imágenes:
    - curaduría conmigo y renombrado semántico;
    - registro en images.manifest.json y alt text escrito a mano;
-   - reemplazo de los placeholders de src/assets/images/ (F1-06). El hero se cambia en src/lib/hero-image.ts; el showcase toma showcase-*.jpg. Escribí el alt de cada una en su componente (hoy van con alt=""). Borrá scripts/build-placeholder-images.mjs, scripts/lib/placeholder-images.mjs y el respaldo de ServicesGrid.astro. La imagen de cada servicio va en el campo image ({ src, alt }) de su JSON en src/content/services/ (F1-05): cuando estén las 6, hacelo obligatorio en src/lib/content/schemas.ts;
+   - reemplazo de los placeholders de src/assets/images/ (F1-06). El hero se cambia en src/lib/hero-image.ts; el showcase toma showcase-*.jpg. Escribí el alt de cada una en su componente (hoy van con alt=""). Borrá scripts/build-placeholder-images.mjs, scripts/lib/placeholder-images.mjs y el respaldo de src/lib/content/service-image.ts (F1-08). La imagen de cada servicio va en el campo image ({ src, alt }) de su JSON en src/content/services/ (F1-05): cuando estén las 6, hacelo obligatorio en src/lib/content/schemas.ts;
    - verificación de pesos: hero ≤ 120 KB AVIF en desktop y ≤ 60 KB en mobile (lo controla tests/e2e/home.spec.ts);
-   - LCP: medí de nuevo con pnpm lhci y reemplazá la línea base de docs/quality/budgets.md y la tabla de la intro (F1-07). La actual es de un placeholder más liviano que una foto. Una foto más pesada cambia cuándo llega respecto del primer frame: mirá la intro del hero con la foto real (tests/e2e/motion.spec.ts en verde y un video) y leé "The first frame of the home is a race" antes de comparar traces.
+   - LCP: medí de nuevo con pnpm lhci la home y /services/deep-cleaning/ (ahí el LCP es la imagen del servicio, F1-08) y reemplazá la línea base de docs/quality/budgets.md y la tabla de la intro (F1-07). La actual es de un placeholder más liviano que una foto. Una foto más pesada cambia cuándo llega respecto del primer frame: mirá la intro del hero con la foto real (tests/e2e/motion.spec.ts en verde y un video) y leé "The first frame of the home is a race" antes de comparar traces.
 4. Checklist: ninguna imagen muestra "equipo" ni un antes/después.
 
 Al terminar: /close-task F1-12.
@@ -537,9 +538,9 @@ Leé CLAUDE.md, docs/plan/plan.md §9.1–9.2 y F1-13.
 1. SeoHead (F1-03) ya pone title con el nombre del sitio, description, canonical absoluto, og:* y og:locale; falta completar y verificar. Title y description únicos por página (patrón de §9.1), con un test que recorra dist/ y verifique unicidad y largo.
 2. @astrojs/sitemap (dependencia nueva: pedime permiso), robots.txt e imágenes OG por tipo de página. La base es /og/default.png, un PNG commiteado que dibuja scripts/build-logo.mjs con Playwright (F1-02): sumá ahí las variantes antes de agregar una dependencia.
 3. JSON-LD:
-   - HomeAndConstructionBusiness: @id estable, address sin calle, horarios desde business.ts y areaServed desde la colección areas (getAreas, F1-05). Los datos de muestra no pueden quedar en el JSON-LD de producción: lo garantiza --strict;
+   - HomeAndConstructionBusiness: con el @id <home>#business, que Service ya usa como provider (businessReference en src/lib/seo/json-ld.ts, F1-08), address sin calle, horarios desde business.ts y areaServed desde la colección areas (getAreas, F1-05). Los datos de muestra no pueden quedar en el JSON-LD de producción: lo garantiza --strict;
    - WebSite (ya está en la home: websiteJsonLd en src/lib/seo/json-ld.ts);
-   - revisá Service y BreadcrumbList de F1-08.
+   - revisá Service y BreadcrumbList de F1-08 (validados el 2027-01-02, con 0 errores). areaServed de Service solo lleva zonas confirmadas y, si no hay, "Langley, BC": usá el mismo criterio en el negocio. Los tipos salen de schema-dts, ya instalado.
 4. noindex por header solo en preview y staging; verificá que production no lo tenga, y que ninguna página pública conserve la prop noindex de BaseLayout. Desde F0-03, public/_headers lo pone en todo *.workers.dev; con dominio (F0-01b), staging.<dominio> necesita su propia regla.
 
 Verificación: Rich Results Test o validador de schema.org sobre el HTML (si no tenés acceso, pegame el JSON-LD y lo valido yo); Lighthouse SEO 100.
@@ -588,6 +589,11 @@ Leé CLAUDE.md, docs/plan/plan.md §7.4 y §10, y F1-15.
    - tablet: que la intro no se trabe (son 9 capas grandes durante 1 s);
    - contraste alto de Windows: cómo se ve la capa de aspas (es decorativa);
    - decidir si la foto del hero sigue con decoding="async".
+   Pendientes de F1-08, sobre las páginas de servicios:
+   - Safari real (iPhone con iOS 18.2 o posterior, y Mac o iPad si hay): que la foto de la tarjeta viaje hasta la página del servicio. Nunca se vio en Safari: F1-08 cerró con esa salvedad, y el WebKit de Playwright en Windows no la dibuja. Si falla o se ve mal, corregilo o apagá la transición en Safari antes de lanzar;
+   - Safari con pantalla de 1024 px o más: la lista de servicios del header se cierra con Escape, con Tab y al tocar afuera;
+   - Firefox y un Android real: la misma transición, o navegación normal sin errores;
+   - contraste alto de Windows: lista de servicios abierta y marca de la página actual.
 4. Revisión de copy: consistencia, inglés canadiense y ningún dato inventado presentado como real.
 5. Clasificá los hallazgos en bloqueantes y no bloqueantes y corregí los bloqueantes. Si alguno es grande, creá una tarea F1-15x con su prompt.
 
@@ -606,7 +612,7 @@ Prerrequisitos: demo aprobada por Vero y F0-01b completada (dominio, DNS y email
 1. Corré pnpm check:placeholders y armame la lista de datos que tengo que pedirle a Vero, en español y lista para mandarle por WhatsApp. Sumá las preguntas y los textos sin confirmar de docs/content/copy-review.md: los títulos y textos de las secciones no pasan por el guard.
 2. Cuando te pase los datos:
    - reemplazalos en business.ts, las colecciones, privacy y about;
-   - quitá los P() de business.ts y pasá a placeholder: false cada entrada de src/content/ que Vero confirme;
+   - quitá los P() de business.ts y pasá a placeholder: false cada entrada de src/content/ que Vero confirme (las zonas confirmadas pasan solas al areaServed del JSON-LD, F1-08);
    - borrá las reseñas de muestra (src/content/testimonials/sample-*.json); las reales llevan verified: true y source, con el permiso de quien la escribió. Si no hay ninguna, la colección queda vacía;
    - revisá que las credenciales tengan verified y su comprobante;
    - actualizá los motivos de "Why Vero's" (valueProps en business.ts) con lo que Vero haya confirmado: eco, pet-friendly, garantía o mismo equipo, solo si son ciertos.
@@ -910,3 +916,4 @@ Revisión trimestral del plan y los prompts. Leé docs/plan/plan.md, docs/plan/s
 | 2026-12-31 | F1-05  | **Modelo de contenido, guard y `DEPLOY_ENV` listos**, aprobados por el desarrollador. Cambios en prompts: F1-05 reemplazado por el resumen de cierre; F1-06 (leer con `entries.ts`, ocultar Reviews y TrustBadges vacíos, medir sabiendo que staging y producción son builds distintos); F1-08 (slug = id, campo `seo`); F1-09 (`getAreas`); F1-12 (campo `image`); F1-13 (`areaServed` sale de la colección); F1-14 (`isProduction`, y los e2e no mandan datos reales); F1-16 (cómo se confirma cada dato y borrar las reseñas de muestra). Por qué: las áreas dejaron `business.ts` y cada corrida compila para un solo entorno. Roadmap F1-05 con sus AC tildados; plan §11 y Anexo A, ADR-0005 y ADR-0011 actualizados.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 2027-01-01 | F1-06  | **Home lista, sin motion**, aprobada por el desarrollador. Cambios en prompts: F1-06 reemplazado por el resumen de cierre; F1-07 (archivos del hero, dos líneas base y comparar con la misma herramienta); F1-08 (link en `ServiceCard` y sumar su página a `lighthouserc.json`); F1-09 (reusar `AreaMap` y `ServiceArea`, sumar `/contact/` a `lighthouserc.json`); F1-11 (la línea del proceso hoy es CSS); F1-12 (proporciones finales, archivos a reemplazar y volver a medir el LCP); F1-15 (pruebas manuales de la home); F1-16 (`copy-review.md` y motivos de `business.ts`); F2-05 (`Testimonials` ya existe). Por qué: las páginas de servicios todavía no existen, los pilares del plan no están confirmados y la línea base depende de la imagen. Dependencia nueva: `@lhci/cli` 0.18.0. Roadmap F1-06 con sus AC tildados; plan §5.2, §10.3, §11.1 y Anexo A, y `CLAUDE.md`, actualizados.                                                                                                                                                                                                                                                                                                                                                   |
 | 2027-01-01 | F1-07  | **Utilidades de scroll e intro del hero listas**, con la animación aprobada por el desarrollador. Un AC quedó con salvedad aceptada: en el trace de DevTools MCP el LCP dio ~160 ms más que `main` (el límite era 100), porque la home está al borde de una carrera del primer frame que ya existía; con `pnpm lhci` no cambia (1.485 ms) y comparando igual con igual cuesta 0–60 ms. Cambios en prompts: F1-07 reemplazado por el resumen de cierre; F1-08 (la intro y las transiciones, bytes antes del primer pintado, scripts procesados por Astro); F1-10 (la bandera `visited` en la política); F1-11 (usar `.wipe-in` y `.reveal-up`, investigar el primer layout de la home, axe a medio revelar); F1-12 (volver a medir la tabla de la intro con la foto real); F1-14 (nada más en el navegador y la bandera fuera de los eventos); F1-15 (pruebas manuales de la intro). Por qué: el script quedó procesado por Astro y no `is:inline`, el sitio ahora guarda una bandera en `sessionStorage`, y la causa de fondo del LCP (un primer layout de ~550 ms con CPU 4×) no es de esta tarea. Roadmap F1-07 con sus AC tildados y F1-11 con un AC nuevo; plan §4.5 y §8.3, spec 001 (nota de privacidad), `budgets.md` y `CLAUDE.md` actualizados. |
+| 2027-01-02 | F1-08  | **Páginas de servicios y transiciones listas**, aprobadas por el desarrollador en la vista previa. Un AC quedó con salvedad aceptada: la morph se vio en Chrome real, pero falta verla en Safari real (el WebKit de Playwright en Windows no la dibuja); pasa a F1-15. Cambios en prompts: F1-08 reemplazado por el resumen de cierre; F1-09 (`PageHeader`, breadcrumbs y su JSON-LD, links a los servicios); F1-10 (`PageHeader`); F1-11 (las imágenes de las tarjetas están en `ServiceImage.astro`, no agrandar el chunk de las transiciones, TBT cerca del límite); F1-12 (el respaldo de las imágenes está en `service-image.ts`, medir también la página de servicio); F1-13 (el nodo del negocio y su `@id`, qué zonas salen); F1-15 (Safari real y otras pruebas manuales); F1-16 (confirmar zonas las suma al JSON-LD). Por qué: hay piezas nuevas para reusar y pruebas que solo se pueden hacer a mano. Dependencia nueva: `schema-dts` 2.1.0 (solo tipos). Roadmap F1-08 con sus AC tildados; plan §4.5 y §10.3, `budgets.md`, `copy-review.md` y `CLAUDE.md` actualizados.                                                                                                                                                                  |

@@ -3,13 +3,19 @@
 // logo move with transforms only, so nothing below can shift. The strip that the compact bar
 // leaves free lets clicks through.
 import { business } from "../../config/business";
-import { ariaCurrent, MAIN_NAV, QUOTE_LINK } from "../../config/navigation";
+import {
+  ariaCurrent,
+  MAIN_NAV,
+  QUOTE_LINK,
+  SERVICES,
+} from "../../config/navigation";
 import { formatPhone, telHref } from "../../lib/contact/phone";
 import Logo from "../brand/Logo.astro";
 import Button from "../ui/Button.astro";
 import CopyButton from "../ui/CopyButton.astro";
 import Icon from "../ui/Icon.astro";
 import MobileNav from "./MobileNav.astro";
+import ServicesMenu from "./ServicesMenu.astro";
 
 const { pathname } = Astro.url;
 ---
@@ -32,6 +38,7 @@ const { pathname } = Astro.url;
             <a href={href} aria-current={ariaCurrent(href, pathname)}>
               {label}
             </a>
+            {href === SERVICES.href && <ServicesMenu />}
           </li>
         ))}
       </ul>
@@ -61,7 +68,7 @@ const { pathname } = Astro.url;
 
 <style>
   .header {
-    --link-space: 0.625rem;
+    --link-space: 0.5rem;
     /* How much shorter the compact bar is. */
     --shift: 0.75rem;
     position: sticky;
@@ -69,6 +76,11 @@ const { pathname } = Astro.url;
     top: 0;
     height: var(--header-height);
     pointer-events: none;
+  }
+
+  /* Above the images that move between pages (motion.css). Only then: a name turns the glass off. */
+  :global(html:active-view-transition) .header {
+    view-transition-name: site-header;
   }
 
   /* The bar's surface (::before) and its bottom edge (::after). Solid unless the browser can blur. */
@@ -138,6 +150,10 @@ const { pathname } = Astro.url;
   .nav ul {
     display: flex;
     gap: 0.25rem;
+  }
+  .nav li {
+    position: relative; /* for the list of ServicesMenu.astro */
+    display: flex;
   }
   .nav a {
     position: relative;
@@ -283,6 +299,9 @@ const { pathname } = Astro.url;
   @media (forced-colors: active) {
     .header::after {
       border-bottom-color: CanvasText;
+    }
+    .nav a::after {
+      background-color: CanvasText;
     }
   }
 </style>

@@ -24,6 +24,20 @@
   }
 }
 
+/* Between pages (F1-08). What turns it on is in view-transition.css. */
+::view-transition-group(*) {
+  animation-duration: var(--duration-medium);
+  animation-timing-function: var(--ease-out-expo);
+}
+/* What floats over the page stays over the images that move. */
+::view-transition-group(site-header),
+::view-transition-group(action-bar) {
+  z-index: 1;
+}
+::view-transition-group(menu) {
+  z-index: 2;
+}
+
 /*
  * Scroll reveals (F1-07). `.reveal-up` lifts a block into place and `.wipe-in` uncovers an image
  * like a squeegee on glass, both as the element enters the viewport.

@@ -45,6 +45,7 @@
     "lint-staged": "17.7.1",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
+    "schema-dts": "2.1.0",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",

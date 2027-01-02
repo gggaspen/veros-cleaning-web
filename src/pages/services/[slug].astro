@@ -1,0 +1,72 @@
+---
+// One page per service, from the collection (template: plan §5.3).
+import type { InferGetStaticPropsType } from "astro";
+import BaseLayout from "../../components/layout/BaseLayout.astro";
+import CtaBand from "../../components/sections/CtaBand.astro";
+import Faq from "../../components/sections/Faq.astro";
+import HeroPreload from "../../components/sections/HeroPreload.astro";
+import ProcessSteps from "../../components/sections/ProcessSteps.astro";
+import ServiceDetails from "../../components/sections/ServiceDetails.astro";
+import ServiceHero from "../../components/sections/ServiceHero.astro";
+import ServiceList from "../../components/sections/ServiceList.astro";
+import Section from "../../components/ui/Section.astro";
+import { HOME, serviceHref, SERVICES } from "../../config/navigation";
+import { getAreas, getServices } from "../../lib/content/entries";
+import { serviceImage } from "../../lib/content/service-image";
+import { SERVICE_HERO } from "../../lib/hero-image";
+import { breadcrumbJsonLd, serviceJsonLd } from "../../lib/seo/json-ld";
+
+export async function getStaticPaths() {
+  const services = await getServices();
+  return services.map((service, index) => ({
+    params: { slug: service.id },
+    props: {
+      service,
+      // The next three in the collection, starting again after the last.
+      related: [
+        ...services.slice(index + 1),
+        ...services.slice(0, index),
+      ].slice(0, 3),
+    },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { service, related } = Astro.props;
+const { id, data } = service;
+const href = serviceHref(id);
+const home = new URL("/", Astro.site);
+const crumbs = [HOME, SERVICES, { label: data.title, href }];
+const topic = { service: data.title };
+const areas = (await getAreas()).map(({ data }) => data);
+---
+
+<BaseLayout
+  title={data.seo.title}
+  description={data.seo.description}
+  jsonLd={[
+    serviceJsonLd(
+      { title: data.title, summary: data.summary, href, areas },
+      home,
+    ),
+    breadcrumbJsonLd(crumbs, home),
+  ]}
+  topic={topic}
+>
+  <HeroPreload
+    image={{ src: serviceImage(service).src, ...SERVICE_HERO }}
+    slot="head"
+  />
+  <ServiceHero service={service} crumbs={crumbs} />
+  <ServiceDetails data={data} />
+  <ProcessSteps />
+  {data.faqs.length > 0 && <Faq faqs={data.faqs} />}
+  <CtaBand topic={topic} />
+  <Section id="related">
+    <Fragment slot="title">
+      More <span class="accent">services</span>
+    </Fragment>
+    <ServiceList services={related} />
+  </Section>
+</BaseLayout>

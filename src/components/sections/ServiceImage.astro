@@ -1,0 +1,73 @@
+---
+// The image of a service, in its card and in the hero of its page. With `morph`, both have the same
+// view-transition-name, so the browser turns one into the other between pages (plan §4.5, #5).
+// The box is 3:2 in both places: with the same shape, the morph is a plain move and scale.
+import { Picture } from "astro:assets";
+import type { ServiceImage } from "../../lib/content/service-image";
+
+interface Props {
+  /** Id of the service. */
+  id: string;
+  image: ServiceImage;
+  widths: number[];
+  sizes: string;
+  /** The LCP image of the page. */
+  eager?: boolean;
+  /** Once per service and page: two elements with the same name cancel the whole transition. */
+  morph?: boolean;
+}
+
+const { id, image, widths, sizes, eager = false, morph = false } = Astro.props;
+---
+
+<div class="service-image" data-morph={morph ? id : undefined}>
+  <Picture
+    src={image.src}
+    alt={image.alt}
+    formats={["avif", "webp"]}
+    widths={widths}
+    sizes={sizes}
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : undefined}
+    decoding="async"
+  />
+</div>
+
+<style>
+  /* The radius is the parent's choice. On the box, so the moving snapshot has it too. */
+  .service-image {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: var(--image-radius, 0);
+    background-color: var(--color-mist);
+  }
+  .service-image :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /*
+   * One rule per service: the CSP blocks style="" (spec 001 FR-2), and a name cannot be read from
+   * an attribute in every browser yet. tests/unit/service-pages.test.ts compares this list with
+   * the collection.
+   */
+  [data-morph="regular-home-cleaning"] {
+    view-transition-name: regular-home-cleaning;
+  }
+  [data-morph="deep-cleaning"] {
+    view-transition-name: deep-cleaning;
+  }
+  [data-morph="move-in-move-out"] {
+    view-transition-name: move-in-move-out;
+  }
+  [data-morph="post-construction"] {
+    view-transition-name: post-construction;
+  }
+  [data-morph="airbnb-turnover"] {
+    view-transition-name: airbnb-turnover;
+  }
+  [data-morph="office-cleaning"] {
+    view-transition-name: office-cleaning;
+  }
+</style>

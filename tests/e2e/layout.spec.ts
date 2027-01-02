@@ -136,14 +136,15 @@ test.describe("keyboard", () => {
         expect(hidden, `${names.at(-1) ?? ""} is covered`).toBe(false);
         expect(outline, `${names.at(-1) ?? ""} has no ring`).toBe("solid");
       };
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 60; i++) {
         await step("Tab");
         if (await last.evaluate((el) => el === document.activeElement)) break;
       }
-      expect(names.slice(0, 9)).toEqual([
+      expect(names.slice(0, 10)).toEqual([
         "Skip to main content",
         "Vero's Cleaning, home",
         "Services",
+        "Show services",
         "Areas",
         "About",
         "Contact",
@@ -214,6 +215,7 @@ test.describe("mobile menu", () => {
     const links = [
       "Home",
       "Services",
+      "Show services",
       "Areas",
       "About",
       "Contact",

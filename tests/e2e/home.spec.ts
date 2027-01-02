@@ -73,6 +73,18 @@ test("has one h1, no skipped heading level, and a name on every section", async 
   expect(unnamed).toEqual([]);
 });
 
+test("each service card leads to its page, from anywhere on it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const cards = page
+    .getByRole("region", { name: "Cleaning that fits your home" })
+    .getByRole("article");
+  await expect(cards).toHaveCount(6);
+  await cards.nth(1).click({ position: { x: 40, y: 40 } }); // on the image
+  await expect(page).toHaveURL(/\/services\/deep-cleaning\/$/);
+});
+
 test.describe("images", () => {
   test("the hero comes first, and once; the rest are lazy", async ({
     page,

@@ -1,5 +1,6 @@
 // F1-04: contact links, contact sheet, action bar, copy button and hidden email.
 // Runs on an iPhone, on a Pixel (project chromium-pixel) and on desktop Chromium.
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { distPagePaths } from "../../scripts/lib/dist-pages.mjs";
 import { business } from "../../src/config/business";
@@ -35,6 +36,13 @@ async function recordLinks(page: Page) {
   return () =>
     page.evaluate(() => (window as unknown as { opened: string[] }).opened);
 }
+
+const SERVICES = readdirSync("src/content/services").map((file) => {
+  const { title } = JSON.parse(
+    readFileSync(`src/content/services/${file}`, "utf8"),
+  ) as { title: string };
+  return [file.replace(".json", ""), title] as const;
+});
 
 /** Taps on touch screens, clicks elsewhere. */
 const press = (target: Locator, hasTouch: boolean) =>
@@ -78,6 +86,26 @@ test.describe("on a phone", () => {
       );
     });
   }
+
+  test("from every service page, the messages name the service", async ({
+    page,
+  }) => {
+    const opened = await recordLinks(page);
+    for (const [id, service] of SERVICES) {
+      await page.goto(`/services/${id}/`);
+      const message = quoteMessage({ service });
+      expect(message).toContain(service);
+      await bar(page).getByRole("link", { name: "Text" }).tap();
+      await bar(page).getByRole("link", { name: "Quote" }).tap();
+      await sheet(page).getByRole("link", { name: "WhatsApp" }).tap();
+      await sheet(page).getByRole("link", { name: "Email" }).tap();
+      expect(await opened()).toEqual([
+        smsHref(business.phoneE164, message),
+        whatsappHref(business.whatsappE164, message),
+        `mailto:${business.email}?subject=${encodeURIComponent(`Quote request: ${service}`)}`,
+      ]);
+    }
+  });
 
   test("the bar has big targets and never covers the footer", async ({
     page,
@@ -340,6 +368,23 @@ test.describe("contact sheet", () => {
       "Quote request: Deep Cleaning in Surrey",
     );
   });
+});
+
+test("on a desktop, the last section of a service page names the service", async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto("/services/deep-cleaning/");
+  const message = quoteMessage({ service: "Deep Cleaning" });
+  const hrefs = await page
+    .getByRole("region", { name: "Ready for a fresher home?" })
+    .getByRole("link")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(hrefs).toEqual([
+    telHref(business.phoneE164),
+    smsHref(business.phoneE164, message),
+    whatsappHref(business.whatsappE164, message),
+  ]);
 });
 
 test("without JavaScript, the quote and email links go to the contact page", async ({

@@ -1,6 +1,6 @@
 # Textos del sitio para revisar con Vero
 
-Todo lo que dice la home, para confirmar o corregir. El sitio está en inglés; las explicaciones, en
+Todo lo que dicen la home y las páginas de servicios, para confirmar o corregir. El sitio está en inglés; las explicaciones, en
 español. Los textos son un borrador: ninguno está confirmado.
 
 **Estado:** ⬜ sin revisar · ✅ confirmado · ✏️ para cambiar
@@ -69,6 +69,30 @@ Están escritos para no prometer de más, pero describen cómo trabajás: confir
 | Airbnb Turnover Cleaning      | Quick, consistent cleaning between guests, so every check-in starts fresh.                 | Limpieza entre huéspedes de Airbnb             | ⬜     |
 | Office Cleaning               | A clean, welcoming workplace for your team and your clients.                               | Limpieza de oficinas                           | ⬜     |
 
+### Páginas de servicios
+
+Cada servicio tiene su página. Lo más importante para confirmar son las listas de lo que incluye y lo que no.
+
+| Lugar              | Texto en inglés                                                                                                               | Qué dice                                                                                                             | Estado |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------ |
+| Índice, título     | Cleaning services in Langley and _nearby_                                                                                     | Servicios de limpieza en Langley y alrededores                                                                       | ⬜     |
+| Índice, bajada     | Choose a service to see what is included. Not sure which one you need? Tell us about your place, and we will help you decide. | Elegí un servicio para ver qué incluye. ¿No sabés cuál necesitás? Contanos cómo es el lugar y te ayudamos a decidir. | ⬜     |
+| Listas de cada uno | What to _expect_: What's included · Not included · Ideal for                                                                  | Qué esperar: qué incluye · qué no incluye · ideal para                                                               | ⬜     |
+| Al final           | More _services_                                                                                                               | Más servicios                                                                                                        | ⬜     |
+
+Qué incluye y qué no cada servicio:
+
+| Servicio                      | Incluye                                                                                                                                                                                 | No incluye                                                                   | Estado |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ |
+| Regular Home Cleaning         | Mesada, pileta y exterior de los electrodomésticos · baños limpios y desinfectados · pisos aspirados y trapeados · superficies al alcance sin polvo · camas tendidas y basura afuera    | interior del horno y la heladera · ventanas por fuera · lavado de alfombras  | ⬜     |
+| Deep Cleaning                 | Todo lo de la limpieza regular · zócalos, puertas e interruptores · interior del horno y la heladera · frentes de muebles y juntas de azulejos · marcos y rieles de ventanas por dentro | ventanas por fuera · tratamiento de moho · mover muebles pesados             | ⬜     |
+| Move-In and Move-Out Cleaning | Interior de alacenas, cajones y placares · interior del horno y la heladera · baños limpios y desinfectados · zócalos, puertas e interruptores · pisos aspirados y trapeados            | embalar o mover cajas · retiro de cosas viejas · arreglos de pared y pintura | ⬜     |
+| Post-Construction Cleaning    | Polvo fino de superficies y artefactos · pisos aspirados y trapeados · ventanas, marcos y alféizares por dentro · interior de alacenas y cajones · etiquetas y restos livianos          | escombros y su retiro · materiales peligrosos · hidrolavado exterior         | ⬜     |
+| Airbnb Turnover Cleaning      | Cocina y baños limpios y desinfectados · camas con ropa limpia · toallas y básicos en su lugar · pisos aspirados y trapeados · basura y reciclaje afuera                                | hablar con los huéspedes · comprar insumos · arreglos                        | ⬜     |
+| Office Cleaning               | Escritorios y superficies compartidas · baños limpios y desinfectados · cocina o sala de descanso · pisos aspirados y trapeados · basura y reciclaje afuera                             | ventanas por fuera · lavado de alfombras · limpieza industrial o médica      | ⬜     |
+
+¿"Cómo funciona" y el cierre ("Tell us about your home") quedan bien también para oficinas? Hoy son los mismos textos en todas las páginas.
+
 ## 5. Zonas
 
 ¿Trabajás en todas? ¿Falta alguna?
@@ -96,7 +120,7 @@ Están escritos para no prometer de más, pero describen cómo trabajás: confir
 
 ## Para el desarrollador
 
-- Dónde se cambia cada cosa: los títulos y textos, en `src/components/sections/`; los motivos, el teléfono y el tiempo de respuesta, en `src/config/business.ts`; los servicios, las zonas y las preguntas, en `src/content/`.
+- Dónde se cambia cada cosa: los títulos y textos, en `src/components/sections/`; los motivos, el teléfono y el tiempo de respuesta, en `src/config/business.ts`; los servicios (con sus listas y sus preguntas), las zonas y las preguntas generales, en `src/content/`.
 - Al confirmar un dato, sacá su `P()` o pasá la entrada a `placeholder: false`. `pnpm check:placeholders` muestra lo que falta.
 - Los textos de la sección 2 no pasan por el guard: revisalos acá antes de F1-16.
 - El guard bloquea producción por el teléfono y el tiempo de respuesta, aunque el resto esté confirmado.

@@ -1,13 +1,41 @@
 ---
-// Stub until F1-08 writes the page.
+// All the services (plan §5.1).
 import BaseLayout from "../../components/layout/BaseLayout.astro";
-import ComingSoon from "../../components/sections/ComingSoon.astro";
+import CtaBand from "../../components/sections/CtaBand.astro";
+import PageHeader from "../../components/sections/PageHeader.astro";
+import ServiceList from "../../components/sections/ServiceList.astro";
+import { HOME, SERVICES } from "../../config/navigation";
+import { getServices } from "../../lib/content/entries";
+import { breadcrumbJsonLd } from "../../lib/seo/json-ld";
+
+const crumbs = [HOME, SERVICES];
 ---
 
 <BaseLayout
-  title="Services"
-  description="House cleaning services from Vero's Cleaning in Langley, BC."
-  noindex
+  title="Cleaning Services in Langley, BC"
+  description="Regular, deep, move-out, post-construction, Airbnb and office cleaning in Langley, BC and nearby. See what each service includes and ask for a free quote."
+  jsonLd={breadcrumbJsonLd(crumbs, new URL("/", Astro.site))}
+  accent
 >
-  <ComingSoon title="Services" />
+  <PageHeader
+    crumbs={crumbs}
+    lead="Choose a service to see what is included. Not sure which one you need? Tell us about your place, and we will help you decide."
+  >
+    <Fragment slot="title">
+      Cleaning services in Langley and <span class="accent">nearby</span>
+    </Fragment>
+  </PageHeader>
+  <div class="list">
+    <ServiceList services={await getServices()} heading="h2" morph />
+  </div>
+  <CtaBand />
 </BaseLayout>
+
+<style>
+  .list {
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    padding-bottom: var(--section-space);
+  }
+</style>
