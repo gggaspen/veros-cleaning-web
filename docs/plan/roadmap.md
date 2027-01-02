@@ -136,10 +136,10 @@
 
 **SDD: no**.
 
-- [ ] 6 páginas generadas desde la colección con la plantilla de §5.3
-- [ ] JSON-LD `Service` y `BreadcrumbList` válidos (validador de schema.org)
-- [ ] Mensaje precargado con el nombre del servicio (e2e)
-- [ ] Morph tarjeta → hero en Chrome y Safari; navegación normal sin errores en navegadores sin soporte
+- [x] 6 páginas generadas desde la colección con la plantilla de §5.3
+- [x] JSON-LD `Service` y `BreadcrumbList` válidos (validador de schema.org)
+- [x] Mensaje precargado con el nombre del servicio (e2e)
+- [x] Morph tarjeta → hero en Chrome y Safari; navegación normal sin errores en navegadores sin soporte. **Con salvedad, aceptada por el desarrollador el 2027-01-02:** se vio en Chrome real, pero **no en Safari real**, y el WebKit de Playwright en Windows no dibuja la animación. La prueba pasa a F1-15
 
 #### F1-09 · About, Service Areas, Contact y 404 (1 sesión)
 
@@ -201,6 +201,7 @@
 
 - [ ] Pasada manual de accesibilidad: teclado, NVDA y VoiceOver en iOS; hallazgos corregidos
 - [ ] Prueba en un Android de gama media real: LCP y fluidez del hero
+- [ ] Morph tarjeta → hero vista en Safari real (pendiente de F1-08), o transición apagada en Safari si falla
 - [ ] Checklist de seguridad §7.4 completo
 - [ ] Subagentes `security-reviewer`, `a11y-reviewer` y `perf-reviewer` sin hallazgos bloqueantes
 - [ ] Revisión de copy y contenido por vos y por Vero
