@@ -237,7 +237,7 @@ Why A: B's one real advantage is that the policy covers the document from the fi
 ## Non-functional (security · privacy · performance · a11y)
 
 - **Security:** no third-party origin in the baseline. Adding one needs an ADR, an entry in FR-7 and a passing FR-8 b (`CLAUDE.md` non-negotiable 2).
-- **Privacy:** the site sets no cookies and stores nothing (FR-8 g). Cloudflare Access sets its own cookies on preview and staging; production has no Access. The service token gives read access to the demo and nothing else.
+- **Privacy:** the site sets no cookies and stores no personal data (FR-8 g). Since F1-07 (2027-01-01) its only client storage is the `visited` flag in `sessionStorage`: the constant `1`, never sent, gone when the tab closes. It decides whether the home plays its intro. Cloudflare Access sets its own cookies on preview and staging; production has no Access. The service token gives read access to the demo and nothing else.
 - **Performance:** no JavaScript is added. The meta adds about 53 bytes per hash to every HTML page, and the list is site-wide (fact 2): around 1.6 KB at 30 hashes. It counts against the HTML weight of plan §10.4 and is reviewed in F1-15.
 - **Accessibility:** no UI. `X-Frame-Options` and `frame-ancestors` do not affect assistive technology.
 

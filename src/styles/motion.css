@@ -1,6 +1,6 @@
 /*
- * Motion tokens (plan §4.4, §6.1). Easings live in tokens.css so Tailwind gets `ease-*` utilities.
- * The scroll utilities (.reveal-up, .wipe-in) arrive in F1-07.
+ * Motion tokens and scroll utilities (plan §4.4, §4.5, §6.1). Easings live in tokens.css so
+ * Tailwind gets `ease-*` utilities.
  */
 
 :root {
@@ -21,5 +21,55 @@
     --duration-medium: 0ms;
     --duration-long: 0ms;
     --duration-signature: 0ms;
+  }
+}
+
+/*
+ * Scroll reveals (F1-07). `.reveal-up` lifts a block into place and `.wipe-in` uncovers an image
+ * like a squeegee on glass, both as the element enters the viewport.
+ * Without scroll timelines, with reduced motion or on paper, nothing is animated and the content
+ * is simply there. Never on the hero: LCP elements do not start hidden.
+ * The effect ends within 12rem of scroll, or sooner: when most of the block is in (a short block
+ * at the end of a page never travels 12rem, and the last pixel of a scroll is not exact) and
+ * within 30 % of a low viewport (zoomed in, 12rem is most of the screen). After that nothing is
+ * left applied: a clip-path would cut the focus ring.
+ * Longhands only: the CSS minifier folds `animation-timeline` into the `animation` shorthand,
+ * which is invalid, and browsers drop the rule (see Header.astro).
+ */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .reveal-up,
+    .wipe-in {
+      animation-timing-function: linear;
+      animation-fill-mode: backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(80%, 12rem, 30vh);
+    }
+    .reveal-up {
+      animation-name: reveal-up;
+    }
+    .wipe-in {
+      animation-name: wipe-in;
+    }
+    /* Keyboard focus can land on a block that is still faint or covered: show it at once. */
+    .reveal-up:focus-within,
+    .wipe-in:focus-within {
+      animation-name: none;
+    }
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+/* The edge leans 25 % of the width and ends outside the box, so the final shape is all of it. */
+@keyframes wipe-in {
+  from {
+    clip-path: polygon(0 0, 0 0, -25% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 125% 0, 100% 100%, 0 100%);
   }
 }

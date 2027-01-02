@@ -7,6 +7,12 @@
 export const BLADE =
   "M-3.48-2.59a18 18 0 0 1-17.95-18.57c.17-10.48 8-20.5 18.53-28.64-1.1 11 .69 16.7-1.75 22.18-5.49 12.32-3.33 12.14 1.17 25.03z";
 
+/**
+ * The smallest whole-number box around BLADE, to draw one blade on its own. SwirlReveal.astro
+ * places each blade with these numbers, as percentages of the swirl: change both together.
+ */
+export const BLADE_VIEW_BOX = "-22 -50 20 48";
+
 export type BladeColour = "ink" | "brand" | "silver";
 
 /** Clockwise from the top blade, in the order of the original logo. */

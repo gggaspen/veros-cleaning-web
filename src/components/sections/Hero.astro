@@ -1,6 +1,6 @@
 ---
 // Top of the home (plan §5.2). The image is the LCP element and the H1 is above the fold: neither
-// may start hidden. The Swirl Reveal (F1-07) goes in a layer over `.media`.
+// may start hidden. The intro (SwirlReveal.astro) is a layer over the image, clipped by `.media`.
 import { Picture } from "astro:assets";
 import { business } from "../../config/business";
 import { QUOTE_LINK } from "../../config/navigation";
@@ -8,6 +8,7 @@ import { telHref } from "../../lib/contact/phone";
 import { HERO_IMAGE } from "../../lib/hero-image";
 import Button from "../ui/Button.astro";
 import CallLabel from "../ui/CallLabel.astro";
+import SwirlReveal from "./SwirlReveal.astro";
 import TrustBadges from "./TrustBadges.astro";
 ---
 
@@ -44,6 +45,7 @@ import TrustBadges from "./TrustBadges.astro";
       fetchpriority="high"
       decoding="async"
     />
+    <SwirlReveal />
   </div>
 </section>
 
@@ -87,6 +89,7 @@ import TrustBadges from "./TrustBadges.astro";
 
   /* Above the text on phones. It is decorative, so the reading order does not change. */
   .media {
+    position: relative;
     order: -1;
     aspect-ratio: 4 / 3;
     overflow: hidden;

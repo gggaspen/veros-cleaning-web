@@ -104,9 +104,20 @@ test("an injected inline script does not run (G3 canary)", async ({ page }) => {
   expect(ran).toBe(false);
 });
 
-test("no page sets a cookie (FR-8 g)", async ({ page, context }) => {
+test("no page sets a cookie or stores more than the visit flag (FR-8 g)", async ({
+  page,
+  context,
+}) => {
   for (const path of distPagePaths()) {
     await page.goto(path, { waitUntil: "networkidle" });
+    // The only client storage of the site: the flag of BaseLayout.astro (F1-07). A constant,
+    // never sent, gone with the tab.
+    const stored = await page.evaluate(() => ({
+      local: { ...localStorage },
+      session: { ...sessionStorage },
+    }));
+    expect(stored.local, path).toEqual({});
+    expect({ visited: "1" }, path).toMatchObject(stored.session);
   }
   // AC-12
   expect(await context.cookies()).toEqual([]);

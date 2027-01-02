@@ -34,6 +34,9 @@ To see what the demo shows: `DEPLOY_ENV=staging pnpm build`.
 - `src/components/layout/BaseLayout.astro` — every page uses it; its props are the page's SEO (`SeoHead`). (F1-03)
 - Home (F1-06): `src/pages/index.astro` and `src/components/sections/`, each one inside `src/components/ui/Section.astro`. The hero image
   is set once, in `src/lib/hero-image.ts` (`<picture>` and preload). Copy for Vero to confirm: `docs/content/copy-review.md`, keep it in step.
+- Motion (F1-07): durations and the scroll utilities `.reveal-up` / `.wipe-in` in `src/styles/motion.css`. The intro of the hero is
+  `src/components/sections/SwirlReveal.astro`, off unless `<html data-intro>`: the script of `BaseLayout.astro` sets it on the first
+  page of a visit.
 - `src/assets/images/` — neutral placeholders until F1-12 (`node scripts/build-placeholder-images.mjs`), listed in `images.manifest.json` (test).
 - Contact (F1-04): `src/lib/contact/` builds the links, `src/i18n/en.ts` the prefilled messages. Service and area pages pass `topic` to
   `BaseLayout`. Quote buttons spread `{...QUOTE_LINK}` (opens `ContactSheet`). Email only through `EmailLink`; every CTA has `data-event`.
@@ -66,6 +69,8 @@ To see what the demo shows: `DEPLOY_ENV=staging pnpm build`.
    never in `<head>`. No `style=""` attributes (use a class or a `<style>` block), no inline event handlers.
    No `set:html` (lint error); the only exception is the JSON-LD component (escaped `<`, constant data).
 3. Performance budget (docs/quality/budgets.md) is a hard requirement. Check it before adding JS, fonts or images.
+   Prefer bundled scripts: a classic `is:inline` one stops the parser until the CSS arrives, and an early async module
+   was no faster and needs its CSP hash kept by hand (measured in F1-07, see budgets.md).
 4. Accessibility: WCAG 2.2 AA. Keyboard path, visible focus, semantic HTML first, ARIA last.
 5. Motion: only transform/opacity/clip-path. Wrap scroll effects in `@supports (animation-timeline: view())`.
    Scroll timelines use longhands, never the `animation` shorthand (the CSS minifier breaks it; see `Header.astro`).

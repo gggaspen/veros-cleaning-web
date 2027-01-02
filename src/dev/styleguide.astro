@@ -167,6 +167,18 @@ const variants = ["primary", "secondary", "ghost"] as const;
           <li class="r-md lift">shadow-lift</li>
         </ul>
       </section>
+
+      <section aria-labelledby="motion">
+        <h2 id="motion">Scroll reveals</h2>
+        <p class="note">
+          Scroll up and down slowly. With reduced motion, or in a browser
+          without scroll timelines, both are simply there.
+        </p>
+        <ul class="reveals">
+          <li class="reveal-up r-lg">.reveal-up</li>
+          <li class="wipe-in r-lg">.wipe-in</li>
+        </ul>
+      </section>
     </main>
   </body>
 </html>
@@ -364,6 +376,19 @@ const variants = ["primary", "secondary", "ghost"] as const;
   .shapes .soft,
   .shapes .lift {
     border-color: transparent;
+  }
+  .reveals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .reveals li {
+    display: grid;
+    min-height: 14rem;
+    place-items: center;
+    background-color: var(--color-mist);
+    font-weight: 600;
   }
   .soft {
     box-shadow: var(--shadow-soft);
