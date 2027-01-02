@@ -81,7 +81,7 @@ Cierre parcial de <ID>:
 | F1-04  | Sistema de contacto                         | 🟠 Estándar       | F1-03                           | ✅     | 2026-12-31 · PR #17                     |
 | F1-05  | Modelo de contenido y guard de placeholders | 🟠 Estándar       | F1-03                           | ✅     | 2026-12-31 · PR #18                     |
 | F1-06  | Home sin motion                             | 🟠 Estándar       | F1-04, F1-05                    | ✅     | 2027-01-01 · PR #19                     |
-| F1-07  | Sistema de motion y Swirl Reveal            | 🔴 Crítico        | F1-06                           | ✅     | 2027-01-01 · commit `2456579`           |
+| F1-07  | Sistema de motion y Swirl Reveal            | 🔴 Crítico        | F1-06                           | ✅     | 2027-01-01 · PR #20                     |
 | F1-08  | Páginas de servicios y view transitions     | 🟠 Estándar       | F1-06                           | ⬜     |                                         |
 | F1-09  | About, Service Areas, Contact, 404          | 🟡 Liviano        | F1-06                           | ⬜     |                                         |
 | F1-10  | Privacidad y legales                        | 🟠 Estándar       | F1-05                           | ⬜     |                                         |
