@@ -1,0 +1,136 @@
+---
+// List of services next to the "Services" link of the header. A native <details>: it opens with
+// the keyboard and without JavaScript. The script only closes it, like any menu.
+import { ariaCurrent, serviceHref } from "../../config/navigation";
+import { getServices } from "../../lib/content/entries";
+
+const { pathname } = Astro.url;
+const services = await getServices();
+---
+
+<details class="services-menu">
+  <summary>
+    <span class="sr-only">Show services</span>
+  </summary>
+  <ul>
+    {services.map(({ id, data }) => (
+      <li>
+        <a
+          href={serviceHref(id)}
+          aria-current={ariaCurrent(serviceHref(id), pathname)}
+        >
+          {data.title}
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>(".services-menu");
+
+  if (menu) {
+    const close = () => {
+      menu.open = false;
+    };
+    // Safari does not focus <summary> on click, and on touch it sends no click for a tap on plain
+    // text: these two listen on the whole page, and for the press.
+    document.addEventListener("pointerdown", ({ target }) => {
+      if (target instanceof Node && !menu.contains(target)) close();
+    });
+    document.addEventListener("keydown", ({ key }) => {
+      if (key !== "Escape" || !menu.open) return;
+      close();
+      menu.querySelector("summary")?.focus();
+    });
+    menu.addEventListener("focusout", ({ relatedTarget }) => {
+      if (relatedTarget instanceof Node && !menu.contains(relatedTarget))
+        close();
+    });
+    // The Back button can restore the page exactly as it was left. Not when the link opens in
+    // another tab: the focus stays on it.
+    menu.addEventListener("click", ({ target, ctrlKey, metaKey, shiftKey }) => {
+      if (
+        target instanceof Element &&
+        target.closest("a") &&
+        !(ctrlKey || metaKey || shiftKey)
+      )
+        close();
+    });
+  }
+</script>
+
+<style>
+  summary {
+    position: relative; /* over the link, not under it */
+    display: grid;
+    width: 2rem;
+    /* Close to its link, over the space that the link leaves on its right. */
+    margin-inline-start: calc(var(--link-space) * -0.75);
+    height: 3rem;
+    border-radius: var(--radius-sm);
+    list-style: none;
+    cursor: pointer;
+    place-items: center;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Chevron. */
+  summary::after {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid var(--color-brand-600);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform var(--duration-short) var(--ease-out-expo);
+    content: "";
+  }
+  [open] > summary::after {
+    transform: translateY(25%) rotate(225deg);
+  }
+  summary:hover {
+    background-color: var(--color-mist);
+  }
+
+  ul {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    width: max-content;
+    max-height: calc(100dvh - var(--header-height));
+    padding: 0.5rem;
+    overflow-y: auto;
+    border: 1px solid var(--color-silver-300);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-lift);
+    transition:
+      opacity var(--duration-micro) var(--ease-out-expo),
+      transform var(--duration-short) var(--ease-out-expo);
+  }
+  @starting-style {
+    [open] > ul {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+  }
+  a:hover {
+    background-color: var(--color-mist);
+    color: var(--color-brand-700);
+  }
+  a[aria-current] {
+    color: var(--color-brand-600);
+    text-decoration: underline; /* not only the colour (WCAG 1.4.1) */
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+</style>

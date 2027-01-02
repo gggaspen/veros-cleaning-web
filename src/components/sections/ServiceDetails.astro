@@ -1,0 +1,99 @@
+---
+// What a service includes, what it does not, and who it is for (plan §5.3).
+import type { CollectionEntry } from "astro:content";
+import Icon from "../ui/Icon.astro";
+import Section from "../ui/Section.astro";
+
+interface Props {
+  data: CollectionEntry<"services">["data"];
+}
+
+const { included, notIncluded, idealFor } = Astro.props.data;
+const lists = [
+  { title: "What's included", icon: "check", items: included },
+  { title: "Not included", icon: "close", items: notIncluded },
+  { title: "Ideal for", icon: "heart", items: idealFor },
+] as const;
+---
+
+<Section id="details" tone="surface-2">
+  <Fragment slot="title">
+    What to <span class="accent">expect</span>
+  </Fragment>
+  <div class="lists">
+    {lists.map(({ title, icon, items }) => (
+      <div class:list={["list", icon]}>
+        <h3>{title}</h3>
+        <ul>
+          {items.map((item) => (
+            <li>
+              <Icon name={icon} />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</Section>
+
+<style>
+  .lists {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .list {
+    padding: 1.5rem;
+    border: 1px solid transparent; /* visible in Windows high contrast */
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+  }
+  h3 {
+    font-size: var(--text-step-1);
+    line-height: var(--text-step-1--line-height);
+  }
+  ul {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  li {
+    display: flex;
+    gap: 0.75rem;
+  }
+  li :global(.icon) {
+    margin-top: 0.05em;
+    color: var(--color-brand-600);
+  }
+  .check li :global(.icon) {
+    color: var(--color-success-700);
+  }
+  .close li {
+    color: var(--color-muted);
+  }
+  .close li :global(.icon) {
+    color: var(--color-muted);
+  }
+  /* What is included gets the full first row, then a wider column. */
+  @media (min-width: 40rem) {
+    .lists {
+      grid-template-columns: 1fr 1fr;
+    }
+    .check {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 64rem) {
+    .lists {
+      grid-template-columns: 4fr 3fr 3fr;
+      gap: 1.5rem;
+    }
+    .list {
+      padding: 2rem;
+    }
+    .check {
+      grid-column: auto;
+    }
+  }
+</style>

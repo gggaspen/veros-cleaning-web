@@ -1,0 +1,71 @@
+---
+// Where the page is in the site. breadcrumbJsonLd (src/lib/seo/json-ld.ts) takes the same list.
+import type { NavItem } from "../../config/navigation";
+
+interface Props {
+  /** From the home to the page itself. */
+  items: readonly NavItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb">
+  <ol>
+    {items.map(({ label, href }, index) => (
+      <li>
+        {index < items.length - 1 ? (
+          <a href={href}>{label}</a>
+        ) : (
+          <span aria-current="page">{label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  ol {
+    display: flex;
+    font-size: var(--text-step--1);
+    line-height: var(--text-step--1--line-height);
+  }
+  li {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-muted);
+  }
+  /* One line: a long name is cut, and the title of the page has it whole. */
+  li:last-child {
+    min-width: 0;
+  }
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Drawn, not written: screen readers would read a character. */
+  li:not(:last-child)::after {
+    width: 0.375rem;
+    height: 0.375rem;
+    margin-inline: 0.5rem 0.75rem;
+    border: solid var(--color-muted);
+    border-width: 1px 1px 0 0;
+    transform: rotate(45deg);
+    content: "";
+  }
+  a {
+    display: flex;
+    align-items: center;
+    min-height: inherit;
+    border-radius: var(--radius-sm);
+    color: var(--color-brand-600);
+    font-weight: 600;
+    text-underline-offset: 0.25em;
+  }
+  a:hover {
+    color: var(--color-brand-700);
+    text-decoration: underline;
+  }
+</style>

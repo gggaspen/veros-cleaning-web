@@ -1,9 +1,14 @@
 ---
-// Questions as a native accordion: one open at a time, without JavaScript.
+// Questions as a native accordion: one open at a time, without JavaScript. The general ones, unless
+// the page has its own.
 import { getFaqs } from "../../lib/content/entries";
 import Section from "../ui/Section.astro";
 
-const faqs = await getFaqs();
+interface Props {
+  faqs?: { question: string; answer: string }[];
+}
+
+const faqs = Astro.props.faqs ?? (await getFaqs()).map(({ data }) => data);
 ---
 
 <Section id="faq" split>
@@ -11,7 +16,7 @@ const faqs = await getFaqs();
     Good to <span class="accent">know</span>
   </Fragment>
   <div class="list">
-    {faqs.map(({ data: { question, answer } }) => (
+    {faqs.map(({ question, answer }) => (
       <details name="faq">
         <summary>
           <h3>{question}</h3>

@@ -15,7 +15,7 @@ const TAGS = [
 ];
 
 /** axe takes seconds per page, so the pages are split between tests that run in parallel. */
-const GROUPS = 5;
+const GROUPS = 8;
 const pagesOf = (group: number) =>
   distPagePaths().filter((_, index) => index % GROUPS === group);
 
@@ -34,9 +34,15 @@ for (let group = 0; group < GROUPS; group++) {
 
   test(`axe finds nothing (${name})`, async ({ page }) => {
     const paths = pagesOf(group);
+    const { width } = page.viewportSize() ?? { width: 1280 };
     expect(paths.length).toBeGreaterThan(0);
     for (const path of paths) {
       await page.goto(path);
+      // The whole page in the window: a button half behind the sticky bar looks too small to axe.
+      const height = await page.evaluate(
+        () => document.documentElement.scrollHeight,
+      );
+      await page.setViewportSize({ width, height });
       expect.soft(await violations(page), path).toEqual([]);
     }
   });
@@ -75,3 +81,17 @@ for (let group = 0; group < GROUPS; group++) {
       }
     });
 }
+
+// The same on every page: one light page and the home are enough.
+for (const path of ["/", "/services/deep-cleaning/"])
+  test(`axe finds nothing with the list of services open (${path})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await page.goto(path);
+    await page.locator(".services-menu summary").click();
+    const list = page.locator(".services-menu ul");
+    await expect(list).toBeVisible();
+    await settled(list);
+    expect(await violations(page)).toEqual([]);
+  });

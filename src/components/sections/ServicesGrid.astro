@@ -1,24 +1,10 @@
 ---
-// The services, in the order of the collection.
-import type { ImageMetadata } from "astro";
+// The services on the home, in the order of the collection.
 import { QUOTE_LINK } from "../../config/navigation";
 import { getServices } from "../../lib/content/entries";
 import Button from "../ui/Button.astro";
 import Section from "../ui/Section.astro";
-import ServiceCard from "./ServiceCard.astro";
-
-// Until F1-12 gives each entry its own image.
-const placeholders = import.meta.glob<ImageMetadata>(
-  "../../assets/images/service-*.jpg",
-  { import: "default", eager: true },
-);
-
-const services = (await getServices()).map(({ id, data }) => {
-  const src = placeholders[`../../assets/images/service-${id}.jpg`];
-  const image = data.image ?? (src && { src, alt: "" });
-  if (!image) throw new Error(`The service "${id}" has no image`);
-  return { title: data.title, summary: data.summary, image };
-});
+import ServiceList from "./ServiceList.astro";
 ---
 
 <Section
@@ -29,31 +15,8 @@ const services = (await getServices()).map(({ id, data }) => {
   <Fragment slot="title">
     Cleaning that fits <span class="accent">your home</span>
   </Fragment>
-  <ul class="grid">
-    {services.map((service) => (
-      <li>
-        <ServiceCard {...service} />
-      </li>
-    ))}
-  </ul>
-  <Button {...QUOTE_LINK}>Get a free quote</Button>
+  <ServiceList services={await getServices()} morph />
+  <Button class="mt-10" {...QUOTE_LINK}>
+    Get a free quote
+  </Button>
 </Section>
-
-<style>
-  .grid {
-    display: grid;
-    gap: 1.25rem;
-    margin-bottom: 2.5rem;
-  }
-  @media (min-width: 40rem) {
-    .grid {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  @media (min-width: 64rem) {
-    .grid {
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.5rem;
-    }
-  }
-</style>

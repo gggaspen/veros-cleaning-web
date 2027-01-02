@@ -1,0 +1,46 @@
+---
+// Top of a page without a photo: breadcrumbs, title (slot `title`) and one or two lines.
+import type { NavItem } from "../../config/navigation";
+import Breadcrumbs from "../ui/Breadcrumbs.astro";
+
+interface Props {
+  crumbs: readonly NavItem[];
+  lead: string;
+}
+
+const { crumbs, lead } = Astro.props;
+---
+
+<div class="header">
+  <Breadcrumbs items={crumbs} />
+  <h1>
+    <slot name="title" />
+  </h1>
+  <p>{lead}</p>
+</div>
+
+<style>
+  .header {
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: 0.25rem var(--gutter) clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+  @media (min-width: 64rem) {
+    .header {
+      padding-top: 1rem;
+    }
+  }
+  h1 {
+    max-width: 46rem;
+    margin-top: clamp(1rem, 0.5rem + 2vw, 2rem);
+    font-size: var(--text-step-5);
+    line-height: var(--text-step-5--line-height);
+  }
+  p {
+    max-width: 40rem;
+    margin-top: 1rem;
+    color: var(--color-muted);
+    font-size: var(--text-step-1);
+    line-height: var(--text-step-1--line-height);
+  }
+</style>

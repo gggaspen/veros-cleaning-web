@@ -1,0 +1,15 @@
+/*
+ * Between pages (F1-08, plan §4.5): native view transitions, no script. The image of a service card
+ * turns into the hero of its page (ServiceImage.astro) and the rest cross-fades. Browsers without
+ * support, and visitors who ask for reduced motion, get a plain navigation.
+ *
+ * In a file of its own, which astro.config.ts keeps apart, so that Astro writes it inside <head>.
+ * Chromium looks for this rule in the new page before its external stylesheets arrive, and drops
+ * the transition when it is not there yet: with the CSS 250 ms late, 0 of 15 played; inside the
+ * HTML, 15 of 15 (docs/quality/budgets.md). tests/e2e/services.spec.ts checks both things.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}

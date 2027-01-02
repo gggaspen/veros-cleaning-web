@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["/"],
+      "url": ["/", "/services/deep-cleaning/"],
       "numberOfRuns": 3
     },
     "assert": {

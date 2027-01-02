@@ -659,7 +659,7 @@ Payloads de 1 MB, campos con CRLF, HTML o script, emails inválidos, token de Tu
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["/"],
+      "url": ["/", "/services/deep-cleaning/"],
       "numberOfRuns": 3
     },
     "assert": {
@@ -685,7 +685,7 @@ Payloads de 1 MB, campos con CRLF, HTML o script, emails inválidos, token de Tu
 }
 ```
 
-Mide solo la home hasta que existan las otras dos páginas: F1-08 suma `/services/deep-cleaning/` y F1-09 suma `/contact/`. Cómo se mide y la línea base, en `docs/quality/budgets.md` (F1-06).
+Mide la home y `/services/deep-cleaning/` (F1-08). F1-09 suma `/contact/`. Cómo se mide y la línea base, en `docs/quality/budgets.md` (F1-06).
 
 ### 10.4 Presupuesto de performance
 

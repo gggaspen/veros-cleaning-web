@@ -51,6 +51,7 @@ async function inspectHtml(page: Page, html: string) {
 test("every built page has one valid meta CSP, first, and no CSP violation", async ({
   page,
 }) => {
+  test.slow(); // one test for the whole site
   const paths = distPagePaths();
   expect(paths.length).toBeGreaterThan(0);
   const consoleErrors = await watchCsp(page);
@@ -59,7 +60,8 @@ test("every built page has one valid meta CSP, first, and no CSP violation", asy
     await test.step(path, async () => {
       const response = await page.goto(path, { waitUntil: "load" });
       expect(response?.ok(), `${path} status`).toBe(true);
-      const html = (await response?.text()) ?? "";
+      // Asked for again: Playwright cannot always decode the body of a page in Firefox.
+      const html = await (await page.request.get(path)).text();
       const found = await inspectHtml(page, html);
 
       // AC-1: exactly one meta, FR-1 policy, origins within FR-7.
@@ -108,6 +110,7 @@ test("no page sets a cookie or stores more than the visit flag (FR-8 g)", async 
   page,
   context,
 }) => {
+  test.slow();
   for (const path of distPagePaths()) {
     await page.goto(path, { waitUntil: "networkidle" });
     // The only client storage of the site: the flag of BaseLayout.astro (F1-07). A constant,

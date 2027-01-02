@@ -34,6 +34,12 @@ To see what the demo shows: `DEPLOY_ENV=staging pnpm build`.
 - `src/components/layout/BaseLayout.astro` — every page uses it; its props are the page's SEO (`SeoHead`). (F1-03)
 - Home (F1-06): `src/pages/index.astro` and `src/components/sections/`, each one inside `src/components/ui/Section.astro`. The hero image
   is set once, in `src/lib/hero-image.ts` (`<picture>` and preload). Copy for Vero to confirm: `docs/content/copy-review.md`, keep it in step.
+- Services (F1-08): `src/pages/services/index.astro` and `[slug].astro`, one page per entry (`serviceHref(id)`). The header's list is
+  `ServicesMenu.astro`; the one of the mobile menu is in `MobileNav.astro`. A new service also needs its `view-transition-name` rule in
+  `src/components/sections/ServiceImage.astro` (test). Structured data: builders in `src/lib/seo/json-ld.ts`, typed with `schema-dts`.
+- Transitions between pages (F1-08): native, no script. The `@view-transition` rule lives alone in `src/styles/view-transition.css` and
+  `astro.config.ts` keeps it in a chunk of its own, so Astro writes it in `<head>`: in an external stylesheet Chromium often drops it.
+  Never give a `view-transition-name` to something with `backdrop-filter` at rest (it turns the blur off; see `Header.astro`).
 - Motion (F1-07): durations and the scroll utilities `.reveal-up` / `.wipe-in` in `src/styles/motion.css`. The intro of the hero is
   `src/components/sections/SwirlReveal.astro`, off unless `<html data-intro>`: the script of `BaseLayout.astro` sets it on the first
   page of a visit.

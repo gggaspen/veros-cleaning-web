@@ -1,0 +1,39 @@
+---
+// Cards of services: on the home, on /services/ and at the end of each service page.
+import type { CollectionEntry } from "astro:content";
+import ServiceCard from "./ServiceCard.astro";
+
+interface Props {
+  services: CollectionEntry<"services">[];
+  heading?: "h2" | "h3";
+  morph?: boolean;
+}
+
+const { services, ...card } = Astro.props;
+---
+
+<ul>
+  {services.map((service) => (
+    <li>
+      <ServiceCard service={service} {...card} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 40rem) {
+    ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 64rem) {
+    ul {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+  }
+</style>

@@ -31,5 +31,22 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    environments: {
+      prerender: {
+        build: {
+          rolldownOptions: {
+            output: {
+              // A stylesheet of its own is small enough for Astro to write it in <head>, hashed.
+              // It has to be there: see the file.
+              codeSplitting: {
+                groups: [
+                  { name: "view-transition", test: /view-transition\.css$/ },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
   },
 });

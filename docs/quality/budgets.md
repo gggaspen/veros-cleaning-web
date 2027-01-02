@@ -29,8 +29,8 @@ reports 0 KB of scripts. Look at the size of the document too when you add JavaS
 - It uses Playwright's Chromium, the same version on every machine.
 - The reports stay in `.lighthouseci/` (not in git). Nothing is uploaded.
 - Run it with nothing else using the CPU.
-- Pages measured: `/`. F1-08 adds `/services/deep-cleaning/` and F1-09 adds `/contact/` to
-  `lighthouserc.json`, when those pages stop being provisional.
+- Pages measured: `/` and `/services/deep-cleaning/` (F1-08). F1-09 adds `/contact/` to
+  `lighthouserc.json`, when that page stops being provisional.
 - `pnpm lhci <url>` measures a public site: the weekly check uses it once production has a domain.
 
 ## LCP baseline for F1-07
@@ -50,6 +50,43 @@ F1-07 may not make the LCP more than 100 ms worse than this. Compare the product
   the second, but measure the page before and after with the same tool. The second row comes from
   Lighthouse with `throttlingMethod: "devtools"`; the 2.0 s limit applies only to the first.
 - Runs of the same build vary by about 60 ms.
+
+## Service pages and transitions between pages (F1-08)
+
+Measured on 2027-01-02 on the production build with `pnpm lhci`, median of 3.
+
+| Measure                                                | Home, main (F1-07) | Home, F1-08  | `/services/deep-cleaning/` |
+| ------------------------------------------------------ | ------------------ | ------------ | -------------------------- |
+| LCP                                                    | 1,485 ms           | **1,485 ms** | **960 ms**                 |
+| CLS                                                    | 0                  | 0            | 0                          |
+| TBT, same machine and day                              | 97 ms              | 53 ms        | 124 ms                     |
+| First load                                             | 123 KB             | 126 KB       | 79 KB                      |
+| Perf · A11y · Best practices · SEO                     | 100 each           | 100 each     | 99 · 100 · 100 · 100       |
+| Before the first paint, gzip: document and stylesheets | 20,992 B           | 22,651 B     | —                          |
+
+- The 1.7 KB more on the home are the two lists of services (header and mobile menu) and the
+  links of the cards. The transitions need no JavaScript; the list in the header has a small script.
+- **TBT depends on the machine and on when the first paint happens.** It is the first style and
+  layout of the page again (200 to 300 ms): only what comes after the first paint counts, and a
+  service page paints earlier. Single runs of main gave 53 to 158 ms that day, against a limit of 150
+  for the median. Shortening that layout is F1-11.
+- The LCP of the service page is its image, a light placeholder: F1-12 has to measure it again.
+
+### The rule that turns the transitions on has to be in the HTML
+
+Chromium reads `@view-transition` in the new page before its external stylesheets arrive. If it is
+not there yet, the page changes without a transition and without an error. From a service page to the
+home, 15 navigations each:
+
+| Where the rule is                              | CSS not delayed | CSS 250 ms late |
+| ---------------------------------------------- | --------------- | --------------- |
+| In the external stylesheet                     | 3 to 14 of 15   | 0 of 15         |
+| `<style>` at the start of `<body>`             | —               | 0 of 15         |
+| `<style>` in `<head>`, after the policy (kept) | —               | 15 of 15        |
+
+`astro.config.ts` keeps `src/styles/view-transition.css` in a chunk of its own, and Astro writes small
+stylesheets in `<head>` with their hash in the CSP. If a change makes that chunk bigger than 4 KB,
+Astro links it instead: `tests/e2e/services.spec.ts` fails then.
 
 ## What the intro of the hero costs (F1-07)
 
