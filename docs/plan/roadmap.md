@@ -125,12 +125,12 @@
 
 **SDD: no.** Es trabajo visual. El riesgo es de performance y se controla con presupuesto y AC medibles, no con una spec.
 
-- [ ] `motion.css` (creado en F1-01) con utilidades (`.reveal-up`, `.wipe-in`), todas dentro de `@supports` y reduced-motion
-- [ ] Swirl Reveal ≤ 1.1 s, solo `transform` y `opacity` sobre la capa de aspas; se muestra una vez por sesión; se saltea con reduced-motion o `Save-Data`
-- [ ] **El LCP no empeora más de 100 ms respecto de la línea base de F1-06**: el trace de Chrome DevTools MCP muestra el LCP en la imagen pintada en el primer frame
-- [ ] Sin long tasks > 50 ms atribuibles al hero (trace con CPU 4×)
-- [ ] El e2e con `reducedMotion: 'reduce'` encuentra el hero en su estado final, sin animaciones activas
-- [ ] JS agregado ≤ 1 KB
+- [x] `motion.css` (creado en F1-01) con utilidades (`.reveal-up`, `.wipe-in`), todas dentro de `@supports` y reduced-motion
+- [x] Swirl Reveal ≤ 1.1 s, solo `transform` y `opacity` sobre la capa de aspas; se muestra una vez por sesión; se saltea con reduced-motion o `Save-Data`. Decidido en la tarea: corre solo si la home es la primera página de la visita, y se saltea si la foto ya está en pantalla
+- [x] **El LCP no empeora más de 100 ms respecto de la línea base de F1-06**: el trace de Chrome DevTools MCP muestra el LCP en la imagen pintada en el primer frame. **Con salvedad, aceptada por el desarrollador el 2027-01-01:** con `pnpm lhci` no cambia (1.485 ms) y el LCP sigue siendo la imagen, pero en el trace de DevTools MCP el build final dio ~160 ms más que `main`. La home está al borde de una carrera del primer frame que ya existía: comparando igual con igual la intro cuesta 0–60 ms, y la foto entra en el primer frame solo en uno de los dos resultados, también en `main` (`docs/quality/budgets.md`). La causa de fondo pasa a F1-11
+- [x] Sin long tasks > 50 ms atribuibles al hero (trace con CPU 4×)
+- [x] El e2e con `reducedMotion: 'reduce'` encuentra el hero en su estado final, sin animaciones activas
+- [x] JS agregado ≤ 1 KB (519 B)
 
 #### F1-08 · Páginas de servicios, índice y detalle, con view transitions (1.5 sesiones)
 
@@ -165,6 +165,7 @@
 - [ ] Squeegee wipe, remolino del header, glint de CTAs y línea de proceso (§4.5)
 - [ ] Todo dentro de `@supports` y con reduced-motion; sin propiedades que disparen layout (lint o review del subagente `perf-reviewer`)
 - [ ] TBT ≤ 150 ms; INP en interacciones de prueba < 100 ms (trace)
+- [ ] Primer layout de la home (~550 ms con CPU 4×, encontrado en F1-07): causa anotada en `docs/quality/budgets.md` y acortado si se puede sin cambiar el diseño
 - [ ] QA visual en Chrome, Safari (iOS) y Firefox
 
 #### F1-12 · Imágenes con IA: generación, curaduría y optimización (1 sesión más tu tiempo de curaduría)
